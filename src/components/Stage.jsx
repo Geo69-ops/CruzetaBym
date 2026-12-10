@@ -112,7 +112,7 @@ function RotundaUI({ pieces }) {
 
       <div className={`absolute inset-x-0 bottom-0 z-10 pb-[max(18px,env(safe-area-inset-bottom))] ${reveal(show && !(focused && mobile))}`}>
         <div className="wrap flex flex-col items-center gap-3">
-          <div className="pointer-events-auto flex w-full max-w-[760px] items-center gap-2">
+          <div className={`${show ? 'pointer-events-auto' : ''} flex w-full max-w-[760px] items-center gap-2`}>
             <button onClick={() => go(-1)} aria-label="Pieza anterior" className="glass icon-btn"><ArrowLeft /></button>
             <div className="no-scrollbar glass flex flex-1 gap-1 overflow-x-auto rounded-full p-1" role="tablist" aria-label="Piezas del showroom">
               {pieces.map((p) => (
@@ -130,14 +130,14 @@ function RotundaUI({ pieces }) {
             <button onClick={() => go(1)} aria-label="Pieza siguiente" className="glass icon-btn"><ArrowRight /></button>
           </div>
           {!focused && (
-            <a href="#catalogo" className="link-hover pointer-events-auto flex items-center gap-2 font-mono text-[11px] uppercase tracking-[.2em] text-ink-60 transition-colors">
+            <a href="#catalogo" className={`link-hover ${show ? 'pointer-events-auto' : ''} flex items-center gap-2 font-mono text-[11px] uppercase tracking-[.2em] text-ink-60 transition-colors`}>
               Ver catálogo completo <ArrowDown />
             </a>
           )}
         </div>
       </div>
 
-      <div className="pointer-events-auto">
+      <div className={show ? 'pointer-events-auto' : ''}>
         <ProductSheet product={focused} onClose={() => setFocused(null)} onPrev={() => go(-1)} onNext={() => go(1)} total={pieces.length} index={idx} />
       </div>
     </>

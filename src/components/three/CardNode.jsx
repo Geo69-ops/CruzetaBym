@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { useThree } from '@react-three/fiber'
 import { useCursor } from '@react-three/drei'
@@ -45,33 +45,42 @@ function labelTexture(label = '') {
   return t
 }
 
-// Textura con alta nitidez, a prueba de fallos (CORS / permisos de Drive) y liberada al desmontar.
+// Caché de fotos del showroom: al cambiar de filtro las tarjetas se desmontan, pero sus
+// texturas se conservan (son pocas). Volver a un filtro es instantáneo, sin re-descargar
+// ni re-decodificar, y una descarga fallida se reintenta antes de mostrar el rótulo.
+const texCache = new Map() // url -> Promise<THREE.Texture>
+
+function loadTexture(url, gl) {
+  if (texCache.has(url)) return texCache.get(url)
+  const attempt = (n) => new Promise((resolve, reject) => {
+    const loader = new THREE.TextureLoader()
+    loader.setCrossOrigin('anonymous')
+    loader.load(url, resolve, undefined, (err) => (n > 0 ? setTimeout(() => attempt(n - 1).then(resolve, reject), 1200) : reject(err)))
+  })
+  const p = attempt(2).then((t) => {
+    t.colorSpace = THREE.SRGBColorSpace
+    t.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy())
+    t.generateMipmaps = true
+    t.minFilter = THREE.LinearMipmapLinearFilter
+    coverCrop(t)
+    t.needsUpdate = true
+    return t
+  })
+  p.catch(() => texCache.delete(url)) // permite reintentar en el próximo montaje
+  texCache.set(url, p)
+  return p
+}
+
 function useCardTexture(url, label) {
   const gl = useThree((s) => s.gl)
   const [tex, setTex] = useState(null)
   useEffect(() => {
     let alive = true
-    let current = null
-    const use = (t) => { current = t; if (alive) setTex(t); else t.dispose() }
-    const fallback = () => use(labelTexture(label))
-    if (!url) { fallback(); return () => { alive = false; current?.dispose() } }
-    const loader = new THREE.TextureLoader()
-    loader.setCrossOrigin('anonymous')
-    loader.load(
-      url,
-      (t) => {
-        t.colorSpace = THREE.SRGBColorSpace
-        t.anisotropy = Math.min(16, gl.capabilities.getMaxAnisotropy())
-        t.generateMipmaps = true
-        t.minFilter = THREE.LinearMipmapLinearFilter
-        coverCrop(t)
-        t.needsUpdate = true
-        use(t)
-      },
-      undefined,
-      () => { if (alive) fallback() },
-    )
-    return () => { alive = false; current?.dispose() }
+    let fallbackTex = null
+    const fallback = () => { fallbackTex = labelTexture(label); if (alive) setTex(fallbackTex) }
+    if (!url) { fallback(); return () => { alive = false; fallbackTex?.dispose() } }
+    loadTexture(url, gl).then((t) => { if (alive) setTex(t) }, () => { if (alive) fallback() })
+    return () => { alive = false; fallbackTex?.dispose() }
   }, [url, label, gl])
   return tex
 }
@@ -81,8 +90,11 @@ function useCardTexture(url, label) {
  * La pose la escribe el controlador de Scene en cada frame (sin re-renders).
  */
 export default function CardNode({ product, index, geo, register, onSelect }) {
+  const photoMat = useRef(null)
   const url = product.imagen ? toDirectImageUrl(product.imagen, typeof window !== 'undefined' && window.innerWidth < 768 ? 820 : 1200) : ''
   const tex = useCardTexture(url, product.categoria)
+  // El shader se compiló sin mapa mientras cargaba: forzar recompilación al llegar la foto
+  useEffect(() => { if (photoMat.current) photoMat.current.needsUpdate = true }, [tex])
   const [hovered, setHovered] = useState(false)
   useCursor(hovered)
 
@@ -112,7 +124,7 @@ export default function CardNode({ product, index, geo, register, onSelect }) {
       </mesh>
       <mesh geometry={geo.photo}>
         <meshBasicMaterial
-          ref={(m) => register(index, 'photo', m)}
+          ref={(m) => { photoMat.current = m; register(index, 'photo', m) }}
           map={tex}
           color={tex ? '#ffffff' : '#F2ECDF'}
           toneMapped={false}

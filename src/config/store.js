@@ -40,7 +40,7 @@ export const TICKER_PHRASES = [
   'Diseños únicos, hechos a mano',
   'Cristal de Murano y alta bisutería',
   'Personaliza tu pieza en tus colores',
-  'Elaboración en 2 a 3 días hábiles',
+  'Tejido a mano, sin prisa',
   'Envíos a toda Colombia',
 ]
 
@@ -69,7 +69,7 @@ export const BRAND = {
 export const PURCHASE_STEPS = [
   { title: 'Elige tu diseño', text: 'Selecciona uno de nuestros diseños de referencia o envíanos tu propio diseño personalizado.' },
   { title: 'Confirma tu pedido', text: 'Abona el 50% para reservar tu bolso y empezar la elaboración.' },
-  { title: 'Hecho a mano', text: 'Creamos tu pieza a mano, con mucho detalle y amor, en 2 a 3 días hábiles.' },
+  { title: 'Hecho a mano', text: 'Tejemos tu pieza a mano, cuenta por cuenta. La elaboración toma alrededor de 5 días hábiles, según la fecha y la disponibilidad: ese tiempo es lo que la hace única.' },
   { title: 'Envío', text: 'Envíos nacionales en 3 a 5 días hábiles según ciudad y transportadora. Te acompañamos en todo el proceso.' },
 ]
 
@@ -85,7 +85,7 @@ export const POLICIES = [
   {
     title: 'Envíos',
     body: [
-      'El tiempo de elaboración es de 2 a 3 días hábiles. Una vez finalizado el bolso se realiza el envío.',
+      'La elaboración toma alrededor de 5 días hábiles, según la fecha del pedido y la disponibilidad del taller. Cada pieza se teje a mano: su valor está en el tiempo que toma hacerla. Al terminarla, se realiza el envío.',
       'Los envíos nacionales tardan de 3 a 5 días hábiles, según la ciudad de destino y la transportadora.',
       'Cruzeta no se hace responsable por retrasos de la transportadora, pero te acompañamos durante todo el envío.',
     ],

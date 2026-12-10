@@ -20,7 +20,7 @@ export function buildOrderMessage(items) {
     '',
     allPriced ? `*Total: ${formatCOP(total)}*` : total > 0 ? `*Subtotal con precio: ${formatCOP(total)}* (más piezas por cotizar)` : '*Total: a confirmar*',
     '',
-    'Entiendo que se reserva con el 50% y la elaboración toma de 2 a 3 días hábiles.',
+    'Entiendo que se reserva con el 50% y que la elaboración toma alrededor de 5 días hábiles, según fecha y disponibilidad.',
     'Quedo atenta(o) para coordinar pago y envío. ¡Gracias!',
   ]
   return lines.join('\n')

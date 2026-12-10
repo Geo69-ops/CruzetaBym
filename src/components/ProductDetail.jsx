@@ -218,7 +218,7 @@ export default function ProductDetail({ products }) {
               >
                 <WhatsAppIcon /> Consultar o personalizar por WhatsApp
               </a>
-              <p className="mt-4 text-[12px] leading-[1.6] text-ink-50">Reserva con el 50% · Elaboración de 2 a 3 días hábiles · Pieza hecha a mano: las leves variaciones la hacen única.</p>
+              <p className="mt-4 text-[12px] leading-[1.6] text-ink-50">Reserva con el 50% · Elaboración de alrededor de 5 días hábiles, según fecha y disponibilidad · Hecha a mano: su valor está en el tiempo que toma tejerla.</p>
             </div>
           </motion.div>
         </div>
