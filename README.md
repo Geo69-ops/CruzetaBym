@@ -108,3 +108,11 @@ porque Google limita (HTTP 429) las imágenes de Drive enlazadas desde sitios p�
 
 Cada push a `main` ejecuta `.github/workflows/deploy.yml`. Activa una vez:
 Settings → Pages → Source: **GitHub Actions**.
+
+## Relieves 3D y videos
+
+- `scripts/reliefs.py` genera los relieves 3D giratorios a partir de fotos sin fondo
+  (recortes con `rembg`, modelo `birefnet-general-lite`): `public/products/3d/<ID>.webp`
+  (color) y `<ID>-d.webp` (volumen), más el manifiesto `src/config/reliefs.js`.
+- `public/videos/<ID>.mp4` son clips de producto tomados del Instagram de la marca
+  (solo los que muestran la pieza). Se asignan en la columna `video` del catálogo.

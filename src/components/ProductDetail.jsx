@@ -12,6 +12,30 @@ import { WHATSAPP_NUMBER } from '../config/store'
 const ModelViewer = lazy(() => import('./three/ModelViewer'))
 const EASE = [0.23, 1, 0.32, 1]
 
+// Clips del producto (Instagram): silenciados, en bucle, sin controles intrusivos
+function ProductVideo({ product }) {
+  const [k, setK] = useState(0)
+  useEffect(() => setK(0), [product.id])
+  const src = product.videos[k % product.videos.length]
+  return (
+    <div className="absolute inset-0 bg-ink">
+      <video
+        key={src}
+        src={src}
+        poster={src.replace(/\.mp4$/, '.webp')}
+        className="absolute inset-0 h-full w-full object-cover"
+        autoPlay muted loop playsInline preload="auto"
+        aria-label={`Video de ${product.nombre}`}
+      />
+      {product.videos.length > 1 && (
+        <button onClick={() => setK((v) => v + 1)} className="glass btn-sm absolute bottom-3 right-3 rounded-full px-3 py-1.5 text-[12px]">
+          Video {(k % product.videos.length) + 1}/{product.videos.length}
+        </button>
+      )}
+    </div>
+  )
+}
+
 // Galería: deslizable con snap (móvil) + miniaturas (desktop)
 function Gallery({ product }) {
   const imgs = product.imagenes?.length ? product.imagenes : [product.imagen]
@@ -66,6 +90,8 @@ export default function ProductDetail({ products }) {
   const product = useMemo(() => products.find((p) => p.id === detailId), [products, detailId])
   const webgl = useMemo(hasWebGL, [])
   const has3D = webgl && !!product?.model
+  const hasVideo = !!product?.videos?.length
+  const modes = [has3D && '3d', hasVideo && 'video', 'foto'].filter(Boolean)
   const [mode, setMode] = useState('3d')
   const [qty, setQty] = useState(1)
 
@@ -110,19 +136,21 @@ export default function ProductDetail({ products }) {
                 <Suspense fallback={<div className="flex h-full items-center justify-center font-display italic text-ink-50">Cargando 3D…</div>}>
                   <ModelViewer product={product} />
                 </Suspense>
+              ) : mode === 'video' && hasVideo ? (
+                <ProductVideo product={product} />
               ) : (
                 <Gallery product={product} />
               )}
-              {has3D && product.imagen && (
-                <div className="glass absolute bottom-3 left-3 flex rounded-full p-0.5 text-[12px]" role="group" aria-label="Modo de vista">
-                  {['3d', 'foto'].map((m) => (
+              {modes.length > 1 && (
+                <div className="glass absolute left-3 top-3 z-10 flex rounded-full p-0.5 text-[12px]" role="group" aria-label="Modo de vista">
+                  {modes.map((m) => (
                     <button
                       key={m}
                       onClick={() => setMode(m)}
                       aria-pressed={mode === m}
                       className={`flex items-center gap-1 rounded-full px-3 py-1.5 transition-colors ${mode === m ? 'bg-gold-pale text-ink' : 'text-ink-60 link-hover'}`}
                     >
-                      {m === '3d' ? <><CubeIcon width="13" height="13" /> 3D</> : 'Foto'}
+                      {m === '3d' ? <><CubeIcon width="13" height="13" /> 3D</> : m === 'video' ? 'Video' : 'Fotos'}
                     </button>
                   ))}
                 </div>

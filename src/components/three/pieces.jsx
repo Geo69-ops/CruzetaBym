@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { useThree } from '@react-three/fiber'
 import { RoundedBox, useGLTF, useTexture } from '@react-three/drei'
 import SafeBoundary from './SafeBoundary'
+import ReliefPiece from './ReliefPiece'
 
 // Todas las piezas se normalizan a ~1.1 u de alto, apoyadas en y=0.
 const BRASS = { color: '#C9A227', metalness: 1, roughness: 0.28, envMapIntensity: 1.2 }
@@ -190,6 +191,7 @@ export function ProductObject({ product }) {
   const fallback = <Placeholder kind={product.kind} />
   let content
   if (product.model?.type === 'glb') content = <GLBModel url={product.model.url} />
+  else if (product.model?.type === 'relief') content = <ReliefPiece relief={product.model} />
   else if (product.model?.type === 'placeholder') content = <Placeholder kind={product.model.kind} />
   else if (product.imagen) content = <PhotoFrame url={product.imagen} />
   else content = fallback

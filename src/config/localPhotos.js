@@ -78,4 +78,7 @@ export const LOCAL_PHOTOS = new Set([
   'pdf-p26-03',
   'pdf-p27-01',
   'pdf-p27-02',
+  'pdf-v-cardie',
+  'pdf-v-celcafe',
+  'pdf-v-lucred',
 ])

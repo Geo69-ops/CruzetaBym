@@ -105,7 +105,8 @@ export const POLICIES = [
 const img = (x) => (x.startsWith('pdf-') ? `products/${x}-1200.webp` : `https://drive.google.com/file/d/${x}/view`)
 const many = (...xs) => xs.map(img).join(' | ')
 
-// Columnas: id, nombre, categoria, precio, material, detalles, descripcion, imagen_url, imagenes, modelo_3d_url, destacado, stock, etiqueta
+// Columnas: id, nombre, categoria, precio, material, detalles, descripcion, imagen_url, imagenes, video, modelo_3d_url, destacado, stock, etiqueta
+// video = clips del producto (Instagram) en /public/videos, separados por " | "
 // precio vacío = "Precio a consultar" · detalles = viñetas separadas por " · "
 // imagenes = fotos adicionales separadas por " | "
 export const FALLBACK_PRODUCTS = [
@@ -117,7 +118,7 @@ export const FALLBACK_PRODUCTS = [
     imagen_url: img('pdf-p12-00'), imagenes: many('pdf-p12-01'), destacado: 'si', etiqueta: '' },
   { id: 'CBM-VIP', nombre: 'Vianne Petite', categoria: 'Bolsos', precio: 130000, material: 'Murano', detalles: 'Incluye dos cadenas: artesanal y larga metálica · Cadenas adicionales a pedido · Forro interno adicional',
     descripcion: 'Mini bag elaborado en murano, ideal para quienes aman los accesorios sutiles pero con carácter. Tres colores, una misma esencia.',
-    imagen_url: img('16SblkMKmxEKlX9HPwwq3YX0Re5PcRhmo'), imagenes: many('1phYPAEpV9pXr4fKw_CA9e_4ZYW1zPPS2', '1p1rERnes0saOteR75-xUumy4xEAnajJd', 'pdf-p11-01'), destacado: 'si', etiqueta: '' },
+    imagen_url: img('16SblkMKmxEKlX9HPwwq3YX0Re5PcRhmo'), imagenes: many('1phYPAEpV9pXr4fKw_CA9e_4ZYW1zPPS2', '1p1rERnes0saOteR75-xUumy4xEAnajJd', 'pdf-p11-01'), video: 'videos/CBM-VIP.mp4 | videos/CBM-VIP-2.mp4', destacado: 'si', etiqueta: 'Bestseller' },
   { id: 'CBM-ECL', nombre: 'Éclat', categoria: 'Bolsos', precio: 125000, material: 'Plastimetal y acrílico', detalles: 'Incluye cadena metálica · Forro interno adicional: $5.000',
     descripcion: 'Refleja una elegancia contemporánea que no pasa desapercibida.',
     imagen_url: img('pdf-p05-00'), imagenes: many('pdf-p05-01'), destacado: 'si', etiqueta: '' },
@@ -126,7 +127,7 @@ export const FALLBACK_PRODUCTS = [
     imagen_url: img('pdf-p14-00'), imagenes: many('pdf-p14-01'), destacado: 'si', etiqueta: '' },
   { id: 'CBM-CEL', nombre: 'Celine', categoria: 'Bolsos', precio: 100000, material: 'Acrílico', detalles: 'Incluye cadena metálica · Forro interno funcional · Personalizable en cualquier color o combinación',
     descripcion: 'Bolso elaborado en acrílico, diseñado para llevar el celular y otros esenciales con comodidad. Disponible en cualquier color o combinación.',
-    imagen_url: img('pdf-p16-00'), imagenes: many('1SlIupbyyBm5c44_MT22BxsAZSF3AfGiw', 'pdf-p16-01', 'pdf-p16-02', '1oqKv5cQSp5ZCkZ6vPHxIBmovqOSgB6kj'), destacado: 'si', etiqueta: 'Personalizable' },
+    imagen_url: img('pdf-p16-00'), imagenes: many('1SlIupbyyBm5c44_MT22BxsAZSF3AfGiw', 'pdf-p16-01', 'pdf-p16-02', 'pdf-v-celcafe', '1oqKv5cQSp5ZCkZ6vPHxIBmovqOSgB6kj'), video: 'videos/CBM-CEL.mp4', destacado: 'si', etiqueta: 'Personalizable' },
   { id: 'CBM-BIA', nombre: 'Bianca', categoria: 'Bolsos', precio: 132000, material: 'Acrílico', detalles: 'Personalizable en colores y material · Forro interno adicional: $5.000',
     descripcion: 'Bolso elaborado artesanalmente en acrílico, con un diseño luminoso y sofisticado que eleva cualquier look. Una pieza única que se adapta a tu estilo y esencia.',
     imagen_url: img('13GfqeFDOAxMMiRJ1LvF80rfi4gdknCip'), imagenes: many('1Iu9KBq5BqRxTANL-K9YI3r85-GdZogVt'), destacado: 'si', etiqueta: '' },
@@ -144,7 +145,7 @@ export const FALLBACK_PRODUCTS = [
     imagen_url: img('pdf-p18-00'), imagenes: many('pdf-p18-01'), destacado: 'no', etiqueta: '' },
   { id: 'CBM-AMB', nombre: 'Amber', categoria: 'Bolsos', precio: 95000, material: 'Acrílico', detalles: 'Personalizable en color o accesorios adicionales · Forro interno adicional: $5.000',
     descripcion: 'Amber nació para quienes aman la sutileza. Su tono camel evoca calma, calidez y elegancia natural: versátil, artesanal y eterno.',
-    imagen_url: img('pdf-p06-01'), imagenes: '', destacado: 'no', etiqueta: '' },
+    imagen_url: img('pdf-p06-01'), imagenes: '', video: 'videos/CBM-AMB.mp4', destacado: 'no', etiqueta: '' },
   { id: 'CBM-PET', nombre: 'Petit', categoria: 'Bolsos', precio: 85000, material: 'Acrílico', detalles: 'Incluye cadena metálica · Forro interno adicional: $5.000',
     descripcion: 'Mini bag de diseño delicado y minimalista. Su acabado sutil y su estética moderna lo hacen el complemento perfecto para looks elegantes y contemporáneos.',
     imagen_url: img('1-zEUTDe1eCz8BNEoU-gqvvtAr8tu3nEn'), imagenes: many('pdf-p13-01', '1VfzYo_XHMxWdmpGQx13WkCxPlXSUVi48', '1r0s579KoH0Q14imG4mKOODdbheoK9L2t'), destacado: 'no', etiqueta: '' },
@@ -153,10 +154,10 @@ export const FALLBACK_PRODUCTS = [
     imagen_url: img('1pn2877BpqnmdSI0SRBwA8J5JI6zAmMNJ'), imagenes: '', destacado: 'no', etiqueta: '' },
   { id: 'CBM-LUH', nombre: 'Lucero Hexagonal', categoria: 'Mochilas', precio: 180000, material: 'Murano', detalles: 'Forro interno incluido',
     descripcion: 'Nuestra clásica Lucero, reinventada en un diseño hexagonal con mayor espacio, sin perder su delicadeza y sofisticación.',
-    imagen_url: img('pdf-p09-00'), imagenes: '', destacado: 'si', etiqueta: 'Nuevo' },
+    imagen_url: img('pdf-p09-00'), imagenes: '', video: 'videos/CBM-LUH.mp4', destacado: 'si', etiqueta: 'Nuevo' },
   { id: 'CBM-LUC', nombre: 'Lucero', categoria: 'Mochilas', precio: 160000, material: 'Murano', detalles: 'Personalizable en 1, 2 o 3 colores · Forro interno incluido',
     descripcion: 'Combina elegancia artesanal y practicidad: una pieza llamativa y versátil. Crea combinaciones únicas que reflejen tu estilo.',
-    imagen_url: img('1_oe0vqSYQeDOtTdqGRsyDSrVCKjr5taU'), imagenes: many('pdf-p08-00', 'pdf-p08-03', 'pdf-p08-04', 'pdf-p08-02', '1XVGdQUvdHKE1Q1VlyRyNdK9EETxCK3kv'), destacado: 'si', etiqueta: 'Personalizable' },
+    imagen_url: img('1_oe0vqSYQeDOtTdqGRsyDSrVCKjr5taU'), imagenes: many('pdf-v-lucred', 'pdf-p08-00', 'pdf-p08-03', 'pdf-p08-04', 'pdf-p08-02', '1XVGdQUvdHKE1Q1VlyRyNdK9EETxCK3kv'), video: 'videos/CBM-LUC.mp4', destacado: 'si', etiqueta: 'Personalizable' },
   { id: 'CBM-GEM', nombre: 'Gemma', categoria: 'Mochilas', precio: 160000, material: 'Murano', detalles: 'Tejida a mano con cristales',
     descripcion: 'Una pieza artesanal tejida a mano con cristales que capturan la luz con elegancia. Sofisticada, atemporal y diseñada para hacer brillar cada ocasión.',
     imagen_url: img('1skovkPFNDeM6OsRmLFUBwUyAhMrWLN6U'), imagenes: many('1cRiLyV9x7_XRdTvfvTOKXEunzgyLWB1I', 'pdf-p10-00'), destacado: 'si', etiqueta: '' },
@@ -165,13 +166,16 @@ export const FALLBACK_PRODUCTS = [
     imagen_url: img('pdf-p27-01'), imagenes: many('pdf-p27-02'), destacado: 'si', etiqueta: '' },
   { id: 'CBM-STR', nombre: 'Strap para celular', categoria: 'Straps', precio: 50000, material: 'Murano', detalles: 'Placa metálica / porta strap metálico',
     descripcion: 'Tu celular, siempre contigo, pero con estilo. Funcional, delicado y hecho para acompañarte todos los días.',
-    imagen_url: img('12nf88fQY7pi6d_Gfda2sZm-tRmOzmLIk'), imagenes: many('pdf-p23-01', 'pdf-p23-02', 'pdf-p22-00', '1hcfAM6Zb6yQU3nfeDPrcYdlKOxefvzns'), destacado: 'si', etiqueta: '' },
+    imagen_url: img('12nf88fQY7pi6d_Gfda2sZm-tRmOzmLIk'), imagenes: many('pdf-p23-01', 'pdf-p23-02', 'pdf-p22-00', '1hcfAM6Zb6yQU3nfeDPrcYdlKOxefvzns'), video: 'videos/CBM-STR.mp4', destacado: 'si', etiqueta: '' },
   { id: 'CBM-CAM', nombre: 'Casquette Cruzeta Murano', categoria: 'Casquetes', precio: 47000, material: 'Murano', detalles: 'Disponible en rojo, dorado y plata',
     descripcion: 'Para mujeres que no pasan desapercibidas, ni quieren hacerlo.',
     imagen_url: img('pdf-p24-01'), imagenes: many('1bzCdRCuOjgNYY5D6WgQuaEs9W3pRAvLa', '1iCmYh4eagZ82EzsG5QpCLBz5DXT5WC9U', '1GLXaZRRV7Co5tfCpHjOnQdGDGyqLlVB7'), destacado: 'si', etiqueta: '' },
   { id: 'CBM-CAP', nombre: 'Casquette Cruzeta Perlas', categoria: 'Casquetes', precio: 30000, material: 'Perlas / Plastimetal', detalles: '',
     descripcion: 'La Casquette Cruzeta en perlas o plastimetal: un accesorio sutil para coronar tu look.',
     imagen_url: img('pdf-p24-02'), imagenes: many('pdf-p24-03'), destacado: 'no', etiqueta: '' },
+  { id: 'CBM-CAR', nombre: 'Cardie', categoria: 'Accesorios', precio: '', material: 'Perlas', detalles: 'Tarjetero con asa de perlas',
+    descripcion: 'Un tarjetero hecho a mano, pensado para llevar tus esenciales con un toque de elegancia. Un pequeño detalle que hace la diferencia.',
+    imagen_url: img('pdf-v-cardie'), imagenes: '', video: 'videos/CBM-CAR.mp4', destacado: 'si', etiqueta: 'Nuevo' },
   { id: 'CBM-ROS', nombre: 'Rosarios', categoria: 'Accesorios', precio: 27000, material: '', detalles: '',
     descripcion: 'Rosarios hechos a mano con cristales y cruz, para llevar tu fe con delicadeza.',
     imagen_url: img('pdf-p25-01'), imagenes: many('pdf-p25-00', 'pdf-p25-03'), destacado: 'no', etiqueta: '' },

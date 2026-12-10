@@ -55,6 +55,9 @@ export default function ProductCard({ product, index = 0 }) {
             />
           )}
           <span className="absolute left-2.5 top-2.5 flex gap-1.5"><Badge product={product} /></span>
+          {product.model?.type === 'relief' && (
+            <span className="absolute right-2.5 top-2.5 rounded-full border border-gold/40 bg-surface/90 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[.14em] text-gold-dark backdrop-blur-sm">3D</span>
+          )}
           {product.imagenes?.length > 1 && (
             <span className="num absolute bottom-2.5 right-2.5 rounded-full bg-surface/85 px-2 py-0.5 text-[10px] text-ink-60 backdrop-blur-sm">
               {product.imagenes.length} fotos

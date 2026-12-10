@@ -13,6 +13,7 @@ import About from './components/About'
 import HowToBuy from './components/HowToBuy'
 import Footer from './components/Footer'
 import Muse from './components/Muse'
+import Reels from './components/Reels'
 import { ScrollProgress, useSmoothScroll } from './components/ScrollFx'
 import CartDrawer from './components/CartDrawer'
 import ProductDetail from './components/ProductDetail'
@@ -56,6 +57,7 @@ export default function App() {
         {immersive ? <Stage products={products} /> : <EditorialHero products={products} />}
         <Ticker />
         <Muse />
+        <Reels products={products} />
         <Catalog products={products} status={status} />
         <HowToBuy />
         <About />

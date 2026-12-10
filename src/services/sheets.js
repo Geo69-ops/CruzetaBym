@@ -1,9 +1,10 @@
 import Papa from 'papaparse'
 import { GOOGLE_SHEET_CSV_URL, FALLBACK_PRODUCTS, CACHE_TTL_MS } from '../config/store'
 import { toDirectImageUrl } from '../utils/drive'
+import { RELIEFS } from '../config/reliefs'
 import { stripAccents } from '../utils/format'
 
-const CACHE_KEY = 'cbm_products_v3'
+const CACHE_KEY = 'cbm_products_v5'
 const PLACEHOLDER_KINDS = ['bolso', 'mochila', 'collar', 'pulsera', 'strap']
 
 const CATEGORY_MAP = {
@@ -14,6 +15,14 @@ const CATEGORY_MAP = {
   strap: 'Straps', straps: 'Straps', correa: 'Straps', correas: 'Straps',
   accesorio: 'Accesorios', accesorios: 'Accesorios', llavero: 'Accesorios', llaveros: 'Accesorios', rosario: 'Accesorios', rosarios: 'Accesorios',
   casquete: 'Casquetes', casquetes: 'Casquetes', casquette: 'Casquetes', casquettes: 'Casquetes',
+}
+
+// Relieve 3D generado desde la foto (scripts/reliefs.py)
+export function reliefFor(id) {
+  const aspect = RELIEFS[id]
+  if (!aspect) return null
+  const base = `${import.meta.env.BASE_URL}products/3d/${id}`
+  return { type: 'relief', color: `${base}.webp`, depth: `${base}-d.webp`, aspect }
 }
 
 const truthy = (v) => /^(si|sí|s|true|1|x|yes|y)$/i.test(String(v ?? '').trim())
@@ -83,7 +92,12 @@ export function normalizeProduct(row, i = 0) {
     detalles: String(r.detalles ?? '').split(/\s*[·\n]\s*/).map((t) => t.trim()).filter(Boolean),
     imagen: imagenes[0] || '',
     imagenes,
-    model: resolveModel(r.modelo_3d_url),
+    videos: String(r.video ?? '')
+      .split(/\s*\|\s*/)
+      .map((v) => v.trim())
+      .filter(Boolean)
+      .map((v) => (/^https?:/.test(v) ? v : `${import.meta.env.BASE_URL}${v.replace(/^\//, '')}`)),
+    model: resolveModel(r.modelo_3d_url) || reliefFor(String(r.id ?? '').trim()),
     destacado: truthy(r.destacado),
     stock,
     agotado,
