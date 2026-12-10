@@ -151,3 +151,13 @@ button:not(:disabled):active, a.btn:active, .chip:active, [data-press]:active {
   }
   .hero-fade { transform: none; }
 }
+
+/* Tarjeta destino al venir desde el showroom */
+@keyframes card-flash {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(201, 162, 74, 0); }
+  20%, 60% { box-shadow: 0 0 0 3px rgba(201, 162, 74, .85), 0 18px 50px -12px rgba(201, 162, 74, .55); }
+}
+.card-flash { animation: card-flash 3s ease-in-out 1; }
+
+/* Embebida en Google Sites: scroll nativo suave para las anclas */
+html.is-embedded { scroll-behavior: smooth; }

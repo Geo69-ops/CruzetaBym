@@ -9,6 +9,7 @@ import SilkBackdrop from './SilkBackdrop'
 import CardNode, { curvedPlane } from './CardNode'
 import { useUI } from '../../store/ui'
 import { SHOWROOM } from '../../config/store'
+import { goToCatalog } from '../../utils/goToCatalog'
 import {
   ACT, CARD_W, CARD_H, TAU, cardPose, clamp01, interaction, layoutFor, lerp, phaseOf,
   readScrollTarget, scrollState, smoothstep, wrapAngle,
@@ -147,10 +148,8 @@ export default function Scene({ pieces, hero, reduced }) {
   const select = (id) => {
     const ui = useUI.getState()
     st.lastInteract = now()
-    if (ui.phase === 'rotunda') {
-      if (ui.focusedId === id) ui.openDetail(id)
-      else ui.setFocused(id)
-    } else ui.openDetail(id)
+    // Vitrina: tocar una pieza lleva a su tarjeta en el catálogo
+    goToCatalog(id)
   }
 
   /* ---------- Bucle principal: todo se escribe en refs, cero re-renders ---------- */

@@ -1,3 +1,4 @@
+import { safeStorage } from '../utils/embed'
 import Papa from 'papaparse'
 import { GOOGLE_SHEET_CSV_URL, FALLBACK_PRODUCTS, CACHE_TTL_MS } from '../config/store'
 import { toDirectImageUrl } from '../utils/drive'
@@ -115,7 +116,7 @@ export const getFallbackProducts = () => normalizeAll(FALLBACK_PRODUCTS)
 
 export function readCache() {
   try {
-    const raw = localStorage.getItem(CACHE_KEY)
+    const raw = safeStorage.getItem(CACHE_KEY)
     if (!raw) return null
     const { t, url, data } = JSON.parse(raw)
     if (url !== GOOGLE_SHEET_CSV_URL || !Array.isArray(data)) return null
@@ -127,7 +128,7 @@ export function readCache() {
 
 function writeCache(data) {
   try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), url: GOOGLE_SHEET_CSV_URL, data }))
+    safeStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), url: GOOGLE_SHEET_CSV_URL, data }))
   } catch { /* cuota llena o modo privado */ }
 }
 

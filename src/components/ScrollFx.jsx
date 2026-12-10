@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import Lenis from 'lenis'
+import { IS_EMBEDDED } from '../utils/embed'
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
 
 // ------------------------------------------------------------------
@@ -12,7 +13,8 @@ export let lenis = null
 export function useSmoothScroll() {
   const reduced = useReducedMotion()
   useEffect(() => {
-    if (reduced) return
+    // Embebida (Google Sites): scroll nativo para que la rueda pase a la página contenedora
+    if (reduced || IS_EMBEDDED) return
     const l = new Lenis({ lerp: 0.09, wheelMultiplier: 0.9, smoothWheel: true, syncTouch: false })
     lenis = l
     let raf = requestAnimationFrame(function loop(t) { l.raf(t); raf = requestAnimationFrame(loop) })

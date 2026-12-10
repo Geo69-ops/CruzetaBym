@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useUI } from '../store/ui'
-import { useCart } from '../store/cart'
+import { goToCatalog } from '../utils/goToCatalog'
 import { priceLabel } from '../utils/format'
 import { SHOWROOM } from '../config/store'
 import { measureStage, scrollState } from './three/journey'
@@ -20,9 +20,6 @@ const reveal = (on) =>
 function HelixHUD({ pieces }) {
   const phase = useUI((s) => s.phase)
   const activeId = useUI((s) => s.activeId)
-  const openDetail = useUI((s) => s.openDetail)
-  const showToast = useUI((s) => s.showToast)
-  const add = useCart((s) => s.add)
   const last = useRef(null)
 
   const current = pieces.find((p) => p.id === activeId)
@@ -52,16 +49,7 @@ function HelixHUD({ pieces }) {
               <h2 className="mt-2 text-[26px] md:text-[30px]">{product.nombre}</h2>
               <div className="mt-4 flex items-center justify-between gap-3">
                 <p className="num text-[15px] text-ink">{priceLabel(product.precio)}</p>
-                <div className="flex gap-2">
-                  <button onClick={() => openDetail(product.id)} className="btn btn-ghost btn-sm">Ver pieza</button>
-                  <button
-                    disabled={product.agotado}
-                    onClick={() => showToast(add(product) ? `${product.nombre} agregado al carrito` : 'Sin más unidades disponibles')}
-                    className="btn btn-solid btn-sm"
-                  >
-                    {product.agotado ? 'Agotado' : 'Agregar'}
-                  </button>
-                </div>
+                <button onClick={() => goToCatalog(product.id)} className="btn btn-solid btn-sm">Ver en el catálogo <ArrowDown /></button>
               </div>
             </motion.div>
           )}
@@ -111,7 +99,7 @@ function RotundaUI({ pieces }) {
             Hecho a mano, <em className="accent pr-[.06em]">en edición limitada</em>
           </h2>
           <p className="mt-3 hidden items-center gap-2 text-[13px] text-ink-60 md:flex">
-            <DragIcon /> Toca una pieza para acercarte. Arrastra para girarla.
+            <DragIcon /> Arrastra para girar. Toca una pieza para verla en el catálogo.
           </p>
         </div>
       </div>

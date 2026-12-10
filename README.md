@@ -116,3 +116,13 @@ Settings → Pages → Source: **GitHub Actions**.
   (color) y `<ID>-d.webp` (volumen), más el manifiesto `src/config/reliefs.js`.
 - `public/videos/<ID>.mp4` son clips de producto tomados del Instagram de la marca
   (solo los que muestran la pieza). Se asignan en la columna `video` del catálogo.
+
+## Embeber en Google Sites
+
+En Google Sites: **Insertar → Incorporar → Por URL** y pega
+`https://geo69-ops.github.io/CruzetaBym/` (elige "Página completa" si tu versión de
+Sites lo ofrece; si no, estira el bloque al alto máximo).
+
+Dentro del iframe la tienda detecta que está embebida: usa scroll nativo (para que la
+rueda pase a la página de Sites), guarda el carrito aunque el navegador bloquee el
+almacenamiento de terceros, y WhatsApp/Instagram abren en pestaña nueva.

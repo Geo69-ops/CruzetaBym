@@ -36,7 +36,8 @@ export default function ProductCard({ product, index = 0 }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-40px' }}
       transition={{ duration: 0.55, delay: (index % 4) * 0.05, ease: [0.23, 1, 0.32, 1] }}
-      className="group flex flex-col"
+      data-product={product.id}
+      className="group flex flex-col rounded-panel"
     >
       <button
         onClick={() => openDetail(product.id)}

@@ -1,3 +1,4 @@
+import { safeStorage } from '../utils/embed'
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 
@@ -42,7 +43,7 @@ export const useCart = create(
         })
       },
     }),
-    { name: 'cbm_cart_v1', storage: createJSONStorage(() => localStorage), partialize: (s) => ({ items: s.items }) },
+    { name: 'cbm_cart_v1', storage: createJSONStorage(() => safeStorage), partialize: (s) => ({ items: s.items }) },
   ),
 )
 

@@ -1,19 +1,15 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { useUI } from '../store/ui'
-import { useCart } from '../store/cart'
+import { goToCatalog } from '../utils/goToCatalog'
 import { priceLabel } from '../utils/format'
 import { useIsMobile } from '../hooks/useMedia'
 import { Badge } from './ProductCard'
-import { ArrowLeft, ArrowRight, CloseIcon } from './icons'
+import { ArrowDown, ArrowLeft, ArrowRight, CloseIcon } from './icons'
 
 const DRAWER = [0.32, 0.72, 0, 1]
 
 // Ficha lateral (desktop) / bottom sheet (móvil) de la pieza centrada en la rotonda
 export default function ProductSheet({ product, onClose, onPrev, onNext, total, index }) {
   const mobile = useIsMobile()
-  const add = useCart((s) => s.add)
-  const showToast = useUI((s) => s.showToast)
-  const openDetail = useUI((s) => s.openDetail)
 
   const variants = mobile
     ? { initial: { y: '100%' }, animate: { y: 0 }, exit: { y: '100%' } }
@@ -53,14 +49,9 @@ export default function ProductSheet({ product, onClose, onPrev, onNext, total, 
             <p className="mt-4 line-clamp-4 max-w-[60ch] overflow-y-auto text-[14.5px] leading-[1.7] text-ink-60 md:line-clamp-none">{product.descripcion}</p>
           )}
           <div className="mt-6 grid gap-2">
-            <button
-              disabled={product.agotado}
-              className="btn btn-solid"
-              onClick={() => showToast(add(product) ? `${product.nombre} agregado al carrito` : 'Sin más unidades disponibles')}
-            >
-              {product.agotado ? 'Agotado' : 'Agregar al carrito'}
+            <button className="btn btn-solid" onClick={() => goToCatalog(product.id)}>
+              Ver en el catálogo <ArrowDown />
             </button>
-            <button onClick={() => openDetail(product.id)} className="btn btn-ghost btn-sm">Ver detalle</button>
           </div>
           {total > 1 && (
             <div className="mt-5 flex items-center justify-between border-t border-line pt-4 text-[12px] text-ink-60">
