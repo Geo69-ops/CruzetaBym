@@ -8,10 +8,16 @@ export default function Toast() {
     <div className="pointer-events-none fixed inset-x-0 bottom-5 z-[70] flex justify-center px-4" aria-live="polite">
       <AnimatePresence>
         {toast && (
-          <motion.div key={toast.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }}
-            className="pointer-events-auto flex items-center gap-4 rounded-sub bg-ink px-5 py-3 text-[13px] text-cream shadow-xl">
+          <motion.div
+            key={toast.id}
+            initial={{ opacity: 0, y: 12, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, scale: 0.98 }}
+            transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+            className="glass pointer-events-auto flex items-center gap-4 rounded-full py-2.5 pl-5 pr-2.5 text-[13px] text-bone"
+          >
             {toast.msg}
-            <button onClick={() => setCartOpen(true)} className="text-brass underline-offset-4 hover:underline">Ver carrito</button>
+            <button onClick={() => setCartOpen(true)} className="rounded-full bg-white/10 px-3 py-1.5 text-[12px] text-brass-light transition-colors">Ver carrito</button>
           </motion.div>
         )}
       </AnimatePresence>

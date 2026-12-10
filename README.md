@@ -88,3 +88,11 @@ src/
 - Sombras de contacto horneadas (sin render extra).
 - Sin WebGL → vista Catálogo automática. `prefers-reduced-motion` desactiva flotación, autogiro y transiciones.
 - Teclado: ← → navega piezas, Esc cierra.
+
+## Viaje 3D (scroll: Hero → Hélice → Rotonda)
+
+- **Lienzo único y fijo** (`src/components/three/Showroom.jsx`) detrás del documento. Se pausa cuando el recorrido sale de pantalla o la pestaña se oculta.
+- **Recorrido**: `src/components/Stage.jsx` es una sección de `SHOWROOM.stageScreens` pantallas de alto con un overlay sticky (hero, HUD de la hélice, controles de la rotonda).
+- **Scroll sin re-renders**: `Scene.jsx` lee `window.scrollY` dentro de `useFrame`, lo amortigua con `THREE.MathUtils.damp` y escribe la variable CSS `--p` directamente en el DOM. React solo se entera al cambiar de acto (`useUI.phase`) o de pieza al frente (`useUI.activeId`).
+- **Actos** (`src/components/three/journey.js`): I `0–0.18` pieza destacada · II `0.18–0.75` hélice paramétrica · III `0.75–1` convergencia a la rotonda (arrastre con inercia, clic para centrar en el pedestal, giro automático en reposo).
+- **Piezas**: las mismas del catálogo (categoría activa, destacados primero, máx. `SHOWROOM.maxPieces`), con su fotografía real como textura.

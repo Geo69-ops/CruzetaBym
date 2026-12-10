@@ -1,197 +1,315 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useFrame, useThree } from '@react-three/fiber'
-import { Float, PresentationControls, useCursor } from '@react-three/drei'
-import ShadowBlob from './ShadowBlob'
-import { easing } from 'maath'
-import { ProductObject } from './pieces'
+import { Sparkles } from '@react-three/drei'
 import StudioEnvironment from './StudioEnvironment'
+import ShadowBlob from './ShadowBlob'
+import HeroPiece from './HeroPiece'
+import CardNode, { curvedPlane } from './CardNode'
+import { useUI } from '../../store/ui'
 import { SHOWROOM } from '../../config/store'
+import {
+  ACT, CARD_W, CARD_H, TAU, cardPose, clamp01, interaction, layoutFor, lerp, phaseOf,
+  readScrollTarget, scrollState, smoothstep, wrapAngle,
+} from './journey'
 
-export const PEDESTAL_H = 0.9
-const TAU = Math.PI * 2
-const STONE = '#E2D9C8'
+const { damp } = THREE.MathUtils
+const now = () => performance.now() / 1000
 
-export const ringRadius = (n) => (n <= 3 ? 2.3 : n <= 5 ? 2.8 : 3.3)
-
-/* -------------------- Arquitectura: galería boutique -------------------- */
-function Room({ radius }) {
-  const niches = useMemo(() => Array.from({ length: 9 }, (_, i) => -Math.PI / 2 + (i / 8) * Math.PI), [])
+/* -------------------- Rotonda: piso, anillos y pedestal principal -------------------- */
+function Rotunda({ L, groupRef, matsRef }) {
+  matsRef.current = [] // se re-registran en cada commit
+  const reg = (m) => { if (m && !matsRef.current.includes(m)) matsRef.current.push(m) }
   return (
-    <group>
-      {/* Piso */}
-      <mesh rotation-x={-Math.PI / 2} position-y={-0.001}>
-        <circleGeometry args={[18, 64]} />
-        <meshStandardMaterial color="#EFEBE3" roughness={1} />
+    <group ref={groupRef} position-y={L.floorY} visible={false}>
+      <mesh rotation-x={-Math.PI / 2}>
+        <circleGeometry args={[L.ringR + 2.4, 96]} />
+        <meshStandardMaterial ref={reg} color="#0d0d10" metalness={0.55} roughness={0.42} transparent />
       </mesh>
-      {/* Plataforma circular */}
-      <mesh position-y={0.04}>
-        <cylinderGeometry args={[radius + 0.95, radius + 1.0, 0.08, 96]} />
-        <meshStandardMaterial color={STONE} roughness={0.9} />
-      </mesh>
-      <mesh position-y={0.081} rotation-x={-Math.PI / 2}>
-        <ringGeometry args={[radius + 0.9, radius + 0.93, 128]} />
-        <meshStandardMaterial color="#C9A227" metalness={1} roughness={0.35} />
-      </mesh>
-      {/* Muro curvo */}
-      <mesh position={[0, 4, 0]}>
-        <cylinderGeometry args={[11, 11, 8, 96, 1, true]} />
-        <meshStandardMaterial color="#F3F1EC" roughness={1} side={THREE.BackSide} />
-      </mesh>
-      {/* Nichos arqueados */}
-      {niches.map((a, i) => (
-        <group key={i} rotation-y={a + Math.PI} >
-          <group position={[0, 0, 10.9]} rotation-y={Math.PI}>
-            <mesh position-y={2.1}>
-              <planeGeometry args={[1.6, 4.2]} />
-              <meshStandardMaterial color="#ECE7DD" roughness={1} />
-            </mesh>
-            <mesh position-y={4.2}>
-              <circleGeometry args={[0.8, 48, 0, Math.PI]} />
-              <meshStandardMaterial color="#ECE7DD" roughness={1} />
-            </mesh>
-          </group>
-        </group>
+      {[[L.ringR + 1.0, 0.012], [L.ringR - 0.95, 0.006]].map(([r, w], i) => (
+        <mesh key={i} rotation-x={-Math.PI / 2} position-y={0.003}>
+          <ringGeometry args={[r, r + w, 192]} />
+          <meshStandardMaterial ref={reg} color="#C9A227" metalness={1} roughness={0.25} emissive="#C9A227" emissiveIntensity={0.25} transparent />
+        </mesh>
       ))}
-    </group>
-  )
-}
-
-function Pedestal() {
-  return (
-    <group>
-      <ShadowBlob size={1.9} opacity={0.9} />
-      <mesh position-y={PEDESTAL_H / 2}>
-        <cylinderGeometry args={[0.5, 0.56, PEDESTAL_H, 64]} />
-        <meshStandardMaterial color={STONE} roughness={0.85} />
-      </mesh>
-      <mesh position-y={PEDESTAL_H} rotation-x={Math.PI / 2}>
-        <torusGeometry args={[0.5, 0.008, 12, 96]} />
-        <meshStandardMaterial color="#C9A227" metalness={1} roughness={0.3} />
-      </mesh>
-    </group>
-  )
-}
-
-/* -------------------- Estación: pedestal + pieza -------------------- */
-function Station({ product, angle, radius, focused, onSelect, reduced }) {
-  const [hovered, setHovered] = useState(false)
-  const scaleRef = useRef()
-  useCursor(hovered && !focused)
-
-  useFrame((_, dt) => {
-    const s = focused ? 1.06 : hovered ? 1.05 : 1
-    easing.damp3(scaleRef.current.scale, [s, s, s], 0.25, dt)
-  })
-
-  return (
-    <group rotation-y={angle}>
-      <group position={[0, 0.08, radius]}>
-        <Pedestal />
-        <ShadowBlob size={0.9} opacity={0.5} y={PEDESTAL_H + 0.003} />
-        <group
-          ref={scaleRef}
-          position-y={PEDESTAL_H + 0.02}
-          onClick={(e) => { e.stopPropagation(); onSelect() }}
-          onPointerOver={(e) => { e.stopPropagation(); setHovered(true) }}
-          onPointerOut={() => setHovered(false)}
-        >
-          <PresentationControls
-            enabled={focused}
-            global={focused}
-            cursor={focused}
-            snap
-            speed={1.4}
-            polar={[-0.25, 0.35]}
-            azimuth={[-Math.PI, Math.PI]}
-            config={{ mass: 1, tension: 170, friction: 26 }}
-          >
-            <Float enabled={!reduced} speed={1.4} rotationIntensity={0.2} floatIntensity={0.35} floatingRange={[0, 0.07]}>
-              <ProductObject product={product} />
-            </Float>
-          </PresentationControls>
-        </group>
+      {/* Pedestal principal en la posición frontal */}
+      <group position-z={L.ringR}>
+        <ShadowBlob size={1.6 * L.cardScale} opacity={0.9} y={0.004} />
+        <mesh position-y={0.05}>
+          <cylinderGeometry args={[0.62 * L.cardScale, 0.66 * L.cardScale, 0.1, 96]} />
+          <meshStandardMaterial ref={reg} color="#141417" metalness={0.6} roughness={0.3} transparent />
+        </mesh>
+        <mesh position-y={0.101} rotation-x={Math.PI / 2}>
+          <torusGeometry args={[0.62 * L.cardScale, 0.006, 12, 128]} />
+          <meshStandardMaterial ref={reg} color="#C9A227" metalness={1} roughness={0.2} emissive="#C9A227" emissiveIntensity={0.5} transparent />
+        </mesh>
       </group>
     </group>
   )
 }
 
-/* -------------------- Vitrina giratoria -------------------- */
-function Ring({ pieces, focusedIndex, onSelect, reduced }) {
-  const group = useRef()
-  const target = useRef(0)
+/* -------------------- Coreografía: Hero -> Hélice -> Rotonda -------------------- */
+export default function Scene({ pieces, hero, reduced }) {
+  const { size, camera, gl, scene } = useThree()
+  const aspect = size.width / size.height
   const n = pieces.length
-  const step = TAU / Math.max(n, 1)
-  const radius = ringRadius(n)
+  const L = useMemo(() => layoutFor(n, aspect), [n, aspect])
+
+  const cards = useRef([])
+  const heroRef = useRef()
+  const rotundaRef = useRef()
+  const rotundaMats = useRef([])
+  const sizeRef = useRef(size)
+  sizeRef.current = size
+
+  const st = useRef({
+    ringRot: 0, ringVel: 0, lastX: 0, lastT: 0, lastInteract: -10,
+    focusT: 0, lastCss: -1, readout: -1, phase: null, activeId: undefined,
+    look: new THREE.Vector3(0, 0, 0), pose: { x: 0, y: 0, z: 0, theta: 0 },
+    pos: new THREE.Vector3(), tgt: new THREE.Vector3(),
+  }).current
+
+  // Geometrías compartidas por todas las tarjetas (liberadas al desmontar)
+  const geo = useMemo(() => ({
+    photo: curvedPlane(CARD_W, CARD_H, 0.1),
+    frame: curvedPlane(CARD_W + 0.05, CARD_H + 0.05, 0.1),
+  }), [])
+  useEffect(() => () => { geo.photo.dispose(); geo.frame.dispose() }, [geo])
+
+  const register = (i, key, obj) => {
+    if (!cards.current[i]) cards.current[i] = { lift: 0 }
+    cards.current[i][key] = obj
+  }
+  useEffect(() => { cards.current.length = n }, [n])
 
   useEffect(() => {
-    if (focusedIndex < 0) return
-    const desired = -focusedIndex * step
-    const cur = target.current
-    const d = ((((desired - cur) % TAU) + TAU * 1.5) % TAU) - Math.PI
-    target.current = cur + d
-  }, [focusedIndex, step])
-
-  useFrame((_, dt) => {
-    if (focusedIndex < 0 && SHOWROOM.autoRotate && !reduced) target.current -= dt * 0.07
-    easing.damp(group.current.rotation, 'y', target.current, reduced ? 0.01 : 0.6, dt)
-  })
-
-  return (
-    <group ref={group}>
-      {pieces.map((p, i) => (
-        <Station key={p.id} product={p} angle={i * step} radius={radius}
-          focused={i === focusedIndex} onSelect={() => onSelect(p.id)} reduced={reduced} />
-      ))}
-    </group>
-  )
-}
-
-/* -------------------- Cámara con zoom/paneo suave -------------------- */
-function CameraRig({ radius, focused, reduced }) {
-  const { camera, size, pointer } = useThree()
-  const look = useRef(new THREE.Vector3(0, 0.9, 0))
-  const portrait = size.width / size.height < 0.85
-
-  useEffect(() => {
-    camera.fov = portrait ? 44 : 36
+    camera.fov = L.fov
+    camera.near = 0.1
+    camera.far = 60
     camera.updateProjectionMatrix()
-  }, [camera, portrait])
+  }, [camera, L.fov])
 
-  useFrame((_, dt) => {
-    const t = reduced ? 0.01 : 0.7
-    let pos, tgt
-    if (focused) {
-      pos = portrait ? [0, 1.9, radius + 4.6] : [0, 1.7, radius + 3.4]
-      tgt = portrait ? [0, 0.75, radius] : [0.7, 1.4, radius]
-    } else {
-      const px = reduced ? 0 : pointer.x * 0.5
-      const py = reduced ? 0 : pointer.y * 0.25
-      pos = portrait ? [px, 2.6 + py, radius + 8.2] : [px, 2.3 + py, radius + 6]
-      tgt = [0, 0.95, 0]
+  // Posición base de la pieza héroe: tercio derecho en desktop, mitad superior en vertical
+  const heroBase = useMemo(() => {
+    const camZ = L.helixR + L.helixDist
+    if (L.portrait) return { x: 0, y: -0.02, z: 0.5, s: 1.05 }
+    const z = 0.9
+    const visW = 2 * Math.tan(THREE.MathUtils.degToRad(L.fov / 2)) * (camZ - z) * aspect
+    return { x: visW * 0.19, y: -0.78, z, s: 1.45 }
+  }, [L, aspect])
+
+  /* ---------- Arrastre con momentum (solo en la rotonda) ---------- */
+  useEffect(() => {
+    const el = gl.domElement
+    const down = (e) => {
+      if (useUI.getState().phase !== 'rotunda') return
+      interaction.dragging = true
+      interaction.moved = 0
+      st.lastX = e.clientX
+      st.lastT = performance.now()
+      st.ringVel = 0
     }
-    easing.damp3(camera.position, pos, t, dt)
-    easing.damp3(look.current, tgt, t, dt)
-    camera.lookAt(look.current)
-  })
-  return null
-}
+    const move = (e) => {
+      if (!interaction.dragging) return
+      const t = performance.now()
+      const dx = e.clientX - st.lastX
+      const d = (dx / sizeRef.current.width) * Math.PI * 1.1
+      st.ringRot += d
+      st.ringVel = d / Math.max(0.008, (t - st.lastT) / 1000)
+      st.lastX = e.clientX
+      st.lastT = t
+      st.lastInteract = now()
+      interaction.moved += Math.abs(dx)
+      if (interaction.moved > 8 && useUI.getState().focusedId) useUI.getState().setFocused(null)
+    }
+    const up = () => {
+      if (!interaction.dragging) return
+      interaction.dragging = false
+      if (performance.now() - st.lastT > 90) st.ringVel = 0 // soltó quieto: sin inercia
+      st.ringVel = THREE.MathUtils.clamp(st.ringVel, -6, 6)
+      st.lastInteract = now()
+      // el clic sintético llega después del pointerup: limpiar en el siguiente tick
+      setTimeout(() => { interaction.moved = 0 }, 0)
+    }
+    el.addEventListener('pointerdown', down)
+    window.addEventListener('pointermove', move, { passive: true })
+    window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', up)
+    return () => {
+      el.removeEventListener('pointerdown', down)
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', up)
+    }
+  }, [gl, st])
 
-export default function Scene({ pieces, focusedId, onSelect, reduced }) {
-  const focusedIndex = pieces.findIndex((p) => p.id === focusedId)
-  const radius = ringRadius(pieces.length)
+  const select = (id) => {
+    const ui = useUI.getState()
+    st.lastInteract = now()
+    if (ui.phase === 'rotunda') {
+      if (ui.focusedId === id) ui.openDetail(id)
+      else ui.setFocused(id)
+    } else ui.openDetail(id)
+  }
+
+  /* ---------- Bucle principal: todo se escribe en refs, cero re-renders ---------- */
+  useFrame((state, rawDt) => {
+    const dt = Math.min(rawDt, 1 / 20)
+    const ui = useUI.getState()
+
+    // 1) Scroll amortiguado
+    const prev = scrollState.progress
+    const p = damp(prev, readScrollTarget(), reduced ? 14 : 5, dt)
+    scrollState.progress = p
+    scrollState.velocity = damp(scrollState.velocity, (p - prev) / Math.max(dt, 1e-4), 6, dt)
+
+    if (scrollState.frameEl && Math.abs(p - st.lastCss) > 0.0004) {
+      scrollState.frameEl.style.setProperty('--p', p.toFixed(4))
+      st.lastCss = p
+    }
+    const pct = Math.round(p * 100)
+    if (scrollState.readoutEl && pct !== st.readout) {
+      scrollState.readoutEl.textContent = String(pct).padStart(3, '0')
+      st.readout = pct
+    }
+
+    // 2) Actos
+    const heroOut = smoothstep(0.05, ACT.heroEnd + 0.06, p)
+    const entry = smoothstep(0.07, ACT.heroEnd + 0.08, p)
+    const h = clamp01((p - ACT.heroEnd) / (ACT.helixEnd - ACT.heroEnd))
+    const c = smoothstep(ACT.helixEnd, ACT.ringDone, p)
+    const phase = phaseOf(p)
+    if (phase !== st.phase) { st.phase = phase; ui.setPhase(phase) }
+
+    // 3) Dinámica de la rotonda
+    const focusIdx = phase === 'rotunda' && ui.focusedId ? pieces.findIndex((x) => x.id === ui.focusedId) : -1
+    if (c < 0.001) {
+      st.ringRot = wrapAngle(st.ringRot)
+      st.ringVel = 0
+    } else if (focusIdx >= 0 && !interaction.dragging) {
+      const desired = -((focusIdx - (n - 1)) * TAU) / n
+      const delta = wrapAngle(desired - st.ringRot)
+      st.ringRot = damp(st.ringRot, st.ringRot + delta, reduced ? 14 : 4.5, dt)
+      st.ringVel = 0
+      st.lastInteract = now()
+    } else if (!interaction.dragging) {
+      st.ringRot += st.ringVel * dt
+      st.ringVel *= Math.exp(-3.2 * dt) // fricción
+      const idle = now() - st.lastInteract > 2.5
+      if (phase === 'rotunda' && SHOWROOM.autoRotate && !reduced && idle && Math.abs(st.ringVel) < 0.05) {
+        st.ringRot -= dt * 0.085
+      }
+    }
+
+    // 4) Cámara: hélice -> rotonda -> foco
+    st.focusT = damp(st.focusT, focusIdx >= 0 ? 1 : 0, reduced ? 14 : 4, dt)
+    const px = reduced ? 0 : state.pointer.x
+    const py = reduced ? 0 : state.pointer.y
+    const hz = L.helixR + L.helixDist
+    const ry = L.ringR * 0.5 + 0.9
+    let cx = 0
+    let cy = lerp(0.35, ry, c)
+    let cz = lerp(hz, L.ringDist, c)
+    let lx = 0
+    let ly = lerp(0.02, L.portrait ? 0.1 : 0.3, c)
+    let lz = 0
+    if (st.focusT > 0.001) {
+      const f = st.focusT
+      const fz = L.ringR + L.helixDist * (L.portrait ? 1.08 : 0.95)
+      cx = lerp(cx, 0, f); cy = lerp(cy, L.portrait ? 0.25 : 0.42, f); cz = lerp(cz, fz, f)
+      lx = lerp(lx, L.portrait ? 0 : 0.62, f)
+      ly = lerp(ly, L.portrait ? -0.62 : 0.06, f)
+      lz = lerp(lz, L.ringR, f)
+    }
+    cx += px * 0.22 * (1 - st.focusT * 0.6)
+    cy += py * 0.12
+    const cl = reduced ? 14 : 6
+    st.pos.set(cx, cy, cz)
+    st.tgt.set(lx, ly, lz)
+    state.camera.position.x = damp(state.camera.position.x, st.pos.x, cl, dt)
+    state.camera.position.y = damp(state.camera.position.y, st.pos.y, cl, dt)
+    state.camera.position.z = damp(state.camera.position.z, st.pos.z, cl, dt)
+    st.look.x = damp(st.look.x, st.tgt.x, cl, dt)
+    st.look.y = damp(st.look.y, st.tgt.y, cl, dt)
+    st.look.z = damp(st.look.z, st.tgt.z, cl, dt)
+    state.camera.lookAt(st.look)
+
+    // Niebla relativa a la cámara: profundidad de campo barata
+    if (scene.fog) {
+      const d = state.camera.position.length()
+      scene.fog.near = d * 0.85
+      scene.fog.far = d + 9
+    }
+
+    // 5) Pieza héroe (Acto I)
+    if (heroRef.current) {
+      const g = heroRef.current
+      g.visible = heroOut < 0.995
+      g.position.set(heroBase.x, heroBase.y + heroOut * 3.6, heroBase.z - heroOut * 1.4)
+      g.scale.setScalar(heroBase.s * (1 - heroOut * 0.3))
+    }
+
+    // 6) Rotonda (Acto III)
+    if (rotundaRef.current) {
+      rotundaRef.current.visible = c > 0.01
+      for (const m of rotundaMats.current) m.opacity = c
+    }
+
+    // 7) Tarjetas: hélice paramétrica que converge en anillo
+    const cam = state.camera.position
+    const vel = reduced ? 0 : THREE.MathUtils.clamp(scrollState.velocity, -0.6, 0.6)
+    let best = -1
+    let bestF = 0
+    for (let i = 0; i < n; i++) {
+      const node = cards.current[i]
+      if (!node?.group) continue
+      const pose = cardPose(i, n, h, c, entry, st.ringRot, L, st.pose)
+      node.lift = damp(node.lift, i === focusIdx ? 1 : 0, 5, dt)
+      const y = pose.y + node.lift * 0.14
+
+      const aY = 1 - smoothstep(2.2, 3.9, Math.abs(y))
+      const alpha = entry * lerp(aY, 1, c)
+      node.group.visible = alpha > 0.01
+      if (!node.group.visible) continue
+
+      node.group.position.set(pose.x, y, pose.z)
+      const toCam = Math.atan2(cam.x - pose.x, cam.z - pose.z)
+      const yaw = toCam + 0.32 * Math.sin(pose.theta) * (1 - 0.5 * c)
+      const pitch = Math.atan2(y - cam.y, Math.hypot(cam.x - pose.x, cam.z - pose.z)) * 0.55 + vel * 0.45 * (1 - c)
+      node.group.rotation.set(pitch, yaw, -vel * 0.22 * (1 - c), 'YXZ')
+
+      // Punto focal frontal (Z máximo, y≈0 en la hélice)
+      const front = Math.pow(Math.max(0, Math.cos(pose.theta)), 6) * Math.exp((-(y * y) / 0.5) * (1 - c))
+      node.group.scale.setScalar(L.cardScale * (1 + front * 0.05 + node.lift * 0.1))
+      if (node.photo) node.photo.opacity = alpha
+      if (node.frame) {
+        node.frame.opacity = alpha
+        node.frame.emissiveIntensity = 0.04 + front * 0.75 + node.lift * 0.35
+      }
+      if (front > bestF) { bestF = front; best = i }
+    }
+
+    const active = phase === 'helix' && bestF > 0.55 && best >= 0 ? pieces[best].id : null
+    if (active !== st.activeId) { st.activeId = active; ui.setActive(active) }
+  })
+
   return (
     <>
-      <color attach="background" args={['#F3F1EC']} />
-      <fog attach="fog" args={['#F3F1EC', 9, 24]} />
-      <hemisphereLight args={['#FFFFFF', '#D9CFBD', 0.75]} />
+      <color attach="background" args={['#09090b']} />
+      <fog attach="fog" args={['#09090b', 7, 16]} />
       <ambientLight intensity={0.35} />
-      <directionalLight position={[5, 7, 4]} intensity={1.6} color="#FFF4E0" />
-      <spotLight position={[0, 6, radius + 2]} angle={0.45} penumbra={0.9} intensity={18} color="#FFF1D6" />
+      <directionalLight position={[4, 6, 5]} intensity={1.5} color="#F4F6FA" />
+      <directionalLight position={[-5, 2, -4]} intensity={0.8} color="#E4C766" />
       <StudioEnvironment />
-      <Room radius={radius} />
-      <Ring pieces={pieces} focusedIndex={focusedIndex} onSelect={onSelect} reduced={reduced} />
-      <CameraRig radius={radius} focused={focusedIndex >= 0} reduced={reduced} />
+      <Sparkles count={70} scale={[14, 9, 14]} size={1.4} speed={reduced ? 0 : 0.18} opacity={0.22} color="#E6EAF2" />
+
+      {hero && <HeroPiece ref={heroRef} product={hero} reduced={reduced} onSelect={select} />}
+
+      {pieces.map((p, i) => (
+        <CardNode key={p.id} product={p} index={i} geo={geo} register={register} onSelect={select} />
+      ))}
+
+      <Rotunda key={`${L.ringR}-${L.cardScale}`} L={L} groupRef={rotundaRef} matsRef={rotundaMats} />
     </>
   )
 }

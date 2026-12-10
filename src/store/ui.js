@@ -2,14 +2,18 @@ import { create } from 'zustand'
 
 export const useUI = create((set) => ({
   category: 'Todos',
-  view: 'showroom', // 'showroom' | 'grid'
-  focusedId: null,  // pieza enfocada en el showroom
+  view: 'showroom', // 'showroom' (viaje 3D) | 'grid'
+  phase: 'hero',    // 'hero' | 'helix' | 'rotunda'  (acto 3D actual; cambia solo al cruzar umbrales)
+  activeId: null,   // pieza al frente de la hélice (HUD)
+  focusedId: null,  // pieza centrada en el pedestal de la rotonda
   detailId: null,   // modal de detalle
   cartOpen: false,
   toast: null,
 
-  setCategory: (category) => set({ category, focusedId: null }),
+  setCategory: (category) => set({ category, focusedId: null, activeId: null }),
   setView: (view) => set({ view, focusedId: null }),
+  setPhase: (phase) => set((s) => (s.phase === phase ? s : { phase, focusedId: phase === 'rotunda' ? s.focusedId : null })),
+  setActive: (activeId) => set((s) => (s.activeId === activeId ? s : { activeId })),
   setFocused: (focusedId) => set({ focusedId }),
   openDetail: (detailId) => set({ detailId }),
   closeDetail: () => set({ detailId: null }),

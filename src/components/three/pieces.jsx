@@ -1,5 +1,6 @@
 import { Suspense, useLayoutEffect, useMemo } from 'react'
 import * as THREE from 'three'
+import { useThree } from '@react-three/fiber'
 import { RoundedBox, useGLTF, useTexture } from '@react-three/drei'
 import SafeBoundary from './SafeBoundary'
 
@@ -152,9 +153,10 @@ const FW = 0.8
 const FH = 1.0
 export function PhotoFrame({ url }) {
   const tex = useTexture(url)
+  const maxAniso = useThree((s) => s.gl.capabilities.getMaxAnisotropy())
   useLayoutEffect(() => {
     tex.colorSpace = THREE.SRGBColorSpace
-    tex.anisotropy = 8
+    tex.anisotropy = Math.min(16, maxAniso)
     const img = tex.image
     if (img?.width) {
       const ia = img.width / img.height
@@ -163,7 +165,7 @@ export function PhotoFrame({ url }) {
       else { tex.repeat.set(1, ia / fa); tex.offset.set(0, (1 - ia / fa) / 2) }
     }
     tex.needsUpdate = true
-  }, [tex])
+  }, [tex, maxAniso])
   return (
     <group position={[0, FH / 2 + 0.1, 0]} rotation-x={-0.04}>
       <mesh position-z={-0.035}>
@@ -172,7 +174,7 @@ export function PhotoFrame({ url }) {
       </mesh>
       <mesh position-z={-0.012}>
         <boxGeometry args={[FW + 0.07, FH + 0.07, 0.03]} />
-        <meshStandardMaterial color="#FBFAF7" roughness={0.6} />
+        <meshStandardMaterial color="#18181c" roughness={0.5} />
       </mesh>
       <mesh position-z={0.005}>
         <planeGeometry args={[FW, FH]} />

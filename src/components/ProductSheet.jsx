@@ -6,7 +6,9 @@ import { useIsMobile } from '../hooks/useMedia'
 import { Badge } from './ProductCard'
 import { ArrowLeft, ArrowRight, CloseIcon } from './icons'
 
-// Ficha lateral (desktop) / bottom sheet (móvil) de la pieza enfocada en el showroom
+const DRAWER = [0.32, 0.72, 0, 1]
+
+// Ficha lateral (desktop) / bottom sheet (móvil) de la pieza centrada en la rotonda
 export default function ProductSheet({ product, onClose, onPrev, onNext, total, index }) {
   const mobile = useIsMobile()
   const add = useCart((s) => s.add)
@@ -15,43 +17,56 @@ export default function ProductSheet({ product, onClose, onPrev, onNext, total, 
 
   const variants = mobile
     ? { initial: { y: '100%' }, animate: { y: 0 }, exit: { y: '100%' } }
-    : { initial: { x: 40, opacity: 0 }, animate: { x: 0, opacity: 1 }, exit: { x: 40, opacity: 0 } }
+    : { initial: { x: 24, opacity: 0, scale: 0.96 }, animate: { x: 0, opacity: 1, scale: 1 }, exit: { x: 16, opacity: 0, scale: 0.98 } }
 
   return (
     <AnimatePresence mode="wait">
       {product && (
-        <motion.aside key={product.id} {...variants} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          drag={mobile ? 'y' : false} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.6 }}
-          onDragEnd={(_, i) => { if (i.offset.y > 90) onClose() }}
+        <motion.aside
+          key={product.id}
+          {...variants}
+          transition={{ duration: mobile ? 0.5 : 0.36, ease: DRAWER }}
+          drag={mobile ? 'y' : false}
+          dragConstraints={{ top: 0, bottom: 0 }}
+          dragElastic={{ top: 0, bottom: 0.6 }}
+          onDragEnd={(_, i) => { if (i.offset.y > 90 || i.velocity.y > 600) onClose() }}
           aria-live="polite"
+          aria-label={product.nombre}
           className="glass absolute z-20 flex flex-col
-            inset-x-2 bottom-2 max-h-[52dvh] rounded-[14px] p-5 pb-[max(20px,env(safe-area-inset-bottom))]
-            md:inset-x-auto md:bottom-auto md:right-6 md:top-1/2 md:max-h-[72vh] md:w-[380px] md:-translate-y-1/2 md:rounded-sub md:p-8">
-          {mobile && <div className="mx-auto -mt-1 mb-3 h-1 w-10 rounded-full bg-ink/15" />}
+            inset-x-2 bottom-2 max-h-[54dvh] rounded-panel p-5 pb-[max(20px,env(safe-area-inset-bottom))]
+            md:inset-x-auto md:bottom-auto md:right-6 md:top-[calc(50%-min(36vh,300px))] md:max-h-[72vh] md:w-[380px] md:p-7"
+        >
+          {mobile && <div className="mx-auto -mt-1 mb-3 h-1 w-10 rounded-full bg-white/20" aria-hidden="true" />}
           <div className="flex items-start justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="eyebrow">{product.categoria}</span>
-              <Badge product={product} className="border border-line" />
+              <Badge product={product} />
             </div>
-            <button onClick={onClose} aria-label="Volver a la vista general" className="-mr-1 -mt-1 flex h-8 w-8 flex-none items-center justify-center rounded-full hover:bg-ink/5"><CloseIcon /></button>
+            <button onClick={onClose} aria-label="Volver a la vista general" className="icon-btn -mr-2 -mt-2 h-9 w-9"><CloseIcon /></button>
           </div>
-          <h2 className="mt-2 text-[clamp(26px,3vw,34px)] leading-[1.08]">{product.nombre}</h2>
-          <p className="mt-2 text-[18px] font-medium">{formatCOP(product.precio)}</p>
+          <h2 className="mt-2 text-[clamp(28px,3vw,36px)]">{product.nombre}</h2>
+          <div className="mt-2 flex items-baseline justify-between gap-3">
+            <p className="num text-[17px] text-bone">{formatCOP(product.precio)}</p>
+            <p className="num text-[11px] uppercase text-zinc-500">{product.id}</p>
+          </div>
           {product.descripcion && (
-            <p className="mt-4 line-clamp-4 overflow-y-auto text-[14.5px] leading-[1.7] text-ink-70 md:line-clamp-none">{product.descripcion}</p>
+            <p className="mt-4 line-clamp-4 max-w-[60ch] overflow-y-auto text-[14.5px] leading-[1.7] text-zinc-400 md:line-clamp-none">{product.descripcion}</p>
           )}
           <div className="mt-6 grid gap-2">
-            <button disabled={product.agotado} className="btn btn-solid"
-              onClick={() => showToast(add(product) ? `${product.nombre} agregado al carrito` : 'Sin más unidades disponibles')}>
-              <span>{product.agotado ? 'Agotado' : 'Agregar al carrito'}</span>
+            <button
+              disabled={product.agotado}
+              className="btn btn-solid"
+              onClick={() => showToast(add(product) ? `${product.nombre} agregado al carrito` : 'Sin más unidades disponibles')}
+            >
+              {product.agotado ? 'Agotado' : 'Agregar al carrito'}
             </button>
-            <button onClick={() => openDetail(product.id)} className="btn btn-ghost btn-sm"><span>Ver detalle</span></button>
+            <button onClick={() => openDetail(product.id)} className="btn btn-ghost btn-sm">Ver detalle</button>
           </div>
           {total > 1 && (
-            <div className="mt-5 flex items-center justify-between border-t border-line pt-4 text-[12px] text-ink-40">
-              <button onClick={onPrev} className="flex items-center gap-1 hover:text-ink"><ArrowLeft width="14" /> Anterior</button>
-              <span className="tabular-nums">{index + 1} / {total}</span>
-              <button onClick={onNext} className="flex items-center gap-1 hover:text-ink">Siguiente <ArrowRight width="14" /></button>
+            <div className="mt-5 flex items-center justify-between border-t border-line pt-4 text-[12px] text-zinc-400">
+              <button onClick={onPrev} className="link-hover flex items-center gap-1 transition-colors"><ArrowLeft width="14" /> Anterior</button>
+              <span className="num">{String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}</span>
+              <button onClick={onNext} className="link-hover flex items-center gap-1 transition-colors">Siguiente <ArrowRight width="14" /></button>
             </div>
           )}
         </motion.aside>

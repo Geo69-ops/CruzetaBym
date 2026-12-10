@@ -24,8 +24,9 @@ export const CACHE_TTL_MS = 5 * 60 * 1000
 
 // 5) Showroom 3D
 export const SHOWROOM = {
-  maxPieces: 7,          // piezas en la vitrina giratoria
-  autoRotate: true,      // giro lento cuando no hay pieza enfocada
+  maxPieces: 18,         // piezas en la hélice y la rotonda giratoria (destacados primero)
+  autoRotate: true,      // giro lento de la rotonda cuando está en reposo
+  stageScreens: 6,       // largo del recorrido 3D en pantallas de scroll
   envPreset: null,       // null = luces de estudio locales (sin descargas). O 'studio' | 'apartment' (HDR desde CDN)
 }
 
