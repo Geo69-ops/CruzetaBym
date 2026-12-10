@@ -1,15 +1,13 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useUI } from '../store/ui'
 import { useCart } from '../store/cart'
 import { priceLabel } from '../utils/format'
-import { hasWebGL } from '../utils/webgl'
 import { Badge, thumb } from './ProductCard'
 import SafeImg from './SafeImg'
 import { CloseIcon, CubeIcon, MinusIcon, PlusIcon, WhatsAppIcon } from './icons'
 import { WHATSAPP_NUMBER } from '../config/store'
 
-const ModelViewer = lazy(() => import('./three/ModelViewer'))
 const EASE = [0.23, 1, 0.32, 1]
 
 // Clips del producto (Instagram): silenciados, en bucle, sin controles intrusivos
@@ -88,8 +86,8 @@ export default function ProductDetail({ products }) {
   const showToast = useUI((s) => s.showToast)
   const add = useCart((s) => s.add)
   const product = useMemo(() => products.find((p) => p.id === detailId), [products, detailId])
-  const webgl = useMemo(hasWebGL, [])
-  const has3D = webgl && !!product?.model
+  // El 3D se reserva para la pieza del inicio; la ficha muestra fotos y videos
+  const has3D = false
   const hasVideo = !!product?.videos?.length
   const modes = [has3D && '3d', hasVideo && 'video', 'foto'].filter(Boolean)
   const [mode, setMode] = useState('3d')
@@ -132,11 +130,7 @@ export default function ProductDetail({ products }) {
             <button onClick={close} aria-label="Cerrar" className="glass icon-btn absolute right-3 top-3 z-10 h-9 w-9"><CloseIcon /></button>
 
             <div className="relative aspect-[4/5] bg-raised md:aspect-auto md:min-h-[580px]">
-              {mode === '3d' && has3D ? (
-                <Suspense fallback={<div className="flex h-full items-center justify-center font-display italic text-ink-50">Cargando 3D…</div>}>
-                  <ModelViewer product={product} />
-                </Suspense>
-              ) : mode === 'video' && hasVideo ? (
+              {mode === 'video' && hasVideo ? (
                 <ProductVideo product={product} />
               ) : (
                 <Gallery product={product} />
