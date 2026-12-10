@@ -43,8 +43,19 @@ function Gallery({ product }) {
   const go = (k) => {
     const el = row.current
     if (!el) return
-    el.scrollTo({ left: k * el.clientWidth, behavior: 'smooth' })
+    const n = Math.max(0, Math.min(imgs.length - 1, k))
+    el.scrollTo({ left: n * el.clientWidth, behavior: 'smooth' })
   }
+  // Flechas del teclado para recorrer las fotos
+  useEffect(() => {
+    if (imgs.length < 2) return
+    const onKey = (e) => {
+      if (e.key === 'ArrowRight') go(i + 1)
+      if (e.key === 'ArrowLeft') go(i - 1)
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  })
   return (
     <div className="absolute inset-0">
       <div
@@ -66,6 +77,11 @@ function Gallery({ product }) {
               <span key={k} className={`h-1.5 rounded-full transition-[width,background-color] duration-300 ${k === i ? 'w-5 bg-gold' : 'w-1.5 bg-surface/90'}`} />
             ))}
           </div>
+          <span className="num glass absolute bottom-3 right-3 hidden rounded-full px-2.5 py-1 text-[11px] text-ink md:block">{i + 1} / {imgs.length}</span>
+          <button onClick={() => go(i - 1)} disabled={i === 0} aria-label="Foto anterior"
+            className="glass icon-btn absolute left-3 top-1/2 hidden -translate-y-1/2 disabled:opacity-0 md:flex">‹</button>
+          <button onClick={() => go(i + 1)} disabled={i === imgs.length - 1} aria-label="Foto siguiente"
+            className="glass icon-btn absolute right-3 top-1/2 hidden -translate-y-1/2 disabled:opacity-0 md:flex">›</button>
           <div className="absolute bottom-3 left-3 hidden gap-2 md:flex">
             {imgs.map((u, k) => (
               <button key={u + k} onClick={() => go(k)} aria-label={`Ver foto ${k + 1}`}
@@ -89,11 +105,13 @@ export default function ProductDetail({ products }) {
   // El 3D se reserva para la pieza del inicio; la ficha muestra fotos y videos
   const has3D = false
   const hasVideo = !!product?.videos?.length
+  // Con video: se abre en el video; las fotos quedan a un toque para explorar más
   const modes = [has3D && '3d', hasVideo && 'video', 'foto'].filter(Boolean)
-  const [mode, setMode] = useState('3d')
+  const [mode, setMode] = useState(modes[0])
+  const nFotos = product?.imagenes?.length || (product?.imagen ? 1 : 0)
   const [qty, setQty] = useState(1)
 
-  useEffect(() => { setMode(has3D ? '3d' : 'foto'); setQty(1) }, [detailId, has3D])
+  useEffect(() => { setMode(has3D ? '3d' : hasVideo ? 'video' : 'foto'); setQty(1) }, [detailId, has3D, hasVideo])
   useEffect(() => {
     if (!product) return
     const onKey = (e) => e.key === 'Escape' && close()
@@ -144,7 +162,7 @@ export default function ProductDetail({ products }) {
                       aria-pressed={mode === m}
                       className={`flex items-center gap-1 rounded-full px-3 py-1.5 transition-colors ${mode === m ? 'bg-gold-pale text-ink' : 'text-ink-60 link-hover'}`}
                     >
-                      {m === '3d' ? <><CubeIcon width="13" height="13" /> 3D</> : m === 'video' ? 'Video' : 'Fotos'}
+                      {m === '3d' ? <><CubeIcon width="13" height="13" /> 3D</> : m === 'video' ? 'Video' : `Fotos${nFotos > 1 ? ` · ${nFotos}` : ''}`}
                     </button>
                   ))}
                 </div>
