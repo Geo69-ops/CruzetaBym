@@ -19,7 +19,7 @@ export const useCart = create(
           set({
             items: [
               ...items,
-              { id: p.id, nombre: p.nombre, categoria: p.categoria, precio: p.precio, imagen: p.imagen, stock: p.stock, qty: cap(qty, p.stock) },
+              { id: p.id, nombre: p.nombre, categoria: p.categoria, material: p.material, precio: p.precio, imagen: p.imagen, stock: p.stock, qty: cap(qty, p.stock) },
             ],
           })
         }
@@ -37,7 +37,7 @@ export const useCart = create(
             .items.filter((i) => byId.has(i.id) && !byId.get(i.id).agotado)
             .map((i) => {
               const p = byId.get(i.id)
-              return { ...i, nombre: p.nombre, precio: p.precio, imagen: p.imagen, stock: p.stock, qty: cap(i.qty, p.stock) }
+              return { ...i, nombre: p.nombre, material: p.material, precio: p.precio, imagen: p.imagen, stock: p.stock, qty: cap(i.qty, p.stock) }
             }),
         })
       },

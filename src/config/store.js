@@ -34,13 +34,14 @@ export const SHOWROOM = {
   envPreset: null,       // null = luces de estudio locales (sin descargas). O 'studio' | 'apartment' (HDR desde CDN)
 }
 
-export const CATEGORIES = ['Todos', 'Bolsos', 'Mochilas', 'Collares', 'Pulseras', 'Straps', 'Casquetes']
+export const CATEGORIES = ['Todos', 'Bolsos', 'Mochilas', 'Accesorios', 'Straps', 'Casquetes', 'Collares', 'Pulseras']
 
 export const TICKER_PHRASES = [
   'Diseños únicos, hechos a mano',
   'Cristal de Murano y alta bisutería',
   'Personaliza tu pieza en tus colores',
-  'Hecho en Valledupar',
+  'Elaboración en 2 a 3 días hábiles',
+  'Envíos a toda Colombia',
 ]
 
 // Marca (textos de www.cruzetabym.com/conocenos)
@@ -51,8 +52,9 @@ export const BRAND = {
     'Como psicóloga, me fascina entender cómo pensamos y sentimos; como apasionada de la moda, me encanta celebrar la autoexpresión. Bienvenida a mi espacio, donde ambos mundos se encuentran.',
     'Creé este espacio con un propósito: ayudarte a proyectar tu mejor versión, a través de bolsos, mochilas y straps exclusivos, fusionados con pulseras y collares en cristal de Murano y bisutería de alta calidad.',
   ],
-  mission: 'Dotarte de estilo para que proyectes siempre tu mejor versión.',
-  vision: 'Ser reconocidos como la marca referente en lujo y estilo con propósito.',
+  // Misión y visión: catálogo oficial (PDF)
+  mission: 'Combinar el arte del trabajo manual con un diseño limpio, elegante y duradero, para que cada persona encuentre en nuestras creaciones algo más que un accesorio: un reflejo del esfuerzo y la dedicación detrás de cada detalle.',
+  vision: 'Seguir creciendo paso a paso, construyendo una marca reconocida por la calidad, la coherencia y el amor con el que se trabaja. Que cada cliente nos recuerde por nuestro buen hacer, la confianza que transmitimos y el valor real de lo artesanal.',
   manifesto: 'La verdadera elegancia es el reflejo de tu seguridad interior.',
   // Bienvenida "Cruzeta muse" (catálogo PDF)
   welcome: [
@@ -63,125 +65,126 @@ export const BRAND = {
   ],
 }
 
-// Fotos: Drive público de la marca (solo fotos de producto).
-const d = (id) => `https://drive.google.com/file/d/${id}/view`
-const many = (...ids) => ids.map(d).join(' | ')
+// Compra, personalización, envíos y cambios (catálogo oficial PDF)
+export const PURCHASE_STEPS = [
+  { title: 'Elige tu diseño', text: 'Selecciona uno de nuestros diseños de referencia o envíanos tu propio diseño personalizado.' },
+  { title: 'Confirma tu pedido', text: 'Abona el 50% para reservar tu bolso y empezar la elaboración.' },
+  { title: 'Hecho a mano', text: 'Creamos tu pieza a mano, con mucho detalle y amor, en 2 a 3 días hábiles.' },
+  { title: 'Envío', text: 'Envíos nacionales en 3 a 5 días hábiles según ciudad y transportadora. Te acompañamos en todo el proceso.' },
+]
 
-// Columnas: id, nombre, categoria, precio, descripcion, imagen_url, imagenes, modelo_3d_url, destacado, stock, etiqueta
-// precio vacío = "Precio a consultar" (se confirma por WhatsApp)
+export const POLICIES = [
+  {
+    title: 'Personalización',
+    body: [
+      'Todos nuestros bolsos pueden personalizarse para reflejar tu estilo y esencia. Escríbenos por Instagram o WhatsApp.',
+      'Definimos juntas color, tamaño, material y tipo de asa según tu preferencia y la disponibilidad. Al acordar los detalles se confirma el pedido y comenzamos la elaboración artesanal.',
+      'Cada bolso personalizado es una creación única, pensada especialmente para ti.',
+    ],
+  },
+  {
+    title: 'Envíos',
+    body: [
+      'El tiempo de elaboración es de 2 a 3 días hábiles. Una vez finalizado el bolso se realiza el envío.',
+      'Los envíos nacionales tardan de 3 a 5 días hábiles, según la ciudad de destino y la transportadora.',
+      'Cruzeta no se hace responsable por retrasos de la transportadora, pero te acompañamos durante todo el envío.',
+    ],
+  },
+  {
+    title: 'Cambios y devoluciones',
+    body: [
+      'Aplican únicamente por fallas de elaboración, dentro de los 8 días posteriores a la entrega y con el producto en su estado original. No realizamos devolución de dinero.',
+      'Si confirmamos una falla de elaboración, la reparación es gratuita. Los costos de envío del proceso corren por cuenta del cliente; recomendamos envíos con número de guía.',
+      'Para iniciar: escríbenos por Instagram o WhatsApp con fotografías claras y una breve descripción del caso.',
+      'Las ligeras variaciones hacen parte del proceso artesanal y de la identidad de la marca.',
+    ],
+  },
+]
+
+// Fotos: Drive de la marca y catálogo PDF (solo fotos de producto).
+const img = (x) => (x.startsWith('pdf-') ? `products/${x}-1200.webp` : `https://drive.google.com/file/d/${x}/view`)
+const many = (...xs) => xs.map(img).join(' | ')
+
+// Columnas: id, nombre, categoria, precio, material, detalles, descripcion, imagen_url, imagenes, modelo_3d_url, destacado, stock, etiqueta
+// precio vacío = "Precio a consultar" · detalles = viñetas separadas por " · "
 // imagenes = fotos adicionales separadas por " | "
-// modelo_3d_url acepta: URL .glb | /models/archivo.glb | placeholder:bolso|mochila|collar|pulsera|strap | vacío (foto)
 export const FALLBACK_PRODUCTS = [
-  {
-    id: 'CBM-VIA', nombre: 'Vianne Petit', categoria: 'Bolsos', precio: '',
-    descripcion: 'Tres piezas, tres colores, una misma esencia. Elaborados cuidadosamente en Murano, perfectos para darle brillo a cualquier look.',
-    imagen_url: d('16SblkMKmxEKlX9HPwwq3YX0Re5PcRhmo'),
-    imagenes: many('1phYPAEpV9pXr4fKw_CA9e_4ZYW1zPPS2', '1p1rERnes0saOteR75-xUumy4xEAnajJd'),
-    destacado: 'si', etiqueta: 'Murano',
-  },
-  {
-    id: 'CBM-BIA', nombre: 'Bianca', categoria: 'Bolsos', precio: '',
-    descripcion: 'Delicada y perfecta para elevar cualquier look. Una pieza hecha a mano que siempre roba miradas.',
-    imagen_url: d('13GfqeFDOAxMMiRJ1LvF80rfi4gdknCip'),
-    imagenes: many('1Iu9KBq5BqRxTANL-K9YI3r85-GdZogVt'),
-    destacado: 'si', etiqueta: '',
-  },
-  {
-    id: 'CBM-CEL', nombre: 'Celine', categoria: 'Bolsos', precio: '',
-    descripcion: 'Ligera, brillante y atemporal. Elaborada en acrílico tipo murano, un material más liviano pero igual de hermoso, con cadena metálica dorada.',
-    imagen_url: d('1SlIupbyyBm5c44_MT22BxsAZSF3AfGiw'),
-    imagenes: '',
-    destacado: 'si', etiqueta: '',
-  },
-  {
-    id: 'CBM-CEB', nombre: 'Celine Blanco', categoria: 'Bolsos', precio: '',
-    descripcion: 'Una versión personalizada de la Ref. Celine: doble cadena tejida en blanco. Un diseño que comenzó con dudas y terminó siendo un acierto absoluto.',
-    imagen_url: d('1oqKv5cQSp5ZCkZ6vPHxIBmovqOSgB6kj'),
-    imagenes: many('1wpZQjLp7TJq4mWO5SOL3m-PSdIw9GQtz', '1HUvO1fvT-s8-wZCqrOF3-1CmL8btDQxP'),
-    destacado: 'no', etiqueta: 'Personalizado',
-  },
-  {
-    id: 'CBM-PET', nombre: 'Petit', categoria: 'Bolsos', precio: '',
-    descripcion: 'Un accesorio súper tierno y delicado, ideal para cualquier ocasión. Puede realizarse en acrílico, murano o en el material y color que prefieras.',
-    imagen_url: d('1-zEUTDe1eCz8BNEoU-gqvvtAr8tu3nEn'),
-    imagenes: many('1VfzYo_XHMxWdmpGQx13WkCxPlXSUVi48', '1r0s579KoH0Q14imG4mKOODdbheoK9L2t'),
-    destacado: 'no', etiqueta: '',
-  },
-  {
-    id: 'CBM-ART', nombre: 'Artemila', categoria: 'Bolsos', precio: '',
-    descripcion: 'Inspirado en el crochet y en el encanto de las piezas artesanales. Un diseño lleno de color para quienes aman lo auténtico y diferente.',
-    imagen_url: d('12kyuyJM2iye79nMCKRIY4on87XucJrn-'),
-    imagenes: many('11zApU6GheZGP2-UUIG3FMNCi5A0Tw-9r'),
-    destacado: 'si', etiqueta: 'Nuevo',
-  },
-  {
-    id: 'CBM-PER', nombre: 'Bolso de Perlas', categoria: 'Bolsos', precio: '',
+  { id: 'CBM-ART', nombre: 'Artemila', categoria: 'Bolsos', precio: 250000, material: 'Murano', detalles: 'Forro interno incluido',
+    descripcion: 'Inspirado en el crochet y en el encanto de las piezas artesanales. Un diseño lleno de color, para quienes aman lo auténtico y diferente.',
+    imagen_url: img('12kyuyJM2iye79nMCKRIY4on87XucJrn-'), imagenes: many('pdf-p21-00', 'pdf-p21-01', '11zApU6GheZGP2-UUIG3FMNCi5A0Tw-9r'), destacado: 'si', etiqueta: '' },
+  { id: 'CBM-VIL', nombre: 'Vianne Luxe', categoria: 'Bolsos', precio: 170000, material: 'Murano', detalles: 'Incluye dos cadenas: artesanal y metálica · Cadenas adicionales a tu gusto · Forro interno incluido',
+    descripcion: 'La versión más amplia de Vianne, pensada para llevar un poco más contigo sin perder elegancia. Elaborada en murano, conserva la esencia artesanal de la referencia y guarda más esenciales.',
+    imagen_url: img('pdf-p12-00'), imagenes: many('pdf-p12-01'), destacado: 'si', etiqueta: '' },
+  { id: 'CBM-VIP', nombre: 'Vianne Petite', categoria: 'Bolsos', precio: 130000, material: 'Murano', detalles: 'Incluye dos cadenas: artesanal y larga metálica · Cadenas adicionales a pedido · Forro interno adicional',
+    descripcion: 'Mini bag elaborado en murano, ideal para quienes aman los accesorios sutiles pero con carácter. Tres colores, una misma esencia.',
+    imagen_url: img('16SblkMKmxEKlX9HPwwq3YX0Re5PcRhmo'), imagenes: many('1phYPAEpV9pXr4fKw_CA9e_4ZYW1zPPS2', '1p1rERnes0saOteR75-xUumy4xEAnajJd', 'pdf-p11-01'), destacado: 'si', etiqueta: '' },
+  { id: 'CBM-ECL', nombre: 'Éclat', categoria: 'Bolsos', precio: 125000, material: 'Plastimetal y acrílico', detalles: 'Incluye cadena metálica · Forro interno adicional: $5.000',
+    descripcion: 'Refleja una elegancia contemporánea que no pasa desapercibida.',
+    imagen_url: img('pdf-p05-00'), imagenes: many('pdf-p05-01'), destacado: 'si', etiqueta: '' },
+  { id: 'CBM-SIE', nombre: 'Sienna', categoria: 'Bolsos', precio: 155000, material: 'Murano', detalles: 'Incluye dos cadenas: artesanal y metálica · Forro interno incluido',
+    descripcion: 'Un diseño artesanal que resalta por su elegancia y sutileza. Lleva con comodidad un celular pequeño y tus esenciales diarios (labial, llaves o tarjetas) con una apariencia delicada y equilibrada.',
+    imagen_url: img('pdf-p14-00'), imagenes: many('pdf-p14-01'), destacado: 'si', etiqueta: '' },
+  { id: 'CBM-CEL', nombre: 'Celine', categoria: 'Bolsos', precio: 100000, material: 'Acrílico', detalles: 'Incluye cadena metálica · Forro interno funcional · Personalizable en cualquier color o combinación',
+    descripcion: 'Bolso elaborado en acrílico, diseñado para llevar el celular y otros esenciales con comodidad. Disponible en cualquier color o combinación.',
+    imagen_url: img('pdf-p16-00'), imagenes: many('1SlIupbyyBm5c44_MT22BxsAZSF3AfGiw', 'pdf-p16-01', 'pdf-p16-02', '1oqKv5cQSp5ZCkZ6vPHxIBmovqOSgB6kj'), destacado: 'si', etiqueta: 'Personalizable' },
+  { id: 'CBM-BIA', nombre: 'Bianca', categoria: 'Bolsos', precio: 132000, material: 'Acrílico', detalles: 'Personalizable en colores y material · Forro interno adicional: $5.000',
+    descripcion: 'Bolso elaborado artesanalmente en acrílico, con un diseño luminoso y sofisticado que eleva cualquier look. Una pieza única que se adapta a tu estilo y esencia.',
+    imagen_url: img('13GfqeFDOAxMMiRJ1LvF80rfi4gdknCip'), imagenes: many('1Iu9KBq5BqRxTANL-K9YI3r85-GdZogVt'), destacado: 'si', etiqueta: '' },
+  { id: 'CBM-KIA', nombre: 'Kiara', categoria: 'Bolsos', precio: 145000, material: 'Perla mora', detalles: 'Incluye llavero decorativo · Forro interno incluido · Personalizable en colores o combinaciones',
+    descripcion: 'Bolso elaborado en perla mora, con un diseño artesanal que destaca por la delicadeza de sus formas y la armonía de sus detalles.',
+    imagen_url: img('15JYz-TdiR9OiJuZVWqFf_TtS7JYtb5hK'), imagenes: many('1X_Ei--ajnbz7lu2Y85bg-h38Jg4nACLh', '1QRC7Yvwa5_eH6xkd5HY_UWK3CYc0PqJE'), destacado: 'no', etiqueta: '' },
+  { id: 'CBM-AMA', nombre: 'Amara', categoria: 'Bolsos', precio: 145000, material: 'Perlas', detalles: 'Forro interno incluido',
+    descripcion: 'Bolso de perlas con un diseño estructurado y elegante, de brillo suave y sofisticado. Ideal para looks femeninos y ocasiones especiales.',
+    imagen_url: img('pdf-p20-01'), imagenes: '', destacado: 'no', etiqueta: '' },
+  { id: 'CBM-CLE', nombre: 'Clermont', categoria: 'Bolsos', precio: 120000, material: 'Perlas', detalles: 'Forro interno incluido',
+    descripcion: 'Un diseño clásico y sofisticado que aporta un brillo suave y atemporal. Delicado y versátil, con un toque de elegancia y feminidad.',
+    imagen_url: img('pdf-p19-00'), imagenes: many('pdf-p19-01'), destacado: 'no', etiqueta: '' },
+  { id: 'CBM-MON', nombre: 'Montclair', categoria: 'Bolsos', precio: 115000, material: 'Murano', detalles: 'Forro interno incluido',
+    descripcion: 'Diseño delicado y femenino, con detalles brillantes que envuelven una silueta suave. Para quienes aman los accesorios sutiles, románticos y llenos de encanto.',
+    imagen_url: img('pdf-p18-00'), imagenes: many('pdf-p18-01'), destacado: 'no', etiqueta: '' },
+  { id: 'CBM-AMB', nombre: 'Amber', categoria: 'Bolsos', precio: 95000, material: 'Acrílico', detalles: 'Personalizable en color o accesorios adicionales · Forro interno adicional: $5.000',
+    descripcion: 'Amber nació para quienes aman la sutileza. Su tono camel evoca calma, calidez y elegancia natural: versátil, artesanal y eterno.',
+    imagen_url: img('pdf-p06-01'), imagenes: '', destacado: 'no', etiqueta: '' },
+  { id: 'CBM-PET', nombre: 'Petit', categoria: 'Bolsos', precio: 85000, material: 'Acrílico', detalles: 'Incluye cadena metálica · Forro interno adicional: $5.000',
+    descripcion: 'Mini bag de diseño delicado y minimalista. Su acabado sutil y su estética moderna lo hacen el complemento perfecto para looks elegantes y contemporáneos.',
+    imagen_url: img('1-zEUTDe1eCz8BNEoU-gqvvtAr8tu3nEn'), imagenes: many('pdf-p13-01', '1VfzYo_XHMxWdmpGQx13WkCxPlXSUVi48', '1r0s579KoH0Q14imG4mKOODdbheoK9L2t'), destacado: 'no', etiqueta: '' },
+  { id: 'CBM-PER', nombre: 'Bolso de Perlas', categoria: 'Bolsos', precio: '', material: 'Perlas', detalles: '',
     descripcion: 'Cada bolso es una obra de arte, hecho con paciencia, amor y dedicación.',
-    imagen_url: d('1pn2877BpqnmdSI0SRBwA8J5JI6zAmMNJ'),
-    imagenes: '',
-    destacado: 'no', etiqueta: '',
-  },
-  {
-    id: 'CBM-LUC', nombre: 'Lucero', categoria: 'Mochilas', precio: '',
-    descripcion: 'Mochila elaborada a mano en Murano, inspirada en la tradición que nos identifica. Este diseño combina tres colores, pero puedes ordenarla en los tuyos.',
-    imagen_url: d('1_oe0vqSYQeDOtTdqGRsyDSrVCKjr5taU'),
-    imagenes: many('1ey8BIoQm-2KWLBBAstJ4L7xGZ4lmP8Gg', '1nOXQUvyvvubiFGUoxROELg_QUr_40iRs'),
-    destacado: 'si', etiqueta: 'Personalizable',
-  },
-  {
-    id: 'CBM-LUN', nombre: 'Lucero Negra', categoria: 'Mochilas', precio: '',
-    descripcion: 'Nuestra Lucero ahora brilla en negro: una pieza elegante, versátil y hecha a mano con amor.',
-    imagen_url: d('1d7u6uptQ0tSHcBTYMWu97Bld6F5dkMRJ'),
-    imagenes: many('15TdVEvmvlQeCbeZWSeEfQUUjnSGH4Khn'),
-    destacado: 'no', etiqueta: '',
-  },
-  {
-    id: 'CBM-LUT', nombre: 'Lucero Nuevos Tonos', categoria: 'Mochilas', precio: '',
-    descripcion: 'La Mochila Lucero en nuevos tonos y con un toque extra de autenticidad: un sello que refleja la marca.',
-    imagen_url: d('1XVGdQUvdHKE1Q1VlyRyNdK9EETxCK3kv'),
-    imagenes: many('1DrsMTNhaHhiq8gcXxioPRbyGqcRWuXSI'),
-    destacado: 'no', etiqueta: '',
-  },
-  {
-    id: 'CBM-GEM', nombre: 'Gemma', categoria: 'Mochilas', precio: '',
-    descripcion: 'Una sola esencia, diferentes formas de llevarla. Gemma es nuestra pieza joya, elaborada completamente a mano.',
-    imagen_url: d('1skovkPFNDeM6OsRmLFUBwUyAhMrWLN6U'),
-    imagenes: many('1cRiLyV9x7_XRdTvfvTOKXEunzgyLWB1I'),
-    destacado: 'si', etiqueta: '',
-  },
-  {
-    id: 'CBM-KIA', nombre: 'Kiara', categoria: 'Mochilas', precio: '',
-    descripcion: 'Hecha en perla mora con cuentas ábaco moradas, un diseño completamente personalizado. Su dueña quiso algo único para ella, con un llavero a juego.',
-    imagen_url: d('15JYz-TdiR9OiJuZVWqFf_TtS7JYtb5hK'),
-    imagenes: many('1X_Ei--ajnbz7lu2Y85bg-h38Jg4nACLh', '1QRC7Yvwa5_eH6xkd5HY_UWK3CYc0PqJE'),
-    destacado: 'no', etiqueta: 'Personalizado',
-  },
-  {
-    id: 'CBM-TAL', nombre: 'Tália', categoria: 'Collares', precio: '',
-    descripcion: 'Una pieza que transforma cualquier look sin esfuerzo. Tiene carácter, movimiento y una presencia que se siente desde el primer momento.',
-    imagen_url: d('1x2yMokmKgiwXN36cKW7R1Wkzt7WJ5p3j'),
-    imagenes: many('1kwXdqLAcnQSdKeDw2tLjR2TJKSXjUuEj'),
-    destacado: 'si', etiqueta: '',
-  },
-  {
-    id: 'CBM-GRA', nombre: 'Gratia', categoria: 'Pulseras', precio: '',
-    descripcion: 'Fe que protege, gracia que acompaña. Pulsera de San Benito con cruz, hecha a mano como un recordatorio de que no caminas sola.',
-    imagen_url: d('1sbMO_c-Xfrt-pCT6E4mFR7i9w6z-gEJa'),
-    imagenes: many('1G7czSTns618LmfiOHcX3wHIUDFVEXBux', '14UCMl-JisNbZev1yCKfleDFAtF0azZ4B', '1qOgyVtNQemdZiWDdeNgRBYBUlbTxDi1R'),
-    destacado: 'si', etiqueta: '',
-  },
-  {
-    id: 'CBM-STR', nombre: 'Strap Cruzeta', categoria: 'Straps', precio: '',
+    imagen_url: img('1pn2877BpqnmdSI0SRBwA8J5JI6zAmMNJ'), imagenes: '', destacado: 'no', etiqueta: '' },
+  { id: 'CBM-LUH', nombre: 'Lucero Hexagonal', categoria: 'Mochilas', precio: 180000, material: 'Murano', detalles: 'Forro interno incluido',
+    descripcion: 'Nuestra clásica Lucero, reinventada en un diseño hexagonal con mayor espacio, sin perder su delicadeza y sofisticación.',
+    imagen_url: img('pdf-p09-00'), imagenes: '', destacado: 'si', etiqueta: 'Nuevo' },
+  { id: 'CBM-LUC', nombre: 'Lucero', categoria: 'Mochilas', precio: 160000, material: 'Murano', detalles: 'Personalizable en 1, 2 o 3 colores · Forro interno incluido',
+    descripcion: 'Combina elegancia artesanal y practicidad: una pieza llamativa y versátil. Crea combinaciones únicas que reflejen tu estilo.',
+    imagen_url: img('1_oe0vqSYQeDOtTdqGRsyDSrVCKjr5taU'), imagenes: many('pdf-p08-00', 'pdf-p08-03', 'pdf-p08-04', 'pdf-p08-02', '1XVGdQUvdHKE1Q1VlyRyNdK9EETxCK3kv'), destacado: 'si', etiqueta: 'Personalizable' },
+  { id: 'CBM-GEM', nombre: 'Gemma', categoria: 'Mochilas', precio: 160000, material: 'Murano', detalles: 'Tejida a mano con cristales',
+    descripcion: 'Una pieza artesanal tejida a mano con cristales que capturan la luz con elegancia. Sofisticada, atemporal y diseñada para hacer brillar cada ocasión.',
+    imagen_url: img('1skovkPFNDeM6OsRmLFUBwUyAhMrWLN6U'), imagenes: many('1cRiLyV9x7_XRdTvfvTOKXEunzgyLWB1I', 'pdf-p10-00'), destacado: 'si', etiqueta: '' },
+  { id: 'CBM-PHP', nombre: 'Phone Pouch', categoria: 'Accesorios', precio: 95000, material: 'Murano', detalles: 'Diseño inspirado en crochet',
+    descripcion: 'Porta celular elaborado en murano, con un diseño inspirado en el crochet. Tu celular siempre contigo, con estilo.',
+    imagen_url: img('pdf-p27-01'), imagenes: many('pdf-p27-02'), destacado: 'si', etiqueta: '' },
+  { id: 'CBM-STR', nombre: 'Strap para celular', categoria: 'Straps', precio: 50000, material: 'Murano', detalles: 'Placa metálica / porta strap metálico',
     descripcion: 'Tu celular, siempre contigo, pero con estilo. Funcional, delicado y hecho para acompañarte todos los días.',
-    imagen_url: d('12nf88fQY7pi6d_Gfda2sZm-tRmOzmLIk'),
-    imagenes: many('1hcfAM6Zb6yQU3nfeDPrcYdlKOxefvzns', '1eQ08bsc4Ua8aeQ9_eg7JXIusmmL6DtwZ'),
-    destacado: 'si', etiqueta: '',
-  },
-  {
-    id: 'CBM-CAS', nombre: 'Casquette Cruzeta', categoria: 'Casquetes', precio: '',
-    descripcion: 'Para mujeres que no pasan desapercibidas, ni quieren hacerlo. Disponible en plata, dorado y rojo.',
-    imagen_url: d('1GLXaZRRV7Co5tfCpHjOnQdGDGyqLlVB7'),
-    imagenes: many('1iCmYh4eagZ82EzsG5QpCLBz5DXT5WC9U', '1bzCdRCuOjgNYY5D6WgQuaEs9W3pRAvLa'),
-    destacado: 'no', etiqueta: '',
-  },
+    imagen_url: img('12nf88fQY7pi6d_Gfda2sZm-tRmOzmLIk'), imagenes: many('pdf-p23-01', 'pdf-p23-02', 'pdf-p22-00', '1hcfAM6Zb6yQU3nfeDPrcYdlKOxefvzns'), destacado: 'si', etiqueta: '' },
+  { id: 'CBM-CAM', nombre: 'Casquette Cruzeta Murano', categoria: 'Casquetes', precio: 47000, material: 'Murano', detalles: 'Disponible en rojo, dorado y plata',
+    descripcion: 'Para mujeres que no pasan desapercibidas, ni quieren hacerlo.',
+    imagen_url: img('pdf-p24-01'), imagenes: many('1bzCdRCuOjgNYY5D6WgQuaEs9W3pRAvLa', '1iCmYh4eagZ82EzsG5QpCLBz5DXT5WC9U', '1GLXaZRRV7Co5tfCpHjOnQdGDGyqLlVB7'), destacado: 'si', etiqueta: '' },
+  { id: 'CBM-CAP', nombre: 'Casquette Cruzeta Perlas', categoria: 'Casquetes', precio: 30000, material: 'Perlas / Plastimetal', detalles: '',
+    descripcion: 'La Casquette Cruzeta en perlas o plastimetal: un accesorio sutil para coronar tu look.',
+    imagen_url: img('pdf-p24-02'), imagenes: many('pdf-p24-03'), destacado: 'no', etiqueta: '' },
+  { id: 'CBM-ROS', nombre: 'Rosarios', categoria: 'Accesorios', precio: 27000, material: '', detalles: '',
+    descripcion: 'Rosarios hechos a mano con cristales y cruz, para llevar tu fe con delicadeza.',
+    imagen_url: img('pdf-p25-01'), imagenes: many('pdf-p25-00', 'pdf-p25-03'), destacado: 'no', etiqueta: '' },
+  { id: 'CBM-LLL', nombre: 'Llaveros de letras', categoria: 'Accesorios', precio: 20000, material: '', detalles: 'Elige tu inicial',
+    descripcion: 'Tu inicial tejida a mano en cristal: un detalle personal para tus llaves o tu bolso.',
+    imagen_url: img('pdf-p26-02'), imagenes: many('pdf-p26-01'), destacado: 'no', etiqueta: '' },
+  { id: 'CBM-LLC', nombre: 'Llavero Corazón', categoria: 'Accesorios', precio: 15000, material: '', detalles: '',
+    descripcion: 'Un corazón tejido a mano en cristal, perfecto para regalar o regalarte.',
+    imagen_url: img('pdf-p26-03'), imagenes: '', destacado: 'no', etiqueta: '' },
+  { id: 'CBM-TAL', nombre: 'Tália', categoria: 'Collares', precio: '', material: '', detalles: '',
+    descripcion: 'Una pieza que transforma cualquier look sin esfuerzo. Tiene carácter, movimiento y una presencia que se siente desde el primer momento.',
+    imagen_url: img('1x2yMokmKgiwXN36cKW7R1Wkzt7WJ5p3j'), imagenes: many('1kwXdqLAcnQSdKeDw2tLjR2TJKSXjUuEj'), destacado: 'no', etiqueta: '' },
+  { id: 'CBM-GRA', nombre: 'Gratia', categoria: 'Pulseras', precio: '', material: '', detalles: '',
+    descripcion: 'Fe que protege, gracia que acompaña. Pulsera de San Benito con cruz, hecha a mano como un recordatorio de que no caminas sola.',
+    imagen_url: img('1sbMO_c-Xfrt-pCT6E4mFR7i9w6z-gEJa'), imagenes: many('1G7czSTns618LmfiOHcX3wHIUDFVEXBux', '14UCMl-JisNbZev1yCKfleDFAtF0azZ4B', '1qOgyVtNQemdZiWDdeNgRBYBUlbTxDi1R'), destacado: 'no', etiqueta: '' },
 ]

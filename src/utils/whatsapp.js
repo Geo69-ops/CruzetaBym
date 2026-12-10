@@ -11,7 +11,7 @@ export function buildOrderMessage(items) {
     ...items.map((it, i) =>
       [
         `${i + 1}. *${it.nombre}* (${it.categoria})`,
-        `   Ref: ${it.id}`,
+        `   Ref: ${it.id}${it.material ? ` · ${it.material}` : ''}`,
         hasPrice(it.precio)
           ? `   Cantidad: ${it.qty} × ${formatCOP(it.precio)} = ${formatCOP(it.precio * it.qty)}`
           : `   Cantidad: ${it.qty} (precio a confirmar)`,
@@ -20,7 +20,8 @@ export function buildOrderMessage(items) {
     '',
     allPriced ? `*Total: ${formatCOP(total)}*` : total > 0 ? `*Subtotal con precio: ${formatCOP(total)}* (más piezas por cotizar)` : '*Total: a confirmar*',
     '',
-    'Quedo atento(a) para coordinar pago y envío. ¡Gracias!',
+    'Entiendo que se reserva con el 50% y la elaboración toma de 2 a 3 días hábiles.',
+    'Quedo atenta(o) para coordinar pago y envío. ¡Gracias!',
   ]
   return lines.join('\n')
 }

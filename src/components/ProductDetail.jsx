@@ -143,6 +143,19 @@ export default function ProductDetail({ products }) {
                 <p className="num text-[11px] uppercase text-ink-50">Ref {product.id}</p>
               </div>
               {product.descripcion && <p className="mt-5 max-w-[60ch] text-[15px] leading-[1.75] text-ink-60">{product.descripcion}</p>}
+              {(product.material || product.detalles?.length > 0) && (
+                <dl className="mt-6 grid gap-2.5 border-t border-line pt-5 text-[13.5px]">
+                  {product.material && (
+                    <div className="flex gap-3"><dt className="eyebrow w-20 flex-none pt-[2px]">Material</dt><dd className="text-ink">{product.material}</dd></div>
+                  )}
+                  {product.detalles?.length > 0 && (
+                    <div className="flex gap-3">
+                      <dt className="eyebrow w-20 flex-none pt-[2px]">Detalles</dt>
+                      <dd><ul className="grid gap-1 text-ink-70">{product.detalles.map((t) => <li key={t} className="flex gap-2"><span className="text-gold">◆</span>{t}</li>)}</ul></dd>
+                    </div>
+                  )}
+                </dl>
+              )}
               {product.stock != null && !product.agotado && product.stock <= 5 && (
                 <p className="mt-4 font-mono text-[12px] text-gold-dark">
                   Quedan {product.stock} {product.stock === 1 ? 'unidad' : 'unidades'}.
@@ -165,7 +178,7 @@ export default function ProductDetail({ products }) {
               >
                 <WhatsAppIcon /> Consultar o personalizar por WhatsApp
               </a>
-              <p className="mt-4 text-[12px] text-ink-50">Pieza hecha a mano: pueden existir leves variaciones que la hacen única.</p>
+              <p className="mt-4 text-[12px] leading-[1.6] text-ink-50">Reserva con el 50% · Elaboración de 2 a 3 días hábiles · Pieza hecha a mano: las leves variaciones la hacen única.</p>
             </div>
           </motion.div>
         </div>

@@ -3,7 +3,7 @@ import { GOOGLE_SHEET_CSV_URL, FALLBACK_PRODUCTS, CACHE_TTL_MS } from '../config
 import { toDirectImageUrl } from '../utils/drive'
 import { stripAccents } from '../utils/format'
 
-const CACHE_KEY = 'cbm_products_v2'
+const CACHE_KEY = 'cbm_products_v3'
 const PLACEHOLDER_KINDS = ['bolso', 'mochila', 'collar', 'pulsera', 'strap']
 
 const CATEGORY_MAP = {
@@ -12,6 +12,7 @@ const CATEGORY_MAP = {
   collar: 'Collares', collares: 'Collares',
   pulsera: 'Pulseras', pulseras: 'Pulseras',
   strap: 'Straps', straps: 'Straps', correa: 'Straps', correas: 'Straps',
+  accesorio: 'Accesorios', accesorios: 'Accesorios', llavero: 'Accesorios', llaveros: 'Accesorios', rosario: 'Accesorios', rosarios: 'Accesorios',
   casquete: 'Casquetes', casquetes: 'Casquetes', casquette: 'Casquetes', casquettes: 'Casquetes',
 }
 
@@ -78,6 +79,8 @@ export function normalizeProduct(row, i = 0) {
     categoria,
     precio: parsePrice(r.precio),
     descripcion: String(r.descripcion ?? '').trim(),
+    material: String(r.material ?? '').trim(),
+    detalles: String(r.detalles ?? '').split(/\s*[·\n]\s*/).map((t) => t.trim()).filter(Boolean),
     imagen: imagenes[0] || '',
     imagenes,
     model: resolveModel(r.modelo_3d_url),

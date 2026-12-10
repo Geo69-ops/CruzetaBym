@@ -3,6 +3,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion
 import { BRAND } from '../config/store'
 import { toDirectImageUrl } from '../utils/drive'
 import SafeImg from './SafeImg'
+import { NeedleMark } from './HowToBuy'
 
 // Fotos de producto que flotan alrededor del texto de bienvenida (solo productos)
 const PHOTOS = [
@@ -59,7 +60,7 @@ export default function Muse() {
               ))}
             </span>
           </p>
-          <p className="mt-7 font-mono text-[10.5px] uppercase tracking-[.24em] text-gold-dark">Cruzetabym · Hecho a mano</p>
+          <NeedleMark className="mx-auto mt-7 h-16 w-6 text-gold-dark" />
         </div>
       </div>
     </section>

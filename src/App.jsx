@@ -10,6 +10,7 @@ import Ticker from './components/Ticker'
 import Catalog from './components/Catalog'
 import Instagram from './components/Instagram'
 import About from './components/About'
+import HowToBuy from './components/HowToBuy'
 import Footer from './components/Footer'
 import Muse from './components/Muse'
 import { ScrollProgress, useSmoothScroll } from './components/ScrollFx'
@@ -56,6 +57,7 @@ export default function App() {
         <Ticker />
         <Muse />
         <Catalog products={products} status={status} />
+        <HowToBuy />
         <About />
         <Instagram />
       </main>

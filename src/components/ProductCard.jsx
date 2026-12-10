@@ -63,7 +63,7 @@ export default function ProductCard({ product, index = 0 }) {
         </span>
       </button>
       <div className="mt-3.5 min-w-0 px-0.5">
-        <p className="font-mono text-[10px] uppercase tracking-[.16em] text-ink-50">{product.categoria}</p>
+        <p className="truncate font-mono text-[10px] uppercase tracking-[.16em] text-ink-50">{product.categoria}{product.material ? ` · ${product.material}` : ''}</p>
         <h3 className="mt-1 text-[19px] leading-tight md:text-[21px]">{product.nombre}</h3>
         <p className="num mt-1.5 text-[12.5px] text-gold-dark">{priceLabel(product.precio)}</p>
       </div>
