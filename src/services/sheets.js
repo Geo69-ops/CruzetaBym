@@ -1,0 +1,120 @@
+import Papa from 'papaparse'
+import { GOOGLE_SHEET_CSV_URL, FALLBACK_PRODUCTS, CACHE_TTL_MS } from '../config/store'
+import { toDirectImageUrl } from '../utils/drive'
+import { stripAccents } from '../utils/format'
+
+const CACHE_KEY = 'cbm_products_v1'
+const PLACEHOLDER_KINDS = ['bolso', 'mochila', 'collar', 'pulsera', 'strap']
+
+const CATEGORY_MAP = {
+  bolso: 'Bolsos', bolsos: 'Bolsos',
+  mochila: 'Mochilas', mochilas: 'Mochilas',
+  collar: 'Collares', collares: 'Collares',
+  pulsera: 'Pulseras', pulseras: 'Pulseras',
+  strap: 'Straps', straps: 'Straps', correa: 'Straps', correas: 'Straps',
+}
+
+const truthy = (v) => /^(si|sí|s|true|1|x|yes|y)$/i.test(String(v ?? '').trim())
+
+function parsePrice(v) {
+  let s = String(v ?? '').trim()
+  s = s.replace(/[.,]\d{1,2}$/, '') // quita decimales ",00"
+  const digits = s.replace(/[^\d]/g, '')
+  return digits ? parseInt(digits, 10) : 0
+}
+
+function parseStock(v) {
+  const s = String(v ?? '').trim()
+  if (s === '') return null // sin control de stock
+  const n = parseInt(s.replace(/[^\d-]/g, ''), 10)
+  return Number.isFinite(n) ? Math.max(0, n) : null
+}
+
+export function normalizeCategory(raw = '') {
+  const key = stripAccents(String(raw).trim().toLowerCase())
+  if (CATEGORY_MAP[key]) return CATEGORY_MAP[key]
+  const t = String(raw).trim()
+  return t ? t.charAt(0).toUpperCase() + t.slice(1) : 'Otros'
+}
+
+export function kindFromCategory(cat = '') {
+  const c = stripAccents(cat.toLowerCase())
+  if (c.startsWith('mochila')) return 'mochila'
+  if (c.startsWith('collar')) return 'collar'
+  if (c.startsWith('pulsera')) return 'pulsera'
+  if (c.startsWith('strap') || c.startsWith('correa')) return 'strap'
+  return 'bolso'
+}
+
+export function resolveModel(raw = '') {
+  const s = String(raw || '').trim()
+  if (!s) return null
+  const ph = s.match(/^placeholder:(\w+)/i)
+  if (ph) {
+    const kind = ph[1].toLowerCase()
+    return { type: 'placeholder', kind: PLACEHOLDER_KINDS.includes(kind) ? kind : 'bolso' }
+  }
+  return { type: 'glb', url: s }
+}
+
+export function normalizeProduct(row, i = 0) {
+  const r = Object.fromEntries(
+    Object.entries(row || {}).map(([k, v]) => [stripAccents(String(k).trim().toLowerCase()).replace(/\s+/g, '_'), v]),
+  )
+  const stock = parseStock(r.stock)
+  const agotado = stock === 0
+  const etiqueta = agotado ? 'Agotado' : String(r.etiqueta ?? '').trim()
+  const categoria = normalizeCategory(r.categoria)
+  return {
+    id: String(r.id ?? '').trim() || `item-${i + 1}`,
+    nombre: String(r.nombre ?? '').trim() || 'Pieza sin nombre',
+    categoria,
+    precio: parsePrice(r.precio),
+    descripcion: String(r.descripcion ?? '').trim(),
+    imagen: toDirectImageUrl(r.imagen_url),
+    model: resolveModel(r.modelo_3d_url),
+    destacado: truthy(r.destacado),
+    stock,
+    agotado,
+    etiqueta,
+    kind: kindFromCategory(categoria),
+  }
+}
+
+const normalizeAll = (rows) =>
+  rows
+    .filter((r) => r && Object.values(r).some((v) => String(v ?? '').trim() !== ''))
+    .map(normalizeProduct)
+
+export const getFallbackProducts = () => normalizeAll(FALLBACK_PRODUCTS)
+
+export function readCache() {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY)
+    if (!raw) return null
+    const { t, url, data } = JSON.parse(raw)
+    if (url !== GOOGLE_SHEET_CSV_URL || !Array.isArray(data)) return null
+    return { data, fresh: Date.now() - t < CACHE_TTL_MS }
+  } catch {
+    return null
+  }
+}
+
+function writeCache(data) {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), url: GOOGLE_SHEET_CSV_URL, data }))
+  } catch { /* cuota llena o modo privado */ }
+}
+
+export async function fetchProducts({ signal } = {}) {
+  if (!GOOGLE_SHEET_CSV_URL) return getFallbackProducts()
+  const sep = GOOGLE_SHEET_CSV_URL.includes('?') ? '&' : '?'
+  const res = await fetch(`${GOOGLE_SHEET_CSV_URL}${sep}_=${Math.floor(Date.now() / 60000)}`, { signal })
+  if (!res.ok) throw new Error(`Sheet HTTP ${res.status}`)
+  const text = await res.text()
+  const { data } = Papa.parse(text, { header: true, skipEmptyLines: true })
+  const products = normalizeAll(data)
+  if (!products.length) throw new Error('Sheet vacío')
+  writeCache(products)
+  return products
+}

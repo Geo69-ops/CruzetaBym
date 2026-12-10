@@ -1,0 +1,69 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    @apply bg-cream font-sans text-ink antialiased;
+    overflow-x: hidden;
+  }
+  h1, h2, h3 { @apply font-serif font-medium; letter-spacing: -0.01em; }
+  em.accent { @apply font-normal italic text-brass-dark; }
+  ::selection { background: #C9A227; color: #0A0A0A; }
+  :focus-visible { outline: 1px solid #9C7A1A; outline-offset: 3px; }
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-site px-5 md:px-8; }
+  .eyebrow { @apply text-[12px] uppercase tracking-[.18em] text-brass-dark; }
+
+  /* Botón con llenado vertical */
+  .btn {
+    @apply relative inline-flex select-none items-center justify-center gap-2 overflow-hidden
+           rounded-sub border border-ink bg-transparent px-7 py-3.5 text-[13.5px] tracking-[.03em] text-ink;
+    transition: transform .3s cubic-bezier(.4,0,.2,1), color .35s ease, box-shadow .3s ease, opacity .2s;
+  }
+  .btn::before {
+    content: ""; position: absolute; inset: 0; z-index: 0;
+    background: #0A0A0A; transform: translateY(101%);
+    transition: transform .38s cubic-bezier(.4,0,.2,1);
+  }
+  .btn > * { position: relative; z-index: 1; }
+  .btn:hover:not(:disabled) { color: #fff; transform: translateY(-2px); box-shadow: 0 10px 24px -12px rgba(10,10,10,.5); }
+  .btn:hover:not(:disabled)::before { transform: translateY(0); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+  .btn-solid { @apply border-ink bg-ink text-cream; }
+  .btn-solid::before { background: #9C7A1A; }
+  .btn-ghost { @apply border-ink-40; }
+  .btn-sm { @apply px-4 py-2.5 text-[12.5px]; }
+
+  .chip {
+    @apply whitespace-nowrap rounded-full border border-line px-3.5 py-1.5 text-[12.5px] text-ink-70 transition-colors;
+  }
+  .chip:hover { @apply border-ink-40 text-ink; }
+  .chip-active { @apply border-ink bg-ink text-cream hover:text-cream; }
+
+  .glass {
+    @apply border border-white/60 bg-white/70 shadow-[0_20px_50px_-25px_rgba(10,10,10,.25)];
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+}
+
+/* Ticker */
+@keyframes cbm-ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.ticker-track { animation: cbm-ticker 32s linear infinite; }
+.ticker:hover .ticker-track { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}

@@ -1,0 +1,7 @@
+Coloca aquí tus modelos .glb (comprimidos con Draco).
+En el Google Sheet, columna modelo_3d_url, escribe la ruta relativa:  /models/bolso-aurora.glb
+
+Comprimir con Draco:
+  npx gltf-pipeline -i bolso.glb -o bolso-aurora.glb --draco.compressionLevel 10
+
+Placeholders disponibles (sin archivo): placeholder:bolso | placeholder:mochila | placeholder:collar | placeholder:pulsera | placeholder:strap

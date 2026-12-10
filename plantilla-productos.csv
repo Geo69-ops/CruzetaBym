@@ -1,0 +1,7 @@
+id,nombre,categoria,precio,descripcion,imagen_url,modelo_3d_url,destacado,stock,etiqueta
+CBM-001,Bolso Aurora,Bolsos,280000,"Bolso estructurado en cuero curtido al vegetal, herrajes dorados y costura a mano.",https://drive.google.com/file/d/16SblkMKmxEKlX9HPwwq3YX0Re5PcRhmo/view,placeholder:bolso,si,3,Edición limitada
+CBM-002,Mochila Sierra,Mochilas,320000,"Mochila tejida a mano, correas ajustables y bolsillo frontal.",https://drive.google.com/file/d/1X_Ei--ajnbz7lu2Y85bg-h38Jg4nACLh/view,,si,5,
+CBM-003,Collar Luna de Bronce,Collares,145000,"Cadena fina con dije martillado a mano. Baño en oro de 18k.",https://drive.google.com/file/d/1x2yMokmKgiwXN36cKW7R1Wkzt7WJ5p3j/view,placeholder:collar,si,8,Nuevo
+CBM-004,Pulsera Trenza Dorada,Pulseras,85000,"Pulsera trenzada en hilo encerado con aro dorado. Ajustable.",https://drive.google.com/file/d/1qOgyVtNQemdZiWDdeNgRBYBUlbTxDi1R/view,placeholder:pulsera,si,12,
+CBM-005,Strap Cruzeta Signature,Straps,120000,"Correa intercambiable tejida a mano con mosquetones dorados.",https://drive.google.com/file/d/1hcfAM6Zb6yQU3nfeDPrcYdlKOxefvzns/view,,si,6,Edición limitada
+CBM-006,Bolso Mini Cruzeta,Bolsos,240000,"Versión mini del clásico Cruzeta. Cadena dorada desmontable.",https://drive.google.com/file/d/13_1728RNFHYSfJiKlSz0x6gXnIUD2ePD/view,,no,0,

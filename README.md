@@ -1,2 +1,90 @@
-# CruzetaBym
-CruzetaStore
+# Cruzeta by M — Tienda 3D (`cruzetabym.com`)
+
+React 18 + Vite 5 + Tailwind 3 · Three.js (`@react-three/fiber` + `drei`) · Framer Motion · Zustand (carrito persistente) · Google Sheets (CSV) como CMS · Pedido por WhatsApp · Hosting estático Cloudflare Pages. Costo: $0.
+
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # genera /dist
+```
+
+## 1. Configuración (`src/config/store.js`)
+
+| Constante | Valor |
+|---|---|
+| `GOOGLE_SHEET_CSV_URL` | URL CSV publicada del Sheet (vacío = usa `FALLBACK_PRODUCTS`) |
+| `WHATSAPP_NUMBER` | `57` + celular, sin `+` ni espacios. Ej: `573001234567` |
+| `INSTAGRAM_URL` / `INSTAGRAM_HANDLE` | Perfil real |
+| `ELFSIGHT_APP_ID` | ID del widget Elfsight (vacío = solo botón) |
+| `SHOWROOM.maxPieces` | Piezas en la vitrina giratoria (default 7) |
+| `SHOWROOM.envPreset` | `null` = luces de estudio locales · `'studio'`/`'apartment'` = HDR por CDN |
+
+## 2. Conectar el Google Sheet
+
+1. Crear un Sheet con estas columnas en la fila 1 (o importar `plantilla-productos.csv`):
+   `id, nombre, categoria, precio, descripcion, imagen_url, modelo_3d_url, destacado, stock, etiqueta`
+2. **Archivo → Compartir → Publicar en la web** → seleccionar la hoja → formato **CSV** → Publicar.
+3. Copiar la URL (`.../pub?gid=0&single=true&output=csv`) en `GOOGLE_SHEET_CSV_URL`.
+4. Cambios en el Sheet aparecen en la web en ~5 min (caché de Google + `CACHE_TTL_MS`).
+
+Reglas de columnas:
+
+| Columna | Formato |
+|---|---|
+| `categoria` | Bolsos · Mochilas · Collares · Pulseras · Straps (acepta singular/minúsculas) |
+| `precio` | `280000`, `280.000` o `$280.000` |
+| `imagen_url` | Enlace normal de Drive (`/file/d/ID/view`) → se convierte solo a `lh3.googleusercontent.com/d/ID`. Archivo compartido como "Cualquier persona con el enlace". |
+| `modelo_3d_url` | `/models/archivo.glb` · URL `.glb` con CORS · `placeholder:bolso\|mochila\|collar\|pulsera\|strap` · vacío = marco 3D con la foto |
+| `destacado` | `si` / `no` → aparece en el showroom 3D |
+| `stock` | número · `0` = Agotado (bloquea compra) · vacío = sin control |
+| `etiqueta` | Texto libre: `Edición limitada`, `Nuevo`… |
+
+Fallback 3D en cascada: `.glb` → placeholder → marco con foto → geometría por categoría. Si un recurso falla (404/CORS) la escena no se rompe.
+
+## 3. Modelos 3D (.glb)
+
+- Guardar en `public/models/` y referenciar como `/models/nombre.glb`. **No usar Google Drive para .glb** (bloquea CORS).
+- Comprimir con Draco: `npx gltf-pipeline -i in.glb -o out.glb --draco.compressionLevel 10` (objetivo < 2 MB).
+- El tamaño se normaliza automáticamente (~1.1 u de alto, apoyado sobre el pedestal).
+
+## 4. Desplegar en Cloudflare Pages
+
+1. Subir el proyecto a GitHub:
+   ```bash
+   git init && git add . && git commit -m "Cruzeta by M"
+   git branch -M main
+   git remote add origin https://github.com/USUARIO/cruzetabym.git
+   git push -u origin main
+   ```
+2. Cloudflare Dashboard → **Workers & Pages → Create → Pages → Connect to Git** → elegir el repo.
+3. Build settings: Framework preset **Vite** · Build command `npm run build` · Output `dist` · Variable `NODE_VERSION=20`.
+4. **Custom domains** → `cruzetabym.com` y `www.cruzetabym.com` (si el DNS está en Cloudflare se configura solo; si no, crear CNAME a `<proyecto>.pages.dev`).
+5. Cada `git push` a `main` redepliega automáticamente.
+
+## 5. Estructura
+
+```
+src/
+  config/store.js            ← configuración + productos de respaldo
+  services/sheets.js         ← CSV → productos normalizados (+ caché localStorage)
+  utils/drive.js             ← enlaces de Drive → lh3
+  utils/whatsapp.js          ← mensaje del pedido
+  store/cart.js              ← Zustand + persist
+  store/ui.js                ← categoría, vista, foco, modales
+  components/
+    Navbar, Ticker, Catalog, ProductCard, ProductDetail,
+    ProductSheet, CartDrawer, Instagram, Footer, EditorialHero
+    three/
+      Showroom.jsx           ← Canvas, overlay, selector, pausa fuera de pantalla
+      Scene.jsx              ← galería, vitrina giratoria, cámara (damping)
+      pieces.jsx             ← GLB Draco / placeholders / marco con foto
+      ModelViewer.jsx        ← visor 3D del modal
+```
+
+## 6. Rendimiento / accesibilidad
+
+- 3D en chunk diferido (no bloquea la carga inicial del catálogo).
+- `frameloop` se detiene cuando el showroom sale de pantalla; DPR adaptativo.
+- Sombras de contacto horneadas (sin render extra).
+- Sin WebGL → vista Catálogo automática. `prefers-reduced-motion` desactiva flotación, autogiro y transiciones.
+- Teclado: ← → navega piezas, Esc cierra.
