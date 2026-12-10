@@ -16,7 +16,7 @@ function Copy({ interactive = true }) {
       <h1 className="mt-5 text-[clamp(42px,6.6vw,96px)] leading-[1.05] tracking-tighter">
         Accesorios con <em className="accent pr-[.06em]">alma</em>, en edición limitada.
       </h1>
-      <p className="mt-6 max-w-[46ch] text-[15.5px] leading-[1.7] text-zinc-400 md:text-[16.5px]">
+      <p className="mt-6 max-w-[46ch] text-[15.5px] leading-[1.7] text-ink-60 md:text-[16.5px]">
         Bolsos, mochilas, collares, pulseras y straps creados pieza por pieza en nuestro taller.
       </p>
       <div className={`mt-9 flex flex-wrap gap-3 ${interactive ? 'pointer-events-auto' : 'pointer-events-none'}`}>
@@ -40,7 +40,7 @@ export default function EditorialHero({ products, immersive = false }) {
     return (
       <div className="hero-fade absolute inset-0 z-10 min-h-[100dvh]">
         {/* Velo de contraste (WCAG AA) */}
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(0deg,rgba(9,9,11,.92)_0%,rgba(9,9,11,.55)_38%,transparent_62%)] md:bg-[linear-gradient(90deg,rgba(9,9,11,.9)_0%,rgba(9,9,11,.5)_36%,transparent_60%)]" aria-hidden="true" />
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(0deg,rgba(250,247,240,.92)_0%,rgba(250,247,240,.55)_38%,transparent_62%)] md:bg-[linear-gradient(90deg,rgba(250,247,240,.9)_0%,rgba(250,247,240,.5)_36%,transparent_60%)]" aria-hidden="true" />
         <div className="wrap relative flex h-full min-h-[100dvh] flex-col justify-end pb-[max(13dvh,96px)] md:pb-[15dvh]">
           <Copy interactive={phase === 'hero'} />
         </div>
@@ -50,17 +50,17 @@ export default function EditorialHero({ products, immersive = false }) {
 
   const pics = products.filter((p) => p.imagen).sort((a, b) => b.destacado - a.destacado).slice(0, 2)
   return (
-    <section className="relative flex min-h-[100dvh] items-end overflow-hidden bg-obsidian pb-[12dvh] pt-36">
+    <section className="relative flex min-h-[100dvh] items-end overflow-hidden bg-ivory pb-[12dvh] pt-36">
       <div className="wrap grid items-end gap-14 md:grid-cols-[1.1fr_.9fr]">
         <Copy />
         <div className="relative mx-auto aspect-[4/5] w-full max-w-[420px]">
           {pics[0] && (
-            <div className="absolute inset-[0_14%_12%_0] overflow-hidden rounded-panel bg-surface ring-1 ring-white/10">
+            <div className="absolute inset-[0_14%_12%_0] overflow-hidden rounded-panel bg-surface ring-1 ring-gold/25">
               <SafeImg src={pics[0].imagen} alt={pics[0].nombre} label={pics[0].categoria} className="h-full w-full object-cover" />
             </div>
           )}
           {pics[1] && (
-            <div className="absolute bottom-[-8%] left-[32%] right-[-6%] top-[24%] overflow-hidden rounded-panel bg-surface shadow-[0_30px_80px_-30px_rgba(0,0,0,.9)] ring-1 ring-white/10">
+            <div className="absolute bottom-[-8%] left-[32%] right-[-6%] top-[24%] overflow-hidden rounded-panel bg-surface shadow-[0_30px_80px_-30px_rgba(90,68,24,.45)] ring-1 ring-gold/25">
               <SafeImg src={pics[1].imagen} alt={pics[1].nombre} label={pics[1].categoria} className="h-full w-full object-cover" />
             </div>
           )}

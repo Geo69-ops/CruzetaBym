@@ -14,10 +14,10 @@ export default function Toast() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-            className="glass pointer-events-auto flex items-center gap-4 rounded-full py-2.5 pl-5 pr-2.5 text-[13px] text-bone"
+            className="glass pointer-events-auto flex items-center gap-4 rounded-full py-2.5 pl-5 pr-2.5 text-[13px] text-ink"
           >
             {toast.msg}
-            <button onClick={() => setCartOpen(true)} className="rounded-full bg-white/10 px-3 py-1.5 text-[12px] text-brass-light transition-colors">Ver carrito</button>
+            <button onClick={() => setCartOpen(true)} className="rounded-full bg-gold-pale/70 px-3 py-1.5 text-[12px] text-gold-dark transition-colors">Ver carrito</button>
           </motion.div>
         )}
       </AnimatePresence>

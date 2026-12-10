@@ -1,8 +1,8 @@
 import { motion } from 'framer-motion'
 import { useUI } from '../store/ui'
 import { useCart } from '../store/cart'
-import { formatCOP } from '../utils/format'
-import { CubeIcon } from './icons'
+import { priceLabel } from '../utils/format'
+import { toDirectImageUrl } from '../utils/drive'
 import SafeImg from './SafeImg'
 
 export function Badge({ product, className = '' }) {
@@ -11,7 +11,7 @@ export function Badge({ product, className = '' }) {
   return (
     <span
       className={`rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-[.14em] ${
-        sold ? 'bg-bone text-obsidian' : 'border border-brass/40 bg-black/40 text-brass-light'
+        sold ? 'bg-ink text-ivory' : 'border border-gold/40 bg-surface/90 text-gold-dark backdrop-blur-sm'
       } ${className}`}
     >
       {product.etiqueta}
@@ -19,48 +19,57 @@ export function Badge({ product, className = '' }) {
   )
 }
 
+// Miniatura ligera desde Drive (lh3 acepta =wNNN)
+export const thumb = (url, w = 700) => toDirectImageUrl(url, w)
+
 export default function ProductCard({ product, index = 0 }) {
   const openDetail = useUI((s) => s.openDetail)
   const showToast = useUI((s) => s.showToast)
   const add = useCart((s) => s.add)
-  const has3D = product.model?.type === 'glb' || product.model?.type === 'placeholder'
+  const second = product.imagenes?.[1]
 
   const onAdd = () => showToast(add(product) ? `${product.nombre} agregado al carrito` : 'Sin más unidades disponibles')
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: 0.6, delay: (index % 4) * 0.05, ease: [0.23, 1, 0.32, 1] }}
+      viewport={{ once: true, margin: '-40px' }}
+      transition={{ duration: 0.55, delay: (index % 4) * 0.05, ease: [0.23, 1, 0.32, 1] }}
       className="group flex flex-col"
     >
       <button
         onClick={() => openDetail(product.id)}
-        className="relative block aspect-[4/5] overflow-hidden rounded-panel bg-surface text-left ring-1 ring-white/[.08]"
+        className="bevel relative block aspect-[4/5] overflow-hidden rounded-panel p-[3px] text-left"
         aria-label={`Ver ${product.nombre}`}
       >
-        <SafeImg
-          src={product.imagen} alt={product.nombre} label={product.categoria} loading="lazy" decoding="async"
-          className={`h-full w-full object-cover text-2xl transition-transform duration-700 ease-out-quart [@media(hover:hover)]:group-hover:scale-[1.04] ${product.agotado ? 'grayscale-[.6]' : ''}`}
-        />
-        <div className="absolute left-3 top-3 flex gap-1.5"><Badge product={product} /></div>
-        {has3D && (
-          <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-black/50 px-2 py-1 font-mono text-[10px] uppercase tracking-[.14em] text-bone-70 backdrop-blur-md">
-            <CubeIcon width="12" height="12" /> 3D
-          </span>
-        )}
+        <span className="relative block h-full w-full overflow-hidden rounded-[15px] bg-raised">
+          <SafeImg
+            src={thumb(product.imagen)} alt={product.nombre} label={product.categoria} loading="lazy" decoding="async"
+            className={`absolute inset-0 h-full w-full object-cover transition-[transform,opacity] duration-700 ease-out-quart [@media(hover:hover)]:group-hover:scale-[1.04] ${second ? '[@media(hover:hover)]:group-hover:opacity-0' : ''} ${product.agotado ? 'grayscale-[.6]' : ''}`}
+          />
+          {second && (
+            <SafeImg
+              src={thumb(second)} alt="" loading="lazy" decoding="async"
+              className="absolute inset-0 h-full w-full scale-[1.04] object-cover opacity-0 transition-[transform,opacity] duration-700 ease-out-quart [@media(hover:hover)]:group-hover:scale-100 [@media(hover:hover)]:group-hover:opacity-100"
+            />
+          )}
+          <span className="absolute left-2.5 top-2.5 flex gap-1.5"><Badge product={product} /></span>
+          {product.imagenes?.length > 1 && (
+            <span className="num absolute bottom-2.5 right-2.5 rounded-full bg-surface/85 px-2 py-0.5 text-[10px] text-ink-60 backdrop-blur-sm">
+              {product.imagenes.length} fotos
+            </span>
+          )}
+        </span>
       </button>
-      <div className="mt-4 flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="font-mono text-[10.5px] uppercase tracking-[.16em] text-zinc-500">{product.categoria}</p>
-          <h3 className="mt-1 text-[20px] leading-tight">{product.nombre}</h3>
-        </div>
-        <p className="num whitespace-nowrap pt-4 text-[13.5px] text-bone">{formatCOP(product.precio)}</p>
+      <div className="mt-3.5 min-w-0 px-0.5">
+        <p className="font-mono text-[10px] uppercase tracking-[.16em] text-ink-50">{product.categoria}</p>
+        <h3 className="mt-1 text-[19px] leading-tight md:text-[21px]">{product.nombre}</h3>
+        <p className="num mt-1.5 text-[12.5px] text-gold-dark">{priceLabel(product.precio)}</p>
       </div>
-      <div className="mt-4 grid grid-cols-2 gap-2">
-        <button onClick={() => openDetail(product.id)} className="btn btn-ghost btn-sm">Ver detalle</button>
+      <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
         <button onClick={onAdd} disabled={product.agotado} className="btn btn-solid btn-sm">{product.agotado ? 'Agotado' : 'Agregar'}</button>
+        <button onClick={() => openDetail(product.id)} className="btn btn-ghost btn-sm hidden sm:inline-flex">Ver detalle</button>
       </div>
     </motion.article>
   )

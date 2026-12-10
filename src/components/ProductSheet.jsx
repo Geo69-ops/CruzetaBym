@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useUI } from '../store/ui'
 import { useCart } from '../store/cart'
-import { formatCOP } from '../utils/format'
+import { priceLabel } from '../utils/format'
 import { useIsMobile } from '../hooks/useMedia'
 import { Badge } from './ProductCard'
 import { ArrowLeft, ArrowRight, CloseIcon } from './icons'
@@ -36,7 +36,7 @@ export default function ProductSheet({ product, onClose, onPrev, onNext, total, 
             inset-x-2 bottom-2 max-h-[54dvh] rounded-panel p-5 pb-[max(20px,env(safe-area-inset-bottom))]
             md:inset-x-auto md:bottom-auto md:right-6 md:top-[calc(50%-min(36vh,300px))] md:max-h-[72vh] md:w-[380px] md:p-7"
         >
-          {mobile && <div className="mx-auto -mt-1 mb-3 h-1 w-10 rounded-full bg-white/20" aria-hidden="true" />}
+          {mobile && <div className="mx-auto -mt-1 mb-3 h-1 w-10 rounded-full bg-ink/15" aria-hidden="true" />}
           <div className="flex items-start justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="eyebrow">{product.categoria}</span>
@@ -46,11 +46,11 @@ export default function ProductSheet({ product, onClose, onPrev, onNext, total, 
           </div>
           <h2 className="mt-2 text-[clamp(28px,3vw,36px)]">{product.nombre}</h2>
           <div className="mt-2 flex items-baseline justify-between gap-3">
-            <p className="num text-[17px] text-bone">{formatCOP(product.precio)}</p>
-            <p className="num text-[11px] uppercase text-zinc-500">{product.id}</p>
+            <p className="num text-[17px] text-ink">{priceLabel(product.precio)}</p>
+            <p className="num text-[11px] uppercase text-ink-50">{product.id}</p>
           </div>
           {product.descripcion && (
-            <p className="mt-4 line-clamp-4 max-w-[60ch] overflow-y-auto text-[14.5px] leading-[1.7] text-zinc-400 md:line-clamp-none">{product.descripcion}</p>
+            <p className="mt-4 line-clamp-4 max-w-[60ch] overflow-y-auto text-[14.5px] leading-[1.7] text-ink-60 md:line-clamp-none">{product.descripcion}</p>
           )}
           <div className="mt-6 grid gap-2">
             <button
@@ -63,7 +63,7 @@ export default function ProductSheet({ product, onClose, onPrev, onNext, total, 
             <button onClick={() => openDetail(product.id)} className="btn btn-ghost btn-sm">Ver detalle</button>
           </div>
           {total > 1 && (
-            <div className="mt-5 flex items-center justify-between border-t border-line pt-4 text-[12px] text-zinc-400">
+            <div className="mt-5 flex items-center justify-between border-t border-line pt-4 text-[12px] text-ink-60">
               <button onClick={onPrev} className="link-hover flex items-center gap-1 transition-colors"><ArrowLeft width="14" /> Anterior</button>
               <span className="num">{String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}</span>
               <button onClick={onNext} className="link-hover flex items-center gap-1 transition-colors">Siguiente <ArrowRight width="14" /></button>

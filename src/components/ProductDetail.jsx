@@ -1,15 +1,62 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useUI } from '../store/ui'
 import { useCart } from '../store/cart'
-import { formatCOP } from '../utils/format'
+import { priceLabel } from '../utils/format'
 import { hasWebGL } from '../utils/webgl'
-import { Badge } from './ProductCard'
+import { Badge, thumb } from './ProductCard'
 import SafeImg from './SafeImg'
-import { CloseIcon, CubeIcon, MinusIcon, PlusIcon } from './icons'
+import { CloseIcon, CubeIcon, MinusIcon, PlusIcon, WhatsAppIcon } from './icons'
+import { WHATSAPP_NUMBER } from '../config/store'
 
 const ModelViewer = lazy(() => import('./three/ModelViewer'))
 const EASE = [0.23, 1, 0.32, 1]
+
+// Galería: deslizable con snap (móvil) + miniaturas (desktop)
+function Gallery({ product }) {
+  const imgs = product.imagenes?.length ? product.imagenes : [product.imagen]
+  const row = useRef()
+  const [i, setI] = useState(0)
+  useEffect(() => { setI(0); if (row.current) row.current.scrollLeft = 0 }, [product.id])
+  const go = (k) => {
+    const el = row.current
+    if (!el) return
+    el.scrollTo({ left: k * el.clientWidth, behavior: 'smooth' })
+  }
+  return (
+    <div className="absolute inset-0">
+      <div
+        ref={row}
+        onScroll={(e) => setI(Math.round(e.currentTarget.scrollLeft / Math.max(1, e.currentTarget.clientWidth)))}
+        className="snap-row no-scrollbar flex h-full w-full overflow-x-auto"
+        aria-label={`Fotos de ${product.nombre}`}
+      >
+        {imgs.map((u, k) => (
+          <div key={u + k} className="relative h-full w-full flex-none">
+            <SafeImg src={thumb(u, 1400)} alt={`${product.nombre}, foto ${k + 1}`} label={product.categoria} loading={k ? 'lazy' : 'eager'} className="absolute inset-0 h-full w-full object-cover text-2xl" />
+          </div>
+        ))}
+      </div>
+      {imgs.length > 1 && (
+        <>
+          <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5 md:hidden" aria-hidden="true">
+            {imgs.map((_, k) => (
+              <span key={k} className={`h-1.5 rounded-full transition-[width,background-color] duration-300 ${k === i ? 'w-5 bg-gold' : 'w-1.5 bg-surface/90'}`} />
+            ))}
+          </div>
+          <div className="absolute bottom-3 left-3 hidden gap-2 md:flex">
+            {imgs.map((u, k) => (
+              <button key={u + k} onClick={() => go(k)} aria-label={`Ver foto ${k + 1}`}
+                className={`h-16 w-14 overflow-hidden rounded-ui ring-2 transition-[box-shadow,opacity] ${k === i ? 'ring-gold' : 'ring-surface/80 opacity-80'}`}>
+                <SafeImg src={thumb(u, 160)} alt="" className="h-full w-full object-cover" />
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
 
 export default function ProductDetail({ products }) {
   const detailId = useUI((s) => s.detailId)
@@ -43,7 +90,7 @@ export default function ProductDetail({ products }) {
       {product && (
         <div className="fixed inset-0 z-[55] flex items-end justify-center md:items-center md:p-6">
           <motion.div
-            className="absolute inset-0 bg-black/60"
+            className="absolute inset-0 bg-ink/30"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             transition={{ duration: 0.25, ease: EASE }}
             onClick={close}
@@ -54,17 +101,17 @@ export default function ProductDetail({ products }) {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.98, y: 8 }}
             transition={{ duration: 0.32, ease: EASE }}
-            className="relative grid max-h-[92dvh] w-full max-w-[1040px] overflow-y-auto rounded-t-panel border border-white/10 bg-surface shadow-[inset_0_1px_0_rgba(255,255,255,.08),0_40px_120px_-40px_rgba(0,0,0,.9)] md:grid-cols-[1.1fr_1fr] md:rounded-panel"
+            className="relative grid max-h-[92dvh] w-full max-w-[1040px] overflow-y-auto rounded-t-panel border border-gold/25 bg-surface shadow-[inset_0_1px_0_#fff,0_40px_120px_-40px_rgba(90,68,24,.45)] md:grid-cols-[1.1fr_1fr] md:rounded-panel"
           >
             <button onClick={close} aria-label="Cerrar" className="glass icon-btn absolute right-3 top-3 z-10 h-9 w-9"><CloseIcon /></button>
 
             <div className="relative aspect-[4/5] bg-raised md:aspect-auto md:min-h-[580px]">
               {mode === '3d' && has3D ? (
-                <Suspense fallback={<div className="flex h-full items-center justify-center font-display italic text-zinc-500">Cargando 3D…</div>}>
+                <Suspense fallback={<div className="flex h-full items-center justify-center font-display italic text-ink-50">Cargando 3D…</div>}>
                   <ModelViewer product={product} />
                 </Suspense>
               ) : (
-                <SafeImg src={product.imagen} alt={product.nombre} label={product.categoria} className="absolute inset-0 h-full w-full object-cover text-2xl" />
+                <Gallery product={product} />
               )}
               {has3D && product.imagen && (
                 <div className="glass absolute bottom-3 left-3 flex rounded-full p-0.5 text-[12px]" role="group" aria-label="Modo de vista">
@@ -73,7 +120,7 @@ export default function ProductDetail({ products }) {
                       key={m}
                       onClick={() => setMode(m)}
                       aria-pressed={mode === m}
-                      className={`flex items-center gap-1 rounded-full px-3 py-1.5 transition-colors ${mode === m ? 'bg-white/15 text-bone' : 'text-zinc-400 link-hover'}`}
+                      className={`flex items-center gap-1 rounded-full px-3 py-1.5 transition-colors ${mode === m ? 'bg-gold-pale text-ink' : 'text-ink-60 link-hover'}`}
                     >
                       {m === '3d' ? <><CubeIcon width="13" height="13" /> 3D</> : 'Foto'}
                     </button>
@@ -81,7 +128,7 @@ export default function ProductDetail({ products }) {
                 </div>
               )}
               {mode === '3d' && has3D && (
-                <p className="pointer-events-none absolute bottom-4 right-4 font-mono text-[10.5px] uppercase tracking-[.16em] text-zinc-500">Arrastra para girar</p>
+                <p className="pointer-events-none absolute bottom-4 right-4 font-mono text-[10.5px] uppercase tracking-[.16em] text-ink-50">Arrastra para girar</p>
               )}
             </div>
 
@@ -92,12 +139,12 @@ export default function ProductDetail({ products }) {
               </div>
               <h2 className="mt-3 text-[clamp(30px,3.6vw,44px)]">{product.nombre}</h2>
               <div className="mt-3 flex items-baseline gap-4">
-                <p className="num text-[20px] text-bone">{formatCOP(product.precio)}</p>
-                <p className="num text-[11px] uppercase text-zinc-500">Ref {product.id}</p>
+                <p className="num text-[20px] text-ink">{priceLabel(product.precio)}</p>
+                <p className="num text-[11px] uppercase text-ink-50">Ref {product.id}</p>
               </div>
-              {product.descripcion && <p className="mt-5 max-w-[60ch] text-[15px] leading-[1.75] text-zinc-400">{product.descripcion}</p>}
+              {product.descripcion && <p className="mt-5 max-w-[60ch] text-[15px] leading-[1.75] text-ink-60">{product.descripcion}</p>}
               {product.stock != null && !product.agotado && product.stock <= 5 && (
-                <p className="mt-4 font-mono text-[12px] text-brass-light">
+                <p className="mt-4 font-mono text-[12px] text-gold-dark">
                   Quedan {product.stock} {product.stock === 1 ? 'unidad' : 'unidades'}.
                 </p>
               )}
@@ -111,7 +158,14 @@ export default function ProductDetail({ products }) {
                   {product.agotado ? 'Agotado' : 'Agregar al carrito'}
                 </button>
               </div>
-              <p className="mt-4 text-[12px] text-zinc-500">Pieza hecha a mano: pueden existir leves variaciones que la hacen única.</p>
+              <a
+                href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hola Cruzeta by M ✨ Me interesa ${product.nombre} (Ref ${product.id}). ¿Me cuentas precio, colores y tiempos de entrega?`)}`}
+                target="_blank" rel="noopener noreferrer"
+                className="btn btn-ghost mt-2 w-full"
+              >
+                <WhatsAppIcon /> Consultar o personalizar por WhatsApp
+              </a>
+              <p className="mt-4 text-[12px] text-ink-50">Pieza hecha a mano: pueden existir leves variaciones que la hacen única.</p>
             </div>
           </motion.div>
         </div>

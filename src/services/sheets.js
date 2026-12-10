@@ -3,7 +3,7 @@ import { GOOGLE_SHEET_CSV_URL, FALLBACK_PRODUCTS, CACHE_TTL_MS } from '../config
 import { toDirectImageUrl } from '../utils/drive'
 import { stripAccents } from '../utils/format'
 
-const CACHE_KEY = 'cbm_products_v1'
+const CACHE_KEY = 'cbm_products_v2'
 const PLACEHOLDER_KINDS = ['bolso', 'mochila', 'collar', 'pulsera', 'strap']
 
 const CATEGORY_MAP = {
@@ -12,6 +12,7 @@ const CATEGORY_MAP = {
   collar: 'Collares', collares: 'Collares',
   pulsera: 'Pulseras', pulseras: 'Pulseras',
   strap: 'Straps', straps: 'Straps', correa: 'Straps', correas: 'Straps',
+  casquete: 'Casquetes', casquetes: 'Casquetes', casquette: 'Casquetes', casquettes: 'Casquetes',
 }
 
 const truthy = (v) => /^(si|sí|s|true|1|x|yes|y)$/i.test(String(v ?? '').trim())
@@ -65,13 +66,20 @@ export function normalizeProduct(row, i = 0) {
   const agotado = stock === 0
   const etiqueta = agotado ? 'Agotado' : String(r.etiqueta ?? '').trim()
   const categoria = normalizeCategory(r.categoria)
+  const imagen = toDirectImageUrl(r.imagen_url)
+  const extras = String(r.imagenes ?? '')
+    .split(/\s*[|\n]\s*/)
+    .map((u) => toDirectImageUrl(u))
+    .filter(Boolean)
+  const imagenes = [...new Set([imagen, ...extras].filter(Boolean))]
   return {
     id: String(r.id ?? '').trim() || `item-${i + 1}`,
     nombre: String(r.nombre ?? '').trim() || 'Pieza sin nombre',
     categoria,
     precio: parsePrice(r.precio),
     descripcion: String(r.descripcion ?? '').trim(),
-    imagen: toDirectImageUrl(r.imagen_url),
+    imagen: imagenes[0] || '',
+    imagenes,
     model: resolveModel(r.modelo_3d_url),
     destacado: truthy(r.destacado),
     stock,

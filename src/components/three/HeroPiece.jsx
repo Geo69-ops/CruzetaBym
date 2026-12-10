@@ -31,7 +31,7 @@ const HeroPiece = forwardRef(function HeroPiece({ product, reduced, onSelect }, 
       <ShadowBlob size={2.2} opacity={0.9} y={-0.002} />
       <mesh position-y={-0.06}>
         <cylinderGeometry args={[0.68, 0.72, 0.12, 96]} />
-        <meshStandardMaterial color="#141417" metalness={0.6} roughness={0.32} envMapIntensity={1.2} />
+        <meshStandardMaterial color="#F7F1E4" metalness={0.1} roughness={0.42} envMapIntensity={1.1} />
       </mesh>
       <mesh position-y={0.001} rotation-x={Math.PI / 2}>
         <torusGeometry args={[0.68, 0.006, 12, 128]} />

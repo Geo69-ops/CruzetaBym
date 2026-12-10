@@ -16,6 +16,7 @@ export const PlusIcon = (p) => <Svg size={14} {...p}><path d="M12 5v14M5 12h14" 
 export const MinusIcon = (p) => <Svg size={14} {...p}><path d="M5 12h14" /></Svg>
 export const TrashIcon = (p) => <Svg size={15} {...p}><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13" /></Svg>
 export const InstagramIcon = (p) => <Svg {...p}><rect x="3.5" y="3.5" width="17" height="17" rx="4.5" /><circle cx="12" cy="12" r="4" /><circle cx="17.2" cy="6.8" r=".6" fill="currentColor" /></Svg>
+export const MailIcon = (p) => <Svg {...p}><rect x="3.5" y="5.5" width="17" height="13" rx="2.5" /><path d="m4.5 7 7.5 6 7.5-6" /></Svg>
 export const DragIcon = (p) => <Svg size={16} {...p}><path d="M8 8 4 12l4 4M16 8l4 4-4 4M4 12h16" /></Svg>
 // Marca registrada: se mantiene sólida por legibilidad
 export const WhatsAppIcon = (p) => (

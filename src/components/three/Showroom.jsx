@@ -18,14 +18,14 @@ function Loader() {
       {show && (
         <motion.div
           initial={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease: [0.23, 1, 0.32, 1] }}
-          className="pointer-events-none fixed inset-0 z-[5] bg-obsidian"
+          className="pointer-events-none fixed inset-0 z-[5] bg-ivory"
         >
           <div className="absolute bottom-6 left-1/2 flex -translate-x-1/2 flex-col items-center gap-3 md:left-auto md:right-6 md:translate-x-0 md:items-end">
-            <p className="font-mono text-[10.5px] uppercase tracking-[.2em] text-zinc-500">
-              Abriendo el showroom <span className="num text-bone-70">{String(Math.round(progress)).padStart(3, '0')}%</span>
+            <p className="font-mono text-[10.5px] uppercase tracking-[.2em] text-ink-50">
+              Abriendo el showroom <span className="num text-ink-70">{String(Math.round(progress)).padStart(3, '0')}%</span>
             </p>
             <div className="h-px w-40 overflow-hidden bg-line">
-              <div className="h-px origin-left bg-brass-light transition-transform duration-300" style={{ transform: `scaleX(${progress / 100})` }} />
+              <div className="h-px origin-left bg-gold transition-transform duration-300" style={{ transform: `scaleX(${progress / 100})` }} />
             </div>
           </div>
         </motion.div>

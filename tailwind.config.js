@@ -4,18 +4,26 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Cold Luxury-Tech: obsidiana / grafito, hueso frío y latón de marca
-        obsidian: '#09090b',
-        surface: '#121215',
-        raised: '#18181c',
-        bone: { DEFAULT: '#f4f4f6', 70: 'rgba(244,244,246,.72)', 40: 'rgba(244,244,246,.46)' },
-        line: 'rgba(255,255,255,.08)',
-        brass: { DEFAULT: '#C9A227', light: '#E4C766', dark: '#9C7A1A' },
+        // Ivory Luxury: marfil, tinta cálida y oro con biseles
+        ivory: '#FAF7F0',
+        surface: '#FFFDF8',
+        raised: '#F2ECDF',
+        ink: {
+          DEFAULT: '#1E1B16',
+          70: 'rgba(30,27,22,.74)',
+          60: '#5F574B',
+          50: '#776E61',
+          40: 'rgba(30,27,22,.42)',
+        },
+        line: 'rgba(30,27,22,.10)',
+        gold: { DEFAULT: '#B8912F', light: '#D9BC6E', dark: '#866619', pale: '#F3E7C6' },
+        brass: { DEFAULT: '#B8912F', light: '#D9BC6E', dark: '#866619' },
       },
       fontFamily: {
         display: ['Fraunces', 'Georgia', 'serif'],
         serif: ['Fraunces', 'Georgia', 'serif'],
         sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        script: ['"Pinyon Script"', 'cursive'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
       // Sistema único de radios: ui (miniaturas, campos) · panel (drawers, modales, HUD) · full (botones, chips)

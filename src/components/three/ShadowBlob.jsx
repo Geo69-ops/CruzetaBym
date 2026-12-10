@@ -9,9 +9,9 @@ function getTexture() {
   c.width = c.height = 128
   const g = c.getContext('2d')
   const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64)
-  grd.addColorStop(0, 'rgba(0,0,0,0.85)')
-  grd.addColorStop(0.45, 'rgba(0,0,0,0.38)')
-  grd.addColorStop(1, 'rgba(0,0,0,0)')
+  grd.addColorStop(0, 'rgba(92,70,32,0.55)')
+  grd.addColorStop(0.45, 'rgba(92,70,32,0.22)')
+  grd.addColorStop(1, 'rgba(92,70,32,0)')
   g.fillStyle = grd
   g.fillRect(0, 0, 128, 128)
   cached = new THREE.CanvasTexture(c)

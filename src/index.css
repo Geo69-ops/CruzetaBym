@@ -7,68 +7,93 @@
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);    /* CartDrawer / ProductSheet */
   --press: 140ms;
   --p: 0; /* progreso del viaje 3D (lo escribe el Canvas, nunca React) */
-  color-scheme: dark;
+  /* Bisel dorado: luz arriba-izquierda, sombra metálica abajo-derecha */
+  --gold-bevel: linear-gradient(135deg, #F6E7B8 0%, #C9A23A 28%, #8A6A1E 52%, #E9D08A 74%, #9C7A26 100%);
+  color-scheme: light;
 }
 
 @layer base {
-  html { -webkit-text-size-adjust: 100%; background: #09090b; overflow-x: clip; }
+  html { -webkit-text-size-adjust: 100%; background: #FAF7F0; overflow-x: clip; }
   body {
-    @apply bg-obsidian font-sans text-bone antialiased;
+    @apply bg-ivory font-sans text-ink antialiased;
     overflow-x: clip;
     text-rendering: optimizeLegibility;
   }
   h1, h2, h3 { @apply font-display font-normal tracking-tighter; line-height: 1.05; }
-  ::selection { background: #C9A227; color: #09090b; }
-  :focus-visible { outline: 1px solid #E4C766; outline-offset: 3px; }
+  ::selection { background: #E9D08A; color: #1E1B16; }
+  :focus-visible { outline: 1.5px solid #866619; outline-offset: 3px; }
 }
 
 @layer components {
   .wrap { @apply mx-auto w-full max-w-site px-5 md:px-10; }
-  .eyebrow { @apply font-mono text-[11px] uppercase tracking-[.22em] text-brass-light; }
+  .eyebrow { @apply font-mono text-[11px] uppercase tracking-[.22em] text-gold-dark; }
   .num { @apply font-mono tabular-nums tracking-tight; }
 
-  /* Latón con acabado especular (acento de marca) */
+  /* Oro con acabado especular (acento de marca) */
   .accent {
     font-style: italic;
-    background: linear-gradient(100deg, #9C7A1A 0%, #E4C766 38%, #F4E3A8 50%, #C9A227 64%, #8E6F17 100%);
+    background: linear-gradient(100deg, #7A5A12 0%, #B8912F 30%, #D9BC6E 48%, #A8822A 62%, #7A5A12 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
-  /* Cristal ahumado de alta precisión */
+  /* Bisel dorado en el borde (1px) sin perder el fondo propio */
+  .bevel {
+    border: 1px solid transparent;
+    background:
+      linear-gradient(var(--bevel-fill, #FFFDF8), var(--bevel-fill, #FFFDF8)) padding-box,
+      var(--gold-bevel) border-box;
+  }
+
+  /* Cristal marfil de alta precisión con hilo dorado */
   .glass {
-    background: rgba(18, 18, 21, 0.55);
-    border: 1px solid rgba(255, 255, 255, 0.10);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 24px 60px -28px rgba(0, 0, 0, 0.7);
+    background: rgba(255, 253, 248, 0.62);
+    border: 1px solid rgba(184, 145, 47, 0.30);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 24px 60px -30px rgba(90, 68, 24, 0.35);
     -webkit-backdrop-filter: blur(24px) saturate(160%);
     backdrop-filter: blur(24px) saturate(160%);
   }
 
   /* Botones: píldora, sensación táctil */
   .btn {
-    @apply relative inline-flex select-none items-center justify-center gap-2 rounded-full border px-6 py-3 text-[13.5px] font-medium tracking-[.01em];
+    @apply relative inline-flex select-none items-center justify-center gap-2 rounded-full px-6 py-3 text-[13.5px] font-medium tracking-[.01em];
+    min-height: 44px;
     transition: transform var(--press) var(--ease-out-quart), background-color 200ms var(--ease-out-quart),
-      border-color 200ms var(--ease-out-quart), color 200ms var(--ease-out-quart), opacity 200ms;
+      box-shadow 200ms var(--ease-out-quart), color 200ms var(--ease-out-quart), opacity 200ms;
   }
-  .btn:disabled { opacity: .4; cursor: not-allowed; }
-  .btn-solid { @apply border-bone bg-bone text-obsidian; }
-  .btn-ghost { @apply border-white/15 bg-white/[.02] text-bone; }
-  .btn-sm { @apply px-4 py-2.5 text-[12.5px]; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  /* Primario: tinta con bisel dorado */
+  .btn-solid {
+    --bevel-fill: #1E1B16;
+    @apply bevel text-ivory;
+    box-shadow: 0 10px 24px -14px rgba(30, 27, 22, .55);
+  }
+  /* Secundario: marfil con bisel dorado */
+  .btn-ghost { --bevel-fill: #FFFDF8; @apply bevel text-ink; }
+  .btn-sm { @apply px-4 py-2 text-[12.5px]; min-height: 38px; }
 
   .chip {
-    @apply whitespace-nowrap rounded-full border border-transparent px-3.5 py-1.5 text-[12.5px] text-zinc-400;
+    @apply whitespace-nowrap rounded-full border border-transparent px-3.5 py-1.5 text-[12.5px] text-ink-60;
     transition: transform var(--press) var(--ease-out-quart), color 200ms, background-color 200ms, border-color 200ms;
   }
-  .chip-active { @apply border-white/10 bg-white/10 text-bone; }
+  .chip-active { @apply border-gold/40 bg-gold-pale/70 text-ink; }
 
   .icon-btn {
-    @apply flex h-10 w-10 flex-none items-center justify-center rounded-full text-bone;
+    @apply flex h-10 w-10 flex-none items-center justify-center rounded-full text-ink;
     transition: transform var(--press) var(--ease-out-quart), background-color 200ms;
   }
 
   .no-scrollbar { scrollbar-width: none; }
   .no-scrollbar::-webkit-scrollbar { display: none; }
+
+  /* Fondo de las secciones: marfil con resplandores dorados muy suaves */
+  .luxe-bg {
+    background:
+      radial-gradient(60% 50% at 12% 0%, rgba(233, 208, 138, .22), transparent 70%),
+      radial-gradient(50% 40% at 100% 30%, rgba(201, 162, 58, .10), transparent 70%),
+      #FAF7F0;
+  }
 }
 
 /* Tacto: presión en todo lo clicable */
@@ -79,11 +104,11 @@ button:not(:disabled):active, a.btn:active, .chip:active, [data-press]:active {
 
 /* Hover solo con puntero fino real */
 @media (hover: hover) and (pointer: fine) {
-  .btn-solid:hover:not(:disabled) { @apply border-white bg-white; }
-  .btn-ghost:hover:not(:disabled) { @apply border-white/30 bg-white/[.06]; }
-  .chip:hover { @apply text-bone; }
-  .icon-btn:hover { @apply bg-white/[.08]; }
-  .link-hover:hover { @apply text-bone; }
+  .btn-solid:hover:not(:disabled) { --bevel-fill: #2C2820; box-shadow: 0 14px 30px -14px rgba(30, 27, 22, .6); }
+  .btn-ghost:hover:not(:disabled) { --bevel-fill: #FBF3DF; }
+  .chip:hover { @apply text-ink; }
+  .icon-btn:hover { @apply bg-gold-pale/60; }
+  .link-hover:hover { @apply text-ink; }
 }
 
 /* Overlay del viaje 3D: animado por --p (solo transform/opacity) */
@@ -94,6 +119,11 @@ button:not(:disabled):active, a.btn:active, .chip:active, [data-press]:active {
 }
 .progress-bar { transform: scaleX(var(--p)); transform-origin: left; will-change: transform; }
 
+/* Brillantina CSS para secciones sin WebGL */
+@keyframes cbm-twinkle { 0%, 100% { opacity: .15; transform: scale(.6); } 50% { opacity: .9; transform: scale(1); } }
+.glint { position: absolute; width: 3px; height: 3px; border-radius: 9999px; background: #D9BC6E;
+  box-shadow: 0 0 8px 2px rgba(217, 188, 110, .6); animation: cbm-twinkle 3.6s ease-in-out infinite; }
+
 /* Ticker */
 @keyframes cbm-ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .ticker-track { animation: cbm-ticker 36s linear infinite; }
@@ -101,9 +131,13 @@ button:not(:disabled):active, a.btn:active, .chip:active, [data-press]:active {
   .ticker:hover .ticker-track { animation-play-state: paused; }
 }
 
+/* Galería con scroll horizontal y snap (móvil) */
+.snap-row { scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+.snap-row > * { scroll-snap-align: center; }
+
 @media (prefers-reduced-transparency: reduce) {
   .glass {
-    background: #121215;
+    background: #FFFDF8;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }

@@ -174,7 +174,7 @@ export function PhotoFrame({ url }) {
       </mesh>
       <mesh position-z={-0.012}>
         <boxGeometry args={[FW + 0.07, FH + 0.07, 0.03]} />
-        <meshStandardMaterial color="#18181c" roughness={0.5} />
+        <meshStandardMaterial color="#FBF7EE" roughness={0.6} />
       </mesh>
       <mesh position-z={0.005}>
         <planeGeometry args={[FW, FH]} />

@@ -5,7 +5,7 @@ export default function SafeImg({ src, alt, label, className = '', ...rest }) {
   const [failed, setFailed] = useState(false)
   if (!src || failed) {
     return (
-      <div className={`flex items-center justify-center bg-raised font-display italic text-zinc-500 ${className}`} role="img" aria-label={alt}>
+      <div className={`flex items-center justify-center bg-raised font-display italic text-ink-50 ${className}`} role="img" aria-label={alt}>
         {label ?? ''}
       </div>
     )

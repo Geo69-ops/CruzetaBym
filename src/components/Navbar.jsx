@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
+import { lenis } from './ScrollFx'
 import { CATEGORIES } from '../config/store'
 import { useUI } from '../store/ui'
 import { useCart, selectCount } from '../store/cart'
@@ -6,7 +7,7 @@ import { BagIcon, CubeIcon, GridIcon } from './icons'
 
 export function Logo({ className = '' }) {
   return (
-    <a href="#top" className={`whitespace-nowrap font-display text-[18px] tracking-[.1em] text-bone ${className}`} aria-label="Cruzeta by M, inicio">
+    <a href="#top" className={`whitespace-nowrap font-display text-[18px] tracking-[.1em] text-ink ${className}`} aria-label="Cruzeta by M, inicio">
       CRUZETA <em className="accent text-[16px] tracking-normal">by M</em>
     </a>
   )
@@ -34,11 +35,12 @@ export default function Navbar({ canShowroom = true }) {
 
   const switchView = (v) => {
     setView(v)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    if (lenis) lenis.scrollTo(0, { duration: 1.4 })
+    else window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const seg = (active) =>
-    `flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[12px] transition-colors duration-200 ${active ? 'bg-white/10 text-bone' : 'text-zinc-400 link-hover'}`
+    `flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[12px] transition-colors duration-200 ${active ? 'bg-gold-pale/70 text-ink' : 'text-ink-60 link-hover'}`
 
   return (
     <header id="top" className="pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-3 md:px-6 md:pt-4">
@@ -67,7 +69,7 @@ export default function Navbar({ canShowroom = true }) {
                     animate={{ scale: 1, opacity: 1 }}
                     exit={{ scale: 0.6, opacity: 0 }}
                     transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-                    className="num absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brass px-1 text-[10px] font-medium text-obsidian"
+                    className="num absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brass px-1 text-[10px] font-medium text-ivory"
                   >
                     {count}
                   </motion.span>

@@ -74,7 +74,11 @@ export function layoutFor(n, aspect) {
   // Hélice: la tarjeta frontal ocupa ~48% del alto y nunca excede el ancho
   const helixDist = Math.max(ch / (0.96 * tanV), (cw * 1.25) / (2 * tanH))
   // Rotonda: el anillo completo cabe en horizontal
-  const ringDist = Math.max(((ringR + cw * 0.62) / tanH) * 1.06, ringR + 3.2)
+  // Desktop: el anillo completo cabe. Móvil vertical: la pieza frontal ocupa ~62% del ancho
+  // y las vecinas asoman a los lados (se descubren arrastrando).
+  const ringDist = portrait
+    ? ringR + cw / (0.62 * 2 * tanH)
+    : Math.max(((ringR + cw * 0.62) / tanH) * 1.06, ringR + 3.2)
 
   return {
     portrait, cardScale, cw, ch, fov, helixR, ringR, helixDist, ringDist,

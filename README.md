@@ -96,3 +96,15 @@ src/
 - **Scroll sin re-renders**: `Scene.jsx` lee `window.scrollY` dentro de `useFrame`, lo amortigua con `THREE.MathUtils.damp` y escribe la variable CSS `--p` directamente en el DOM. React solo se entera al cambiar de acto (`useUI.phase`) o de pieza al frente (`useUI.activeId`).
 - **Actos** (`src/components/three/journey.js`): I `0–0.18` pieza destacada · II `0.18–0.75` hélice paramétrica · III `0.75–1` convergencia a la rotonda (arrastre con inercia, clic para centrar en el pedestal, giro automático en reposo).
 - **Piezas**: las mismas del catálogo (categoría activa, destacados primero, máx. `SHOWROOM.maxPieces`), con su fotografía real como textura.
+
+## Fotos de producto
+
+Las fotos del catálogo se sirven desde `public/products/` (copias WebP optimizadas del Drive de la marca)
+porque Google limita (HTTP 429) las imágenes de Drive enlazadas desde sitios públicos.
+`src/config/localPhotos.js` lista los IDs de Drive que tienen copia local; cualquier otra URL de Drive
+(p. ej. una foto nueva en la hoja de Google) se sigue cargando desde Drive.
+
+## Publicación (GitHub Pages)
+
+Cada push a `main` ejecuta `.github/workflows/deploy.yml`. Activa una vez:
+Settings → Pages → Source: **GitHub Actions**.

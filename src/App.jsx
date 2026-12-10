@@ -9,7 +9,10 @@ import Stage from './components/Stage'
 import Ticker from './components/Ticker'
 import Catalog from './components/Catalog'
 import Instagram from './components/Instagram'
+import About from './components/About'
 import Footer from './components/Footer'
+import Muse from './components/Muse'
+import { ScrollProgress, useSmoothScroll } from './components/ScrollFx'
 import CartDrawer from './components/CartDrawer'
 import ProductDetail from './components/ProductDetail'
 import Toast from './components/Toast'
@@ -32,12 +35,14 @@ export default function App() {
   const sync = useCart((s) => s.sync)
   const webgl = useMemo(hasWebGL, [])
   const immersive = view === 'showroom' && webgl
+  useSmoothScroll()
 
   useEffect(() => { if (!webgl) setView('grid') }, [webgl, setView])
   useEffect(() => { if (status === 'ready') sync(products) }, [status, products, sync])
 
   return (
     <>
+      <ScrollProgress />
       <Navbar canShowroom={webgl} />
       {immersive && (
         <SafeBoundary fallback={<WebGLFailed />}>
@@ -49,7 +54,9 @@ export default function App() {
       <main>
         {immersive ? <Stage products={products} /> : <EditorialHero products={products} />}
         <Ticker />
+        <Muse />
         <Catalog products={products} status={status} />
+        <About />
         <Instagram />
       </main>
       <Footer />

@@ -5,6 +5,7 @@ import { Sparkles } from '@react-three/drei'
 import StudioEnvironment from './StudioEnvironment'
 import ShadowBlob from './ShadowBlob'
 import HeroPiece from './HeroPiece'
+import SilkBackdrop from './SilkBackdrop'
 import CardNode, { curvedPlane } from './CardNode'
 import { useUI } from '../../store/ui'
 import { SHOWROOM } from '../../config/store'
@@ -24,7 +25,7 @@ function Rotunda({ L, groupRef, matsRef }) {
     <group ref={groupRef} position-y={L.floorY} visible={false}>
       <mesh rotation-x={-Math.PI / 2}>
         <circleGeometry args={[L.ringR + 2.4, 96]} />
-        <meshStandardMaterial ref={reg} color="#0d0d10" metalness={0.55} roughness={0.42} transparent />
+        <meshStandardMaterial ref={reg} color="#F1EADB" metalness={0.15} roughness={0.55} transparent />
       </mesh>
       {[[L.ringR + 1.0, 0.012], [L.ringR - 0.95, 0.006]].map(([r, w], i) => (
         <mesh key={i} rotation-x={-Math.PI / 2} position-y={0.003}>
@@ -37,7 +38,7 @@ function Rotunda({ L, groupRef, matsRef }) {
         <ShadowBlob size={1.6 * L.cardScale} opacity={0.9} y={0.004} />
         <mesh position-y={0.05}>
           <cylinderGeometry args={[0.62 * L.cardScale, 0.66 * L.cardScale, 0.1, 96]} />
-          <meshStandardMaterial ref={reg} color="#141417" metalness={0.6} roughness={0.3} transparent />
+          <meshStandardMaterial ref={reg} color="#F7F1E4" metalness={0.1} roughness={0.45} transparent />
         </mesh>
         <mesh position-y={0.101} rotation-x={Math.PI / 2}>
           <torusGeometry args={[0.62 * L.cardScale, 0.006, 12, 128]} />
@@ -206,7 +207,7 @@ export default function Scene({ pieces, hero, reduced }) {
     const px = reduced ? 0 : state.pointer.x
     const py = reduced ? 0 : state.pointer.y
     const hz = L.helixR + L.helixDist
-    const ry = L.ringR * 0.5 + 0.9
+    const ry = L.portrait ? 0.75 + L.ringR * 0.18 : L.ringR * 0.5 + 0.9
     let cx = 0
     let cy = lerp(0.35, ry, c)
     let cz = lerp(hz, L.ringDist, c)
@@ -237,8 +238,8 @@ export default function Scene({ pieces, hero, reduced }) {
     // Niebla relativa a la cámara: profundidad de campo barata
     if (scene.fog) {
       const d = state.camera.position.length()
-      scene.fog.near = d * 0.85
-      scene.fog.far = d + 9
+      scene.fog.near = d * 1.05
+      scene.fog.far = d + 14
     }
 
     // 5) Pieza héroe (Acto I)
@@ -295,13 +296,16 @@ export default function Scene({ pieces, hero, reduced }) {
 
   return (
     <>
-      <color attach="background" args={['#09090b']} />
-      <fog attach="fog" args={['#09090b', 7, 16]} />
-      <ambientLight intensity={0.35} />
-      <directionalLight position={[4, 6, 5]} intensity={1.5} color="#F4F6FA" />
-      <directionalLight position={[-5, 2, -4]} intensity={0.8} color="#E4C766" />
+      <color attach="background" args={['#FAF7F0']} />
+      <fog attach="fog" args={['#F6F0E4', 9, 22]} />
+      <SilkBackdrop reduced={reduced} scrollRef={scrollState} />
+      <ambientLight intensity={0.85} />
+      <directionalLight position={[4, 6, 5]} intensity={1.6} color="#FFF6E2" />
+      <directionalLight position={[-5, 2, -4]} intensity={0.7} color="#F2D98C" />
       <StudioEnvironment />
-      <Sparkles count={70} scale={[14, 9, 14]} size={1.4} speed={reduced ? 0 : 0.18} opacity={0.22} color="#E6EAF2" />
+      {/* Brillantina dorada en el aire */}
+      <Sparkles count={L.portrait ? 70 : 120} scale={[14, 9, 14]} size={L.portrait ? 2.6 : 2.2} speed={reduced ? 0 : 0.22} opacity={0.75} color="#C9A23A" noise={0.6} />
+      <Sparkles count={L.portrait ? 30 : 50} scale={[8, 6, 8]} size={4} speed={reduced ? 0 : 0.12} opacity={0.5} color="#F3E3B0" />
 
       {hero && <HeroPiece ref={heroRef} product={hero} reduced={reduced} onSelect={select} />}
 

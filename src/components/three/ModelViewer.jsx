@@ -11,7 +11,7 @@ export default function ModelViewer({ product }) {
   const reduced = useReducedMotion()
   return (
     <Canvas dpr={[1, 2]} camera={{ position: [0, 0.35, 3.1], fov: 34 }} className="!absolute inset-0 touch-none">
-      <color attach="background" args={['#121215']} />
+      <color attach="background" args={['#F2ECDF']} />
       <ambientLight intensity={0.5} />
       <directionalLight position={[3, 5, 4]} intensity={1.3} color="#F4F6FA" />
       <StudioEnvironment />

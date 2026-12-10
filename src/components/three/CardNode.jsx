@@ -33,9 +33,9 @@ function labelTexture(label = '') {
   c.width = 512
   c.height = 640
   const g = c.getContext('2d')
-  g.fillStyle = '#18181c'
+  g.fillStyle = '#F2ECDF'
   g.fillRect(0, 0, 512, 640)
-  g.fillStyle = 'rgba(244,244,246,0.46)'
+  g.fillStyle = 'rgba(30,27,22,0.45)'
   g.font = 'italic 44px Fraunces, Georgia, serif'
   g.textAlign = 'center'
   g.textBaseline = 'middle'
@@ -81,7 +81,7 @@ function useCardTexture(url, label) {
  * La pose la escribe el controlador de Scene en cada frame (sin re-renders).
  */
 export default function CardNode({ product, index, geo, register, onSelect }) {
-  const url = product.imagen ? toDirectImageUrl(product.imagen, 1200) : ''
+  const url = product.imagen ? toDirectImageUrl(product.imagen, typeof window !== 'undefined' && window.innerWidth < 768 ? 820 : 1200) : ''
   const tex = useCardTexture(url, product.categoria)
   const [hovered, setHovered] = useState(false)
   useCursor(hovered)
@@ -101,12 +101,12 @@ export default function CardNode({ product, index, geo, register, onSelect }) {
       <mesh geometry={geo.frame} position-z={-0.012}>
         <meshStandardMaterial
           ref={(m) => register(index, 'frame', m)}
-          color="#2a2a30"
+          color="#C9A23A"
           metalness={1}
-          roughness={0.28}
-          emissive="#C9A227"
+          roughness={0.24}
+          emissive="#E9D08A"
           emissiveIntensity={0.05}
-          envMapIntensity={1.4}
+          envMapIntensity={1.6}
           transparent
         />
       </mesh>
@@ -114,7 +114,7 @@ export default function CardNode({ product, index, geo, register, onSelect }) {
         <meshBasicMaterial
           ref={(m) => register(index, 'photo', m)}
           map={tex}
-          color={tex ? '#ffffff' : '#18181c'}
+          color={tex ? '#ffffff' : '#F2ECDF'}
           toneMapped={false}
           transparent
         />
