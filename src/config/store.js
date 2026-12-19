@@ -73,6 +73,35 @@ export const PURCHASE_STEPS = [
   { title: 'Envío', text: 'Envíos nacionales en 3 a 5 días hábiles según ciudad y transportadora. Te acompañamos en todo el proceso.' },
 ]
 
+// Franja de confianza (debajo del catálogo)
+export const TRUST = [
+  { title: 'Asesoría personalizada', text: 'Te ayudamos a elegir o diseñar tu pieza por WhatsApp.' },
+  { title: 'Hecho a mano, sin prisa', text: 'Elaboración de alrededor de 5 días hábiles, según fecha y disponibilidad.' },
+  { title: 'Reserva con el 50%', text: 'Coordinamos pago y envío contigo, a toda Colombia.' },
+]
+
+// Preguntas frecuentes (se suman a las políticas en la misma sección)
+export const FAQ = [
+  {
+    title: '¿Cuánto tarda mi pieza?',
+    body: [
+      'La elaboración toma alrededor de 5 días hábiles, según la fecha del pedido y la disponibilidad del taller. Luego el envío nacional tarda de 3 a 5 días hábiles.',
+    ],
+  },
+  {
+    title: '¿Cómo hago mi pedido?',
+    body: [
+      'Agrega tus piezas al carrito y envía el pedido por WhatsApp, o escríbenos directamente. Reservas con el 50% y comenzamos la elaboración.',
+    ],
+  },
+  {
+    title: '¿Por qué cada pieza es un poco distinta?',
+    body: [
+      'Porque se teje a mano, cuenta por cuenta. Las ligeras variaciones hacen parte del proceso artesanal y hacen tu pieza única.',
+    ],
+  },
+]
+
 export const POLICIES = [
   {
     title: 'Personalización',

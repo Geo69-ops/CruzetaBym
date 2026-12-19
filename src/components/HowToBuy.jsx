@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
-import { PURCHASE_STEPS, POLICIES, WHATSAPP_NUMBER, STORE_NAME, INSTAGRAM_URL } from '../config/store'
+import { PURCHASE_STEPS, POLICIES, FAQ, WHATSAPP_NUMBER, STORE_NAME, INSTAGRAM_URL } from '../config/store'
 import { WhatsAppIcon, InstagramIcon } from './icons'
 
 // Marca de la casa (catálogo): cruz + aguja con hilo
@@ -75,8 +75,9 @@ export default function HowToBuy() {
           </ol>
         </div>
 
-        <div className="mt-20 grid gap-3 md:mt-24 md:grid-cols-3">
-          {POLICIES.map((p) => (
+        <h3 id="preguntas" className="mt-20 scroll-mt-28 text-[clamp(26px,3vw,36px)] md:mt-24">Preguntas <em className="accent pr-[.06em]">frecuentes</em></h3>
+        <div className="mt-8 grid items-start gap-3 md:grid-cols-3">
+          {[...FAQ, ...POLICIES].map((p) => (
             <details key={p.title} className="bevel group rounded-panel p-0 [--bevel-fill:#FAF7F0]">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 [&::-webkit-details-marker]:hidden">
                 <span className="font-display text-[20px]">{p.title}</span>

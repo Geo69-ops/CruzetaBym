@@ -34,6 +34,33 @@ function ProductVideo({ product }) {
   )
 }
 
+// Fila de piezas relacionadas (similares / complementos), al estilo de Zihara
+const COMPLEMENTS = ['Straps', 'Accesorios', 'Casquetes']
+function Related({ title, items }) {
+  const openDetail = useUI((s) => s.openDetail)
+  if (!items.length) return null
+  return (
+    <div className="mt-8 border-t border-line pt-6">
+      <p className="eyebrow">{title}</p>
+      <div className="no-scrollbar -mx-1 mt-4 flex gap-3 overflow-x-auto px-1 pb-1">
+        {items.map((p) => (
+          <button
+            key={p.id}
+            onClick={(e) => { openDetail(p.id); e.currentTarget.closest('[role="dialog"]')?.scrollTo({ top: 0, behavior: 'smooth' }) }}
+            className="group w-[118px] flex-none text-left"
+          >
+            <span className="relative block aspect-[4/5] overflow-hidden rounded-[12px] bg-raised">
+              <SafeImg src={thumb(p.imagen, 400)} alt={p.nombre} label={p.categoria} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 [@media(hover:hover)]:group-hover:scale-[1.04]" />
+            </span>
+            <span className="mt-2 block truncate text-[13px] text-ink">{p.nombre}</span>
+            <span className="num block text-[11.5px] text-ink-50">{priceLabel(p.precio)}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 // Galería: deslizable con snap (móvil) + miniaturas (desktop)
 function Gallery({ product }) {
   const imgs = product.imagenes?.length ? product.imagenes : [product.imagen]
@@ -102,6 +129,13 @@ export default function ProductDetail({ products }) {
   const showToast = useUI((s) => s.showToast)
   const add = useCart((s) => s.add)
   const product = useMemo(() => products.find((p) => p.id === detailId), [products, detailId])
+  const related = useMemo(() => {
+    if (!product) return { similar: [], extra: [] }
+    const rest = products.filter((p) => p.id !== product.id)
+    const similar = rest.filter((p) => p.categoria === product.categoria).sort((a, b) => Number(!!b.destacado) - Number(!!a.destacado)).slice(0, 6)
+    const extra = COMPLEMENTS.includes(product.categoria) ? [] : rest.filter((p) => COMPLEMENTS.includes(p.categoria)).slice(0, 6)
+    return { similar, extra }
+  }, [products, product])
   // El 3D se reserva para la pieza del inicio; la ficha muestra fotos y videos
   const has3D = false
   const hasVideo = !!product?.videos?.length
@@ -147,7 +181,7 @@ export default function ProductDetail({ products }) {
           >
             <button onClick={close} aria-label="Cerrar" className="glass icon-btn absolute right-3 top-3 z-10 h-9 w-9"><CloseIcon /></button>
 
-            <div className="relative aspect-[4/5] bg-raised md:aspect-auto md:min-h-[580px]">
+            <div className="relative aspect-[4/5] bg-raised md:sticky md:top-0 md:aspect-auto md:h-[calc(92dvh-2px)] md:min-h-[520px] md:self-start">
               {mode === 'video' && hasVideo ? (
                 <ProductVideo product={product} />
               ) : (
@@ -172,7 +206,7 @@ export default function ProductDetail({ products }) {
               )}
             </div>
 
-            <div className="flex flex-col p-6 md:p-10">
+            <div className="flex min-w-0 flex-col p-6 md:p-10">
               <div className="flex items-center gap-2">
                 <span className="eyebrow">{product.categoria}</span>
                 <Badge product={product} />
@@ -219,6 +253,8 @@ export default function ProductDetail({ products }) {
                 <WhatsAppIcon /> Consultar o personalizar por WhatsApp
               </a>
               <p className="mt-4 text-[12px] leading-[1.6] text-ink-50">Reserva con el 50% · Elaboración de alrededor de 5 días hábiles, según fecha y disponibilidad · Hecha a mano: su valor está en el tiempo que toma tejerla.</p>
+              <Related title="Productos similares" items={related.similar} />
+              <Related title="Complétalo con" items={related.extra} />
             </div>
           </motion.div>
         </div>

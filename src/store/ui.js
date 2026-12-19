@@ -2,6 +2,7 @@ import { create } from 'zustand'
 
 export const useUI = create((set) => ({
   category: 'Todos',
+  query: '',        // búsqueda del catálogo
   view: 'showroom', // 'showroom' (viaje 3D) | 'grid'
   phase: 'hero',    // 'hero' | 'helix' | 'rotunda'  (acto 3D actual; cambia solo al cruzar umbrales)
   activeId: null,   // pieza al frente de la hélice (HUD)
@@ -11,6 +12,7 @@ export const useUI = create((set) => ({
   toast: null,
 
   setCategory: (category) => set({ category, focusedId: null, activeId: null }),
+  setQuery: (query) => set({ query }),
   setView: (view) => set({ view, focusedId: null }),
   setPhase: (phase) => set((s) => (s.phase === phase ? s : { phase, focusedId: phase === 'rotunda' ? s.focusedId : null })),
   setActive: (activeId) => set((s) => (s.activeId === activeId ? s : { activeId })),

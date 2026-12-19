@@ -18,6 +18,7 @@ import { ScrollProgress, useSmoothScroll } from './components/ScrollFx'
 import CartDrawer from './components/CartDrawer'
 import ProductDetail from './components/ProductDetail'
 import Toast from './components/Toast'
+import WhatsAppFab from './components/WhatsAppFab'
 import SafeBoundary from './components/three/SafeBoundary'
 
 // Lienzo 3D persistente (chunk aparte: three.js no bloquea el primer pintado)
@@ -55,10 +56,11 @@ export default function App() {
       )}
       <main>
         {immersive ? <Stage products={products} /> : <EditorialHero products={products} />}
-        <Ticker />
-        <Muse />
-        <Reels products={products} />
+        {/* El catálogo va justo después de la espiral: elegir una pieza no obliga a bajar lejos */}
         <Catalog products={products} status={status} />
+        <Ticker />
+        <Reels products={products} />
+        <Muse />
         <HowToBuy />
         <About />
         <Instagram />
@@ -67,6 +69,7 @@ export default function App() {
       <CartDrawer />
       <ProductDetail products={products} />
       <Toast />
+      <WhatsAppFab />
     </>
   )
 }

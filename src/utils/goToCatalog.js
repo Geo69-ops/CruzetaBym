@@ -8,7 +8,7 @@ export function goToCatalog(id) {
   ui.setFocused(null)
   const find = () => document.querySelector(`[data-product="${CSS.escape(id)}"]`)
   // Si la categoría activa oculta la pieza, se vuelve a "Todos"
-  if (!find()) ui.setCategory('Todos')
+  if (!find()) { ui.setQuery(''); ui.setCategory('Todos') }
   requestAnimationFrame(() => requestAnimationFrame(() => {
     const el = find() || document.getElementById('catalogo')
     if (!el) return
