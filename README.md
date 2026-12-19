@@ -131,7 +131,7 @@ almacenamiento de terceros, y WhatsApp/Instagram abren en pestaña nueva.
 
 WhatsApp no permite adjuntar imágenes ni esconder enlaces desde un enlace `wa.me` (solo texto). Por eso:
 
-- **Enlace corto con miniatura:** cada pieza va en el mensaje como `…/CruzetaBym/f/<ref>` (p. ej. `/f/cam`). Al compilar, `scripts/share-pages.js` crea esas páginas con la foto y etiquetas Open Graph, así WhatsApp muestra la miniatura. La página tiene un botón que abre la pieza en la tienda (`?p=CBM-XXX`).
+- **Un solo enlace de fotos:** al final del mensaje va `…/CruzetaBym/p?i=cam-lll`, una página con las fotos de todas las piezas del pedido (`dist/p.html`). Además existe una página por pieza en `…/f/<ref>` (p. ej. `/f/cam`). Al compilar, `scripts/share-pages.js` crea esas páginas con la foto y etiquetas Open Graph, así WhatsApp muestra la miniatura. La página tiene un botón que abre la pieza en la tienda (`?p=CBM-XXX`).
 - **Hoja de pedido:** el botón "Enviar fotos del pedido" del carrito arma una imagen con todas las piezas (`src/utils/orderSheet.js`). En el celular abre el menú de compartir; en computador la copia y la descarga.
 
 Si agregas un producto nuevo, regenera su miniatura JPEG:

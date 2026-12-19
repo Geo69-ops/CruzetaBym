@@ -40,6 +40,44 @@ a{display:inline-block;margin-top:22px;padding:12px 22px;border-radius:999px;bac
 <a href="${shop}">Ver en la tienda</a></main></body></html>
 `)
       }
+      writeOrderPage(outDir, base)
     },
   }
+}
+
+// dist/p.html → /p?i=cam-lll : una sola página con las fotos de todas las piezas del pedido
+function writeOrderPage(outDir, base) {
+  const catalog = {}
+  for (const p of FALLBACK_PRODUCTS) {
+    if (!fs.existsSync(path.join(outDir, 'f', 'img', `${p.id}.jpg`))) continue
+    catalog[shareSlug(p.id)] = { n: p.nombre, c: p.categoria, r: p.id, img: `${base}f/img/${p.id}.jpg` }
+  }
+  const cover = Object.values(catalog)[0]?.img || ''
+  fs.writeFileSync(path.join(outDir, 'p.html'), `<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fotos de referencia · Cruzeta by M</title>
+<meta property="og:type" content="website"><meta property="og:title" content="Fotos de referencia del pedido · Cruzeta by M">
+<meta property="og:description" content="Piezas hechas a mano en Colombia"><meta property="og:image" content="${SITE}${cover}">
+<meta property="og:image:type" content="image/jpeg"><meta name="robots" content="noindex">
+<style>*{box-sizing:border-box}body{margin:0;background:#FAF7F0;color:#1E1B16;font:15px/1.5 Georgia,serif}
+header{padding:32px 20px 8px;text-align:center}h1{font-weight:400;font-size:30px;margin:0}h1 em{color:#A8842C}
+small{display:block;margin-top:6px;color:#6b6457;font:11px/1.6 ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:18px;padding:24px 20px 40px;max-width:980px;margin:0 auto}
+figure{margin:0}img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:16px;box-shadow:0 24px 60px -36px rgba(90,68,24,.55);background:#EFE8DA}
+figcaption{margin-top:10px;font-size:18px;line-height:1.2}figcaption span{display:block;margin-top:4px;color:#6b6457;font:11px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
+footer{text-align:center;padding:0 20px 48px}a{display:inline-block;padding:12px 22px;border-radius:999px;background:#1E1B16;color:#FAF7F0;text-decoration:none;font:14px system-ui,sans-serif}
+p.empty{grid-column:1/-1;text-align:center;color:#6b6457}</style>
+</head><body><header><h1>Fotos de <em>referencia</em></h1><small>Cruzeta by M · hecho a mano</small></header>
+<main id="m"></main><footer><a href="${base}">Ver la tienda</a></footer>
+<script>
+var C=${JSON.stringify(catalog)};
+var ids=(new URLSearchParams(location.search).get('i')||'').toLowerCase().split('-').filter(function(s){return C[s]});
+var m=document.getElementById('m');
+if(!ids.length){m.innerHTML='<p class="empty">No encontramos las piezas de este pedido.</p>'}
+ids.forEach(function(s){var p=C[s],f=document.createElement('figure');
+var i=document.createElement('img');i.src=p.img;i.alt=p.n;i.loading='lazy';
+var c=document.createElement('figcaption');c.textContent=p.n;var sp=document.createElement('span');sp.textContent=p.c+' · '+p.r;c.appendChild(sp);
+f.appendChild(i);f.appendChild(c);m.appendChild(f)});
+</script></body></html>
+`)
 }
