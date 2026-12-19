@@ -7,8 +7,14 @@ import { BagIcon, CubeIcon, GridIcon } from './icons'
 
 export function Logo({ className = '' }) {
   return (
-    <a href="#top" className={`whitespace-nowrap font-display text-[18px] tracking-[.1em] text-ink ${className}`} aria-label="Cruzeta by M, inicio">
-      CRUZETA <em className="accent text-[16px] tracking-normal">by M</em>
+    <a href="#top" className={`group flex items-center gap-2 whitespace-nowrap text-ink ${className}`} aria-label="Cruzeta by M, inicio">
+      {/* Cruz de la marca */}
+      <svg viewBox="0 0 24 24" className="h-4 w-4 flex-none text-gold-dark transition-transform duration-700 ease-out-quart group-hover:rotate-90 md:h-5 md:w-5" aria-hidden="true">
+        <path d="M12 2v20M2 12h20" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+        <circle cx="12" cy="12" r="2.6" fill="#C9A227" />
+      </svg>
+      <span className="font-display text-[18px] leading-none tracking-[.14em] md:text-[25px] md:tracking-[.16em]">CRUZETA</span>
+      <span className="font-script text-[19px] leading-none text-gold-dark md:text-[26px]">by M</span>
     </a>
   )
 }
@@ -42,14 +48,7 @@ export default function Navbar({ canShowroom = true }) {
   const seg = (active) =>
     `flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[12px] transition-colors duration-200 ${active ? 'bg-gold-pale/70 text-ink' : 'text-ink-60 link-hover'}`
 
-  return (
-    <header id="top" className="pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-3 md:px-6 md:pt-4">
-      <nav className="glass pointer-events-auto mx-auto flex max-w-site flex-col gap-1.5 rounded-panel px-3 py-2 md:h-[60px] md:max-h-[72px] md:flex-row md:items-center md:gap-4 md:py-0 md:pl-5 md:pr-2.5">
-        <div className="flex items-center justify-between gap-3 md:contents">
-          <Logo />
-          <CategoryChips className="hidden min-w-0 flex-1 justify-center md:flex" />
-          <div className="flex flex-none items-center gap-1.5">
-            {canShowroom && (
+  const viewToggle = (
               <div className="flex rounded-full border border-line p-0.5" role="group" aria-label="Vista">
                 <button onClick={() => switchView('showroom')} aria-pressed={view === 'showroom'} className={seg(view === 'showroom')}>
                   <CubeIcon /><span className="hidden lg:inline">Showroom 3D</span>
@@ -58,7 +57,17 @@ export default function Navbar({ canShowroom = true }) {
                   <GridIcon /><span className="hidden lg:inline">Catálogo</span>
                 </button>
               </div>
-            )}
+  )
+
+  return (
+    <header id="top" className="pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-3 md:px-6 md:pt-4">
+      <nav className="glass pointer-events-auto mx-auto flex max-w-site flex-col gap-1.5 rounded-panel px-3 py-2 md:grid md:h-[64px] md:grid-cols-[1fr_auto_1fr] md:items-center md:gap-4 md:py-0 md:pl-3 md:pr-2.5">
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 md:contents">
+          <div className="justify-self-start md:hidden">{canShowroom && viewToggle}</div>
+          <CategoryChips className="hidden min-w-0 justify-start md:flex" />
+          <Logo className="justify-self-center" />
+          <div className="flex flex-none items-center justify-self-end gap-1.5">
+            {canShowroom && <div className="hidden md:block">{viewToggle}</div>}
             <button onClick={() => setCartOpen(true)} aria-label={`Abrir carrito, ${count} piezas`} className="icon-btn relative border border-line">
               <BagIcon />
               <AnimatePresence>

@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { NAV_GROUPS } from '../config/store'
 
 export const useUI = create((set) => ({
   category: 'Todos',
@@ -27,5 +28,8 @@ export const useUI = create((set) => ({
   },
 }))
 
-export const filterByCategory = (products, category) =>
-  category === 'Todos' ? products : products.filter((p) => p.categoria === category)
+export const filterByCategory = (products, category) => {
+  const group = NAV_GROUPS[category]
+  if (!group) return category === 'Todos' || !category ? products : products.filter((p) => p.categoria === category)
+  return products.filter((p) => group.includes(p.categoria))
+}

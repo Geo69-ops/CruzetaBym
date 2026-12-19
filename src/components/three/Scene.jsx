@@ -7,6 +7,7 @@ import ShadowBlob from './ShadowBlob'
 import HeroPiece from './HeroPiece'
 import SilkBackdrop from './SilkBackdrop'
 import CardNode, { curvedPlane } from './CardNode'
+import BrandEmblem from './BrandEmblem'
 import { useUI } from '../../store/ui'
 import { SHOWROOM } from '../../config/store'
 import { goToCatalog } from '../../utils/goToCatalog'
@@ -311,6 +312,9 @@ export default function Scene({ pieces, hero, reduced }) {
       {pieces.map((p, i) => (
         <CardNode key={p.id} product={p} index={i} geo={geo} register={register} onSelect={select} />
       ))}
+
+      {/* Logo de la marca en el eje de la espiral */}
+      <BrandEmblem L={L} reduced={reduced} />
 
       <Rotunda key={`${L.ringR}-${L.cardScale}`} L={L} groupRef={rotundaRef} matsRef={rotundaMats} />
     </>

@@ -34,7 +34,15 @@ export const SHOWROOM = {
   envPreset: null,       // null = luces de estudio locales (sin descargas). O 'studio' | 'apartment' (HDR desde CDN)
 }
 
-export const CATEGORIES = ['Todos', 'Bolsos', 'Mochilas', 'Accesorios', 'Straps', 'Casquetes', 'Collares', 'Pulseras']
+// Filtros del navbar: cada grupo reúne categorías del catálogo
+export const NAV_GROUPS = {
+  Todos: null,
+  Bolsos: ['Bolsos', 'Mochilas'],
+  Accesorios: ['Accesorios', 'Collares', 'Pulseras'],
+  Straps: ['Straps'],
+  Casquettes: ['Casquetes'],
+}
+export const CATEGORIES = Object.keys(NAV_GROUPS)
 
 export const TICKER_PHRASES = [
   'Diseños únicos, hechos a mano',
