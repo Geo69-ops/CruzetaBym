@@ -31,6 +31,8 @@ function WebGLFailed() {
   return null
 }
 
+let deepLinkDone = false
+
 export default function App() {
   const { products, status } = useProducts()
   const view = useUI((s) => s.view)
@@ -42,6 +44,13 @@ export default function App() {
 
   useEffect(() => { if (!webgl) setView('grid') }, [webgl, setView])
   useEffect(() => { if (status === 'ready') sync(products) }, [status, products, sync])
+  // Enlace directo a una pieza (?p=CBM-XXX, usado por las fotos del pedido)
+  const openDetail = useUI((s) => s.openDetail)
+  useEffect(() => {
+    if (status !== 'ready' || deepLinkDone) return
+    const id = new URLSearchParams(window.location.search).get('p')
+    if (id && products.some((p) => p.id === id)) { deepLinkDone = true; openDetail(id) }
+  }, [status, products, openDetail])
 
   return (
     <>

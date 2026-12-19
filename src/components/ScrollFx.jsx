@@ -10,6 +10,17 @@ import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'fr
 // ------------------------------------------------------------------
 export let lenis = null
 
+// Margen superior que deja libre el navbar fijo: lo define `scroll-padding-top` en index.css
+// (Lenis y el scroll nativo ya lo descuentan solos al ir a un elemento).
+export const scrollPad = () => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0
+
+// Lleva un elemento bajo el navbar, con o sin Lenis. `extra` = espacio adicional arriba.
+export function scrollToEl(el, { extra = 0, duration = 1.3 } = {}) {
+  if (!el) return
+  if (lenis) lenis.scrollTo(el, { offset: -extra, duration })
+  else window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - scrollPad() - extra, behavior: 'smooth' })
+}
+
 export function useSmoothScroll() {
   const reduced = useReducedMotion()
   useEffect(() => {
@@ -26,7 +37,7 @@ export function useSmoothScroll() {
       const el = id === '#top' ? 0 : document.querySelector(id)
       if (el === null) return
       e.preventDefault()
-      l.scrollTo(el, { offset: id === '#top' ? 0 : -24, duration: 1.4 })
+      l.scrollTo(el, { duration: 1.4 })
     }
     document.addEventListener('click', onClick)
     // Bloquea el scroll suave mientras hay modales abiertos (body overflow hidden)

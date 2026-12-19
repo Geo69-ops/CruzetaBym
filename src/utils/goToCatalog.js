@@ -1,5 +1,5 @@
 import { useUI } from '../store/ui'
-import { lenis } from '../components/ScrollFx'
+import { scrollPad, scrollToEl } from '../components/ScrollFx'
 
 // El showroom es la vitrina: al tocar una pieza bajamos a su tarjeta del catálogo,
 // donde están los botones de compra, y la resaltamos un momento.
@@ -12,9 +12,8 @@ export function goToCatalog(id) {
   requestAnimationFrame(() => requestAnimationFrame(() => {
     const el = find() || document.getElementById('catalogo')
     if (!el) return
-    const offset = -Math.round(window.innerHeight * 0.18)
-    if (lenis) lenis.scrollTo(el, { offset, duration: 1.6 })
-    else window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + offset, behavior: 'smooth' })
+    // La tarjeta queda a ~18% del alto de pantalla, siempre por debajo del navbar
+    scrollToEl(el, { extra: Math.max(0, Math.round(window.innerHeight * 0.18) - scrollPad()), duration: 1.6 })
     if (el.dataset.product) {
       el.classList.remove('card-flash')
       void el.offsetWidth

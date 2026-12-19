@@ -13,7 +13,8 @@
 }
 
 @layer base {
-  html { -webkit-text-size-adjust: 100%; background: #FAF7F0; overflow-x: clip; }
+  html { -webkit-text-size-adjust: 100%; background: #FAF7F0; overflow-x: clip; scroll-padding-top: 84px; }
+  @media (min-width: 768px) { html { scroll-padding-top: 92px; } }
   body {
     @apply bg-ivory font-sans text-ink antialiased;
     overflow-x: clip;
@@ -74,7 +75,7 @@
   .btn-sm { @apply px-4 py-2 text-[12.5px]; min-height: 38px; }
 
   .chip {
-    @apply whitespace-nowrap rounded-full border border-transparent px-3.5 py-1.5 text-[12.5px] text-ink-60;
+    @apply whitespace-nowrap rounded-full border border-transparent px-3.5 py-2 text-[12.5px] text-ink-60 md:py-1.5;
     transition: transform var(--press) var(--ease-out-quart), color 200ms, background-color 200ms, border-color 200ms;
   }
   .chip-active { @apply border-gold/40 bg-gold-pale/70 text-ink; }

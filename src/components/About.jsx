@@ -15,7 +15,7 @@ const fade = (d = 0) => ({
 export default function About() {
   const wa = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hola ${STORE_NAME} ✨ Quiero una pieza personalizada.`)}`
   return (
-    <section id="conocenos" className="luxe-bg relative z-10 scroll-mt-28 overflow-hidden border-t border-line py-24 md:py-32">
+    <section id="conocenos" className="luxe-bg relative z-10 overflow-hidden border-t border-line py-24 md:py-32">
       <div className="wrap grid gap-12 md:grid-cols-[1.05fr_.95fr] md:gap-16">
         <motion.div {...fade()}>
           <span className="eyebrow">Conócenos</span>

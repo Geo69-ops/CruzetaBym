@@ -46,7 +46,7 @@ export default function ProductSheet({ product, onClose, onPrev, onNext, total, 
             <p className="num text-[11px] uppercase text-ink-50">{product.id}</p>
           </div>
           {product.descripcion && (
-            <p className="mt-4 line-clamp-4 max-w-[60ch] overflow-y-auto text-[14.5px] leading-[1.7] text-ink-60 md:line-clamp-none">{product.descripcion}</p>
+            <p data-lenis-prevent className="mt-4 line-clamp-4 max-w-[60ch] overflow-y-auto text-[14.5px] leading-[1.7] text-ink-60 md:line-clamp-none">{product.descripcion}</p>
           )}
           <div className="mt-6 grid gap-2">
             <button className="btn btn-solid" onClick={() => goToCatalog(product.id)}>

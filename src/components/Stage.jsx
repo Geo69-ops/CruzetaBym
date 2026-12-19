@@ -130,7 +130,7 @@ function RotundaUI({ pieces }) {
             <button onClick={() => go(1)} aria-label="Pieza siguiente" className="glass icon-btn"><ArrowRight /></button>
           </div>
           {!focused && (
-            <a href="#catalogo" className={`link-hover ${show ? 'pointer-events-auto' : ''} flex items-center gap-2 font-mono text-[11px] uppercase tracking-[.2em] text-ink-60 transition-colors`}>
+            <a href="#catalogo" className={`link-hover ${show ? 'pointer-events-auto' : ''} flex items-center gap-2 font-mono text-[11px] uppercase tracking-[.2em] text-ink-60 -my-3 py-3 transition-colors`}>
               Ver catálogo completo <ArrowDown />
             </a>
           )}

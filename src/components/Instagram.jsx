@@ -14,7 +14,7 @@ export default function Instagram() {
   }, [])
 
   return (
-    <section id="instagram" className="relative z-10 scroll-mt-28 border-t border-line bg-ivory py-24 md:py-32">
+    <section id="instagram" className="relative z-10 border-t border-line bg-ivory py-24 md:py-32">
       <div className="wrap">
         <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
           transition={{ duration: 0.6, ease: [0.23, 1, 0.32, 1] }} className="mx-auto mb-12 max-w-[640px] text-center">

@@ -37,7 +37,7 @@ function FooterLogo() {
 export default function Footer() {
   const wa = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hola ${STORE_NAME}, quiero más información.`)}`
   return (
-    <footer className="relative z-10 border-t border-line bg-ivory pb-[max(40px,env(safe-area-inset-bottom))] pt-14">
+    <footer className="relative z-10 border-t border-line bg-ivory pb-[max(104px,calc(env(safe-area-inset-bottom)+88px))] pt-14 md:pb-[max(40px,env(safe-area-inset-bottom))]">
       <div className="wrap flex flex-col items-center gap-6 text-center">
         <FooterLogo />
         <p className="-mt-2 font-display text-[20px] tracking-[.18em] text-ink">CRUZETA <em className="font-script text-[22px] not-italic tracking-normal text-gold-dark">by M</em></p>
@@ -46,9 +46,9 @@ export default function Footer() {
           <a href={wa} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="icon-btn bevel h-11 w-11"><WhatsAppIcon /></a>
           <a href={`mailto:${EMAIL}`} aria-label="Correo" className="icon-btn bevel h-11 w-11"><MailIcon /></a>
         </div>
-        <div className="flex flex-col gap-1 text-[13.5px] text-ink-60 sm:flex-row sm:gap-4">
-          <a href={wa} target="_blank" rel="noopener noreferrer" className="num link-hover transition-colors">{PHONE_DISPLAY}</a>
-          <a href={`mailto:${EMAIL}`} className="link-hover transition-colors">{EMAIL}</a>
+        <div className="flex flex-col items-center text-[13.5px] text-ink-60 sm:flex-row sm:gap-4">
+          <a href={wa} target="_blank" rel="noopener noreferrer" className="num link-hover inline-block py-2.5 transition-colors sm:py-0">{PHONE_DISPLAY}</a>
+          <a href={`mailto:${EMAIL}`} className="link-hover inline-block py-2.5 transition-colors sm:py-0">{EMAIL}</a>
           <span>{CITY}</span>
         </div>
         <p className="font-mono text-[10.5px] uppercase tracking-[.16em] text-ink-50">

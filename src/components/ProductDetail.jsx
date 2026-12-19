@@ -176,11 +176,12 @@ export default function ProductDetail({ products }) {
           />
           <motion.div
             role="dialog" aria-modal="true" aria-label={product.nombre}
+            data-lenis-prevent
             initial={{ opacity: 0, scale: 0.96, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.98, y: 8 }}
             transition={{ duration: 0.32, ease: EASE }}
-            className="relative grid max-h-[92dvh] w-full max-w-[1040px] overflow-y-auto rounded-t-panel border border-gold/25 bg-surface shadow-[inset_0_1px_0_#fff,0_40px_120px_-40px_rgba(90,68,24,.45)] md:grid-cols-[1.1fr_1fr] md:rounded-panel"
+            className="relative grid max-h-[92dvh] w-full max-w-[1040px] overflow-y-auto overscroll-contain rounded-t-panel border border-gold/25 bg-surface shadow-[inset_0_1px_0_#fff,0_40px_120px_-40px_rgba(90,68,24,.45)] md:grid-cols-[1.1fr_1fr] md:rounded-panel"
           >
             <button onClick={close} aria-label="Cerrar" className="glass icon-btn absolute right-3 top-3 z-10 h-9 w-9"><CloseIcon /></button>
 
@@ -246,7 +247,7 @@ export default function ProductDetail({ products }) {
                   Quedan {product.stock} {product.stock === 1 ? 'unidad' : 'unidades'}.
                 </p>
               )}
-              <div className="mt-auto flex items-center gap-3 pt-8">
+              <div className="sticky bottom-0 z-10 -mx-6 mt-auto flex items-center gap-3 border-t border-line bg-surface/95 px-6 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 backdrop-blur-md md:static md:mx-0 md:border-0 md:bg-transparent md:p-0 md:pt-8 md:backdrop-blur-none">
                 <div className="flex items-center rounded-full border border-line">
                   <button onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Restar" className="icon-btn h-12 w-11"><MinusIcon /></button>
                   <span className="num w-7 text-center">{qty}</span>

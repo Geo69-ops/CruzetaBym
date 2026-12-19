@@ -26,7 +26,7 @@ export default function Catalog({ products, status }) {
   }, [products, category, query, sort])
 
   return (
-    <section id="catalogo" className="luxe-bg relative z-10 scroll-mt-28 py-24 md:py-32">
+    <section id="catalogo" className="luxe-bg relative z-10 py-24 md:py-32">
       <div className="wrap">
         <div className="mb-12 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div className="max-w-[620px]">
@@ -39,7 +39,7 @@ export default function Catalog({ products, status }) {
               text="Bolsos, mochilas y alta bisutería en cristal de Murano. Cada pieza se produce en pocas unidades: cuando se agota, no vuelve igual."
             />
           </div>
-          <div className="no-scrollbar glass -mx-1 flex gap-0.5 self-start overflow-x-auto rounded-full p-1 md:self-auto" role="tablist" aria-label="Filtrar por categoría">
+          <div className="no-scrollbar glass hidden max-w-full gap-0.5 self-start overflow-x-auto rounded-full p-1 md:flex md:self-auto" role="tablist" aria-label="Filtrar por categoría">
             {CATEGORIES.map((c) => (
               <button key={c} role="tab" aria-selected={category === c} onClick={() => setCategory(c)} className={`chip ${category === c ? 'chip-active' : ''}`}>
                 {c}
@@ -58,12 +58,12 @@ export default function Catalog({ products, status }) {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="¿Qué estás buscando?"
               aria-label="Buscar en el catálogo"
-              className="w-full bg-transparent text-[14px] text-ink outline-none placeholder:text-ink-50"
+              className="w-full bg-transparent text-[16px] text-ink md:text-[14px] outline-none placeholder:text-ink-50"
             />
           </label>
           <div className="flex items-center justify-between gap-3 sm:justify-end">
             <span className="num text-[12px] text-ink-50">{list.length} {list.length === 1 ? 'pieza' : 'piezas'}</span>
-            <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Ordenar piezas" className="glass h-11 rounded-full px-4 text-[13px] text-ink outline-none">
+            <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Ordenar piezas" className="glass h-11 rounded-full px-4 text-[16px] text-ink md:text-[13px] outline-none">
               {Object.entries(SORTS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
           </div>

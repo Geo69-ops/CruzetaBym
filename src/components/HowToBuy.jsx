@@ -39,7 +39,7 @@ export default function HowToBuy() {
   const wa = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hola ${STORE_NAME} ✨ Quiero hacer un pedido.`)}`
 
   return (
-    <section id="como-comprar" className="relative z-10 scroll-mt-28 border-t border-line bg-surface py-24 md:py-32">
+    <section id="como-comprar" className="relative z-10 border-t border-line bg-surface py-24 md:py-32">
       <div className="wrap">
         <div className="flex flex-col items-start gap-6 md:flex-row md:items-end md:justify-between">
           <div>
@@ -75,7 +75,7 @@ export default function HowToBuy() {
           </ol>
         </div>
 
-        <h3 id="preguntas" className="mt-20 scroll-mt-28 text-[clamp(26px,3vw,36px)] md:mt-24">Preguntas <em className="accent pr-[.06em]">frecuentes</em></h3>
+        <h3 id="preguntas" className="mt-20 text-[clamp(26px,3vw,36px)] md:mt-24">Preguntas <em className="accent pr-[.06em]">frecuentes</em></h3>
         <div className="mt-8 grid items-start gap-3 md:grid-cols-3">
           {[...FAQ, ...POLICIES].map((p) => (
             <details key={p.title} className="bevel group rounded-panel p-0 [--bevel-fill:#FAF7F0]">

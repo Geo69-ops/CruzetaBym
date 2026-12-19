@@ -1,14 +1,22 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useUI } from '../store/ui'
 import { useCart, selectTotal, selectCount, lineIssue, countLetters } from '../store/cart'
 import { formatCOP, hasPrice, priceLabel } from '../utils/format'
 import { buildWhatsAppUrl } from '../utils/whatsapp'
+import { buildOrderSheet, sheetFileName } from '../utils/orderSheet'
 import SafeImg from './SafeImg'
 import ColorChips from './ColorChips'
 import { CloseIcon, MinusIcon, PlusIcon, TrashIcon, WhatsAppIcon } from './icons'
 
 const DRAWER = [0.32, 0.72, 0, 1]
+
+const CameraIcon = () => (
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.4-2h6.2l1.4 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z" />
+    <circle cx="12" cy="13" r="3.4" />
+  </svg>
+)
 
 export default function CartDrawer() {
   const open = useUI((s) => s.cartOpen)
@@ -16,6 +24,45 @@ export default function CartDrawer() {
   const { items, inc, dec, remove, setColor, setLetras } = useCart()
   const total = useCart(selectTotal)
   const count = useCart(selectCount)
+  const showToast = useUI((s) => s.showToast)
+  const [sheet, setSheet] = useState(null) // hoja de pedido lista para compartir (File JPEG)
+  const [sent, setSent] = useState(false) // ya se abrió WhatsApp con el texto: paso 2 = fotos
+
+  // Se prepara la imagen de antemano: así el menú de compartir se abre en el mismo toque
+  // (Safari exige que share() ocurra dentro del gesto del usuario).
+  useEffect(() => {
+    if (!open || !items.length) return
+    let alive = true
+    const t = setTimeout(async () => {
+      const blob = await buildOrderSheet(items).catch(() => null)
+      if (alive && blob) setSheet(new File([blob], `${sheetFileName()}.jpg`, { type: 'image/jpeg' }))
+    }, 300)
+    return () => { alive = false; clearTimeout(t) }
+  }, [open, items])
+  useEffect(() => { if (!open) setSent(false) }, [open])
+
+  const canShareFiles = !!sheet && typeof navigator !== 'undefined' && !!navigator.canShare?.({ files: [sheet] })
+
+  const sendPhotos = async () => {
+    if (!sheet) return showToast('Preparando la hoja de pedido…')
+    // 1) Teléfono: menú de compartir con la imagen (sin texto: WhatsApp en iPhone descarta la foto si va con texto)
+    if (canShareFiles) {
+      try { await navigator.share({ files: [sheet], title: '' }); return } catch (e) { if (e?.name === 'AbortError') return }
+    }
+    // 2) Computador o página embebida: copiar la imagen al portapapeles y descargarla
+    let copied = false
+    try {
+      if (navigator.clipboard?.write && window.ClipboardItem) {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': buildOrderSheet(items, { type: 'image/png' }) })])
+        copied = true
+      }
+    } catch { /* sin permiso de portapapeles (p. ej. dentro de Google Sites) */ }
+    const url = URL.createObjectURL(sheet)
+    const a = Object.assign(document.createElement('a'), { href: url, download: sheet.name })
+    document.body.appendChild(a); a.click(); a.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 4000)
+    showToast(copied ? 'Imagen copiada: pégala en el chat con Ctrl+V (también quedó descargada)' : 'Hoja de pedido descargada: adjúntala en el chat de WhatsApp')
+  }
 
   useEffect(() => {
     if (!open) return
@@ -32,6 +79,7 @@ export default function CartDrawer() {
       return
     }
     window.open(buildWhatsAppUrl(items), '_blank', 'noopener,noreferrer')
+    setSent(true)
   }
 
   return (
@@ -64,7 +112,7 @@ export default function CartDrawer() {
               </div>
             ) : (
               <>
-                <ul className="flex-1 divide-y divide-line overflow-y-auto px-6">
+                <ul data-lenis-prevent className="flex-1 divide-y divide-line overflow-y-auto overscroll-contain px-6">
                   {items.map((it) => (
                     <li key={it.key} data-line={it.key} className="flex gap-4 py-5">
                       <div className="h-[100px] w-[80px] flex-none overflow-hidden rounded-ui bg-raised ring-1 ring-gold/25">
@@ -95,7 +143,7 @@ export default function CartDrawer() {
                                 onChange={(e) => setLetras(it.key, e.target.value.toUpperCase().slice(0, 60))}
                                 placeholder={it.qty > 1 ? 'Ej: A, M, J' : 'Ej: A'}
                                 aria-invalid={!n}
-                                className={`mt-1 w-full rounded-ui border bg-surface px-3 py-2 font-mono text-[14px] tracking-[.2em] outline-none focus:border-gold ${n ? 'border-line' : 'border-gold'}`}
+                                className={`mt-1 w-full rounded-ui border bg-surface px-3 py-2 font-mono text-[16px] tracking-[.2em] outline-none md:text-[14px] focus:border-gold ${n ? 'border-line' : 'border-gold'}`}
                               />
                               <span className={`mt-1 block text-[11px] ${n && n !== it.qty ? 'text-gold-dark' : 'text-ink-50'}`}>
                                 {!n ? `Escribe ${it.qty === 1 ? 'la letra' : `las ${it.qty} letras`} que quieres`
@@ -122,14 +170,25 @@ export default function CartDrawer() {
                     <span className="font-mono text-[11px] uppercase tracking-[.18em] text-ink-60">Subtotal</span>
                     <span className="num text-[22px] text-ink">{items.every((i) => hasPrice(i.precio)) ? formatCOP(total) : total > 0 ? `${formatCOP(total)} +` : 'A consultar'}</span>
                   </div>
-                  <p className="mb-4 text-[12px] text-ink-50">El mensaje incluye la foto de referencia de cada pieza. Precio final, envío y pago se coordinan por WhatsApp.</p>
+                  <p className="mb-4 text-[12px] text-ink-50">Precio final, envío y pago se coordinan por WhatsApp.</p>
                   {pending.length > 0 && (
                     <p role="status" className="mb-3 text-[12.5px] text-gold-dark">
                       {pending.some((i) => lineIssue(i) === 'color') && 'Elige el color de tus piezas. '}
                       {pending.some((i) => lineIssue(i) === 'letras') && 'Escribe las letras de tus llaveros.'}
                     </p>
                   )}
-                  <button onClick={checkout} aria-disabled={pending.length > 0} className={`btn btn-solid w-full ${pending.length ? 'opacity-60' : ''}`}><WhatsAppIcon /> Finalizar pedido por WhatsApp</button>
+                  <button onClick={checkout} aria-disabled={pending.length > 0} className={`btn btn-solid w-full ${pending.length ? 'opacity-60' : ''}`}><WhatsAppIcon /> {sent ? 'Abrir de nuevo el pedido' : 'Finalizar pedido por WhatsApp'}</button>
+                  <div className={`mt-2.5 rounded-ui transition-colors ${sent ? 'bg-gold-pale/50 p-3 ring-1 ring-gold/40' : ''}`}>
+                    {sent && <p className="mb-2 font-mono text-[10.5px] uppercase tracking-[.16em] text-gold-dark">Paso 2 · Envía las fotos</p>}
+                    <button onClick={sendPhotos} disabled={!sheet} className="btn btn-ghost w-full disabled:opacity-50">
+                      <CameraIcon /> Enviar fotos del pedido
+                    </button>
+                    <p className="mt-1.5 text-center text-[11.5px] leading-snug text-ink-50">
+                      {canShareFiles
+                        ? 'Una imagen con todas tus piezas. Compártela y elige el chat de Cruzeta by M.'
+                        : 'Una imagen con todas tus piezas: se copia y descarga para que la pegues en el chat.'}
+                    </p>
+                  </div>
                 </footer>
               </>
             )}
