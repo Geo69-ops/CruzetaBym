@@ -142,7 +142,9 @@ export const POLICIES = [
 const img = (x) => (x.startsWith('pdf-') ? `products/${x}-1200.webp` : `https://drive.google.com/file/d/${x}/view`)
 const many = (...xs) => xs.map(img).join(' | ')
 
-// Columnas: id, nombre, categoria, precio, material, detalles, descripcion, imagen_url, imagenes, video, modelo_3d_url, destacado, stock, etiqueta
+// Columnas: id, nombre, categoria, precio, material, detalles, descripcion, imagen_url, imagenes, video, modelo_3d_url, destacado, stock, etiqueta, colores, personalizacion
+// colores = colores disponibles separados por " | " (se muestran "sujetos a disponibilidad"); vacío = sin selector
+// personalizacion = "letras" para que el carrito pida las letras a elaborar
 // video = clips del producto (Instagram) en /public/videos, separados por " | "
 // precio vacío = "Precio a consultar" · detalles = viñetas separadas por " · "
 // imagenes = fotos adicionales separadas por " | "
@@ -204,7 +206,7 @@ export const FALLBACK_PRODUCTS = [
   { id: 'CBM-STR', nombre: 'Strap para celular', categoria: 'Straps', precio: 50000, material: 'Murano', detalles: 'Placa metálica / porta strap metálico',
     descripcion: 'Tu celular, siempre contigo, pero con estilo. Funcional, delicado y hecho para acompañarte todos los días.',
     imagen_url: img('12nf88fQY7pi6d_Gfda2sZm-tRmOzmLIk'), imagenes: many('pdf-p23-01', 'pdf-p23-02', 'pdf-p22-00', '1hcfAM6Zb6yQU3nfeDPrcYdlKOxefvzns'), video: 'videos/CBM-STR.mp4', destacado: 'si', etiqueta: '' },
-  { id: 'CBM-CAM', nombre: 'Casquette Cruzeta Murano', categoria: 'Casquetes', precio: 47000, material: 'Murano', detalles: 'Disponible en rojo, dorado y plata',
+  { id: 'CBM-CAM', nombre: 'Casquette Cruzeta Murano', categoria: 'Casquetes', precio: 47000, material: 'Murano', detalles: 'Disponible en rojo, dorado y plata', colores: 'Rojo | Dorado | Plata',
     descripcion: 'Para mujeres que no pasan desapercibidas, ni quieren hacerlo.',
     imagen_url: img('pdf-p24-01'), imagenes: many('1bzCdRCuOjgNYY5D6WgQuaEs9W3pRAvLa', '1iCmYh4eagZ82EzsG5QpCLBz5DXT5WC9U', '1GLXaZRRV7Co5tfCpHjOnQdGDGyqLlVB7'), destacado: 'si', etiqueta: '' },
   { id: 'CBM-CAP', nombre: 'Casquette Cruzeta Perlas', categoria: 'Casquetes', precio: 30000, material: 'Perlas / Plastimetal', detalles: '',
@@ -216,7 +218,7 @@ export const FALLBACK_PRODUCTS = [
   { id: 'CBM-ROS', nombre: 'Rosarios', categoria: 'Accesorios', precio: 27000, material: '', detalles: '',
     descripcion: 'Rosarios hechos a mano con cristales y cruz, para llevar tu fe con delicadeza.',
     imagen_url: img('pdf-p25-01'), imagenes: many('pdf-p25-00', 'pdf-p25-03'), destacado: 'no', etiqueta: '' },
-  { id: 'CBM-LLL', nombre: 'Llaveros de letras', categoria: 'Accesorios', precio: 20000, material: '', detalles: 'Elige tu inicial',
+  { id: 'CBM-LLL', nombre: 'Llaveros de letras', categoria: 'Accesorios', precio: 20000, material: '', detalles: 'Elige tu inicial', personalizacion: 'letras',
     descripcion: 'Tu inicial tejida a mano en cristal: un detalle personal para tus llaves o tu bolso.',
     imagen_url: img('pdf-p26-02'), imagenes: many('pdf-p26-01'), destacado: 'no', etiqueta: '' },
   { id: 'CBM-LLC', nombre: 'Llavero Corazón', categoria: 'Accesorios', precio: 15000, material: '', detalles: '',

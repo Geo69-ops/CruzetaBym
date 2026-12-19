@@ -5,6 +5,7 @@ import { useCart } from '../store/cart'
 import { priceLabel } from '../utils/format'
 import { Badge, thumb } from './ProductCard'
 import SafeImg from './SafeImg'
+import ColorChips from './ColorChips'
 import { CloseIcon, CubeIcon, MinusIcon, PlusIcon, WhatsAppIcon } from './icons'
 import { WHATSAPP_NUMBER } from '../config/store'
 
@@ -144,8 +145,9 @@ export default function ProductDetail({ products }) {
   const [mode, setMode] = useState(modes[0])
   const nFotos = product?.imagenes?.length || (product?.imagen ? 1 : 0)
   const [qty, setQty] = useState(1)
+  const [color, setColor] = useState('')
 
-  useEffect(() => { setMode(has3D ? '3d' : hasVideo ? 'video' : 'foto'); setQty(1) }, [detailId, has3D, hasVideo])
+  useEffect(() => { setMode(has3D ? '3d' : hasVideo ? 'video' : 'foto'); setQty(1); setColor('') }, [detailId, has3D, hasVideo])
   useEffect(() => {
     if (!product) return
     const onKey = (e) => e.key === 'Escape' && close()
@@ -156,8 +158,9 @@ export default function ProductDetail({ products }) {
 
   const maxQty = product?.stock ?? 99
   const onAdd = () => {
-    const ok = add(product, qty)
-    showToast(ok ? `${product.nombre} agregado al carrito` : 'Sin más unidades disponibles')
+    if (product.colores?.length && !color) { showToast('Elige un color para continuar'); return }
+    const ok = add(product, qty, { color })
+    showToast(ok ? `${product.nombre}${color ? ` (${color})` : ''} agregado al carrito` : 'Sin más unidades disponibles')
     if (ok) close()
   }
 
@@ -229,6 +232,14 @@ export default function ProductDetail({ products }) {
                     </div>
                   )}
                 </dl>
+              )}
+              {product.colores?.length > 0 && (
+                <div className="mt-6"><ColorChips colores={product.colores} value={color} onChange={setColor} /></div>
+              )}
+              {product.letras && (
+                <p className="mt-6 rounded-ui border border-gold/30 bg-gold-pale/40 px-4 py-3 text-[13px] leading-relaxed text-ink-70">
+                  Cada unidad es una letra. Al agregarlo, escribe en el carrito qué letras quieres que elaboremos (por ejemplo: <span className="font-mono">A, M, J</span>).
+                </p>
               )}
               {product.stock != null && !product.agotado && product.stock <= 5 && (
                 <p className="mt-4 font-mono text-[12px] text-gold-dark">

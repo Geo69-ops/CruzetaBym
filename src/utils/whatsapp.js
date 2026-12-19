@@ -12,10 +12,12 @@ export function buildOrderMessage(items) {
       [
         `${i + 1}. *${it.nombre}* (${it.categoria})`,
         `   Ref: ${it.id}${it.material ? ` · ${it.material}` : ''}`,
+        it.color ? `   Color: ${it.color} (sujeto a disponibilidad)` : null,
+        it.letras ? `   Letras a elaborar: ${String(it.letrasTexto || '').trim() || 'por definir'}` : null,
         hasPrice(it.precio)
           ? `   Cantidad: ${it.qty} × ${formatCOP(it.precio)} = ${formatCOP(it.precio * it.qty)}`
           : `   Cantidad: ${it.qty} (precio a confirmar)`,
-      ].join('\n'),
+      ].filter(Boolean).join('\n'),
     ),
     '',
     allPriced ? `*Total: ${formatCOP(total)}*` : total > 0 ? `*Subtotal con precio: ${formatCOP(total)}* (más piezas por cotizar)` : '*Total: a confirmar*',

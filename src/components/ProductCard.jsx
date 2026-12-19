@@ -4,6 +4,7 @@ import { useCart } from '../store/cart'
 import { priceLabel } from '../utils/format'
 import { toDirectImageUrl } from '../utils/drive'
 import SafeImg from './SafeImg'
+import { swatchFor } from './ColorChips'
 
 export function Badge({ product, className = '' }) {
   if (!product.etiqueta) return null
@@ -28,7 +29,12 @@ export default function ProductCard({ product, index = 0 }) {
   const add = useCart((s) => s.add)
   const second = product.imagenes?.[1]
 
-  const onAdd = () => showToast(add(product) ? `${product.nombre} agregado al carrito` : 'Sin más unidades disponibles')
+  const onAdd = () => {
+    // Con colores: se elige en la ficha antes de agregar
+    if (product.colores?.length) return openDetail(product.id)
+    const ok = add(product)
+    showToast(!ok ? 'Sin más unidades disponibles' : product.letras ? 'Agregado · escribe tus letras en el carrito' : `${product.nombre} agregado al carrito`)
+  }
 
   return (
     <motion.article
@@ -67,9 +73,19 @@ export default function ProductCard({ product, index = 0 }) {
         <p className="truncate font-mono text-[10px] uppercase tracking-[.16em] text-ink-50">{product.categoria}{product.material ? ` · ${product.material}` : ''}</p>
         <h3 className="mt-1 text-[19px] leading-tight md:text-[21px]">{product.nombre}</h3>
         <p className="num mt-1.5 text-[12.5px] text-gold-dark">{priceLabel(product.precio)}</p>
+        {product.colores?.length > 0 && (
+          <p className="mt-1.5 flex items-center gap-1.5 text-[11px] text-ink-50" title="Colores sujetos a disponibilidad">
+            <span className="flex -space-x-0.5">
+              {product.colores.map((c) => (
+                <span key={c} aria-hidden className="h-3 w-3 rounded-full ring-1 ring-ink/15 ring-offset-1 ring-offset-surface" style={{ background: swatchFor(c) || '#E8E1D3' }} />
+              ))}
+            </span>
+            <span className="truncate">{product.colores.join(' · ')}</span>
+          </p>
+        )}
       </div>
       <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-        <button onClick={onAdd} disabled={product.agotado} className="btn btn-solid btn-sm">{product.agotado ? 'Agotado' : 'Agregar'}</button>
+        <button onClick={onAdd} disabled={product.agotado} className="btn btn-solid btn-sm">{product.agotado ? 'Agotado' : product.colores?.length ? 'Elegir color' : 'Agregar'}</button>
         <button onClick={() => openDetail(product.id)} className="btn btn-ghost btn-sm hidden sm:inline-flex">Ver detalle</button>
       </div>
     </motion.article>

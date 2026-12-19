@@ -53,14 +53,15 @@ function buildGeometries() {
 }
 
 /**
- * Logo de la marca modelado en 3D: latón pulido, sin fondo.
+ * Logo de la marca modelado en 3D: negro laca, sin fondo.
  * `materialRef` recibe los materiales para animar su opacidad desde fuera.
  */
 const LogoModel = forwardRef(function LogoModel({ registerMaterial, ...props }, ref) {
   const g = useMemo(buildGeometries, [])
   useEffect(() => () => Object.values(g).forEach((x) => x.dispose()), [g])
   const reg = (i) => (m) => registerMaterial?.(i, m)
-  const gold = { color: '#C9A23A', metalness: 1, roughness: 0.2, emissive: '#E9D08A', emissiveIntensity: 0.1, envMapIntensity: 1.8, transparent: true }
+  // Negro laca: poco metal y brillo controlado para que el volumen se lea con los reflejos
+  const gold = { color: '#141210', metalness: 0.55, roughness: 0.22, envMapIntensity: 1.6, transparent: true }
   const { cross } = LOGO
   return (
     <group ref={ref} {...props}>
@@ -70,8 +71,8 @@ const LogoModel = forwardRef(function LogoModel({ registerMaterial, ...props }, 
         <mesh key={i} geometry={g.caps} position={P(...c)}><meshStandardMaterial ref={reg(2 + i)} {...gold} /></mesh>
       ))}
       <mesh geometry={g.eye}><meshStandardMaterial ref={reg(6)} {...gold} roughness={0.14} /></mesh>
-      <mesh geometry={g.body}><meshStandardMaterial ref={reg(7)} {...gold} roughness={0.12} color="#D8B65A" /></mesh>
-      <mesh geometry={g.thread}><meshStandardMaterial ref={reg(8)} {...gold} roughness={0.32} color="#B8912F" /></mesh>
+      <mesh geometry={g.body}><meshStandardMaterial ref={reg(7)} {...gold} roughness={0.12} color="#1C1916" /></mesh>
+      <mesh geometry={g.thread}><meshStandardMaterial ref={reg(8)} {...gold} roughness={0.32} color="#0E0D0B" /></mesh>
     </group>
   )
 })

@@ -5,7 +5,7 @@ import { toDirectImageUrl } from '../utils/drive'
 import { RELIEFS } from '../config/reliefs'
 import { stripAccents } from '../utils/format'
 
-const CACHE_KEY = 'cbm_products_v5'
+const CACHE_KEY = 'cbm_products_v6'
 const PLACEHOLDER_KINDS = ['bolso', 'mochila', 'collar', 'pulsera', 'strap']
 
 const CATEGORY_MAP = {
@@ -99,6 +99,10 @@ export function normalizeProduct(row, i = 0) {
       .filter(Boolean)
       .map((v) => (/^https?:/.test(v) ? v : `${import.meta.env.BASE_URL}${v.replace(/^\//, '')}`)),
     model: resolveModel(r.modelo_3d_url) || reliefFor(String(r.id ?? '').trim()),
+    // colores = disponibles (sujetos a disponibilidad), separados por " | " o ","
+    colores: [...new Set(String(r.colores ?? '').split(/\s*[|,\n]\s*/).map((c) => c.trim()).filter(Boolean))],
+    // personalizacion = "letras" → el carrito pide qué letras elaborar
+    letras: /letra/i.test(String(r.personalizacion ?? '')),
     destacado: truthy(r.destacado),
     stock,
     agotado,
