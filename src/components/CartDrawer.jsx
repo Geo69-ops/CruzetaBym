@@ -122,7 +122,7 @@ export default function CartDrawer() {
                     <span className="font-mono text-[11px] uppercase tracking-[.18em] text-ink-60">Subtotal</span>
                     <span className="num text-[22px] text-ink">{items.every((i) => hasPrice(i.precio)) ? formatCOP(total) : total > 0 ? `${formatCOP(total)} +` : 'A consultar'}</span>
                   </div>
-                  <p className="mb-4 text-[12px] text-ink-50">Precio final, envío y pago se coordinan por WhatsApp.</p>
+                  <p className="mb-4 text-[12px] text-ink-50">El mensaje incluye la foto de referencia de cada pieza. Precio final, envío y pago se coordinan por WhatsApp.</p>
                   {pending.length > 0 && (
                     <p role="status" className="mb-3 text-[12.5px] text-gold-dark">
                       {pending.some((i) => lineIssue(i) === 'color') && 'Elige el color de tus piezas. '}

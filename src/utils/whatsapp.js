@@ -1,6 +1,12 @@
 import { WHATSAPP_NUMBER, STORE_NAME } from '../config/store'
 import { formatCOP, hasPrice } from './format'
 
+// URL pública y completa de la foto (WhatsApp solo abre enlaces absolutos)
+export function absoluteImageUrl(src = '') {
+  if (!src) return ''
+  try { return new URL(src, window.location.href).href } catch { return '' }
+}
+
 export function buildOrderMessage(items) {
   const total = items.reduce((s, it) => s + it.precio * it.qty, 0)
   const allPriced = items.every((it) => hasPrice(it.precio))
@@ -14,6 +20,7 @@ export function buildOrderMessage(items) {
         `   Ref: ${it.id}${it.material ? ` · ${it.material}` : ''}`,
         it.color ? `   Color: ${it.color} (sujeto a disponibilidad)` : null,
         it.letras ? `   Letras a elaborar: ${String(it.letrasTexto || '').trim() || 'por definir'}` : null,
+        absoluteImageUrl(it.imagen) ? `   Foto de referencia: ${absoluteImageUrl(it.imagen)}` : null,
         hasPrice(it.precio)
           ? `   Cantidad: ${it.qty} × ${formatCOP(it.precio)} = ${formatCOP(it.precio * it.qty)}`
           : `   Cantidad: ${it.qty} (precio a confirmar)`,
