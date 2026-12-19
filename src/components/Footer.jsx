@@ -1,13 +1,46 @@
 import { INSTAGRAM_URL, WHATSAPP_NUMBER, STORE_NAME, EMAIL, PHONE_DISPLAY, CITY } from '../config/store'
 import { InstagramIcon, WhatsAppIcon, MailIcon } from './icons'
-import { Logo } from './Navbar'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { useReducedMotion } from 'framer-motion'
+import BrandMark from './BrandMark'
+import SafeBoundary from './three/SafeBoundary'
+import { hasWebGL } from '../utils/webgl'
+
+const LogoStage = lazy(() => import('./three/LogoStage'))
+
+// Cierre de la página: el logo en 3D (se monta solo al acercarse; si no hay WebGL, en vector)
+function FooterLogo() {
+  const ref = useRef(null)
+  const [near, setNear] = useState(false)
+  const [visible, setVisible] = useState(false)
+  const reduced = useReducedMotion()
+  const webgl = useRef(hasWebGL()).current
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const io = new IntersectionObserver(([e]) => { setVisible(e.isIntersecting); if (e.isIntersecting) setNear(true) }, { rootMargin: '300px 0px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+  const fallback = <BrandMark className="h-full w-auto" stroke={1.6} />
+  return (
+    <div ref={ref} className="relative mx-auto flex h-[220px] w-[200px] items-center justify-center md:h-[260px] md:w-[240px]" aria-label="Logo de Cruzeta by M" role="img">
+      {webgl && near ? (
+        <SafeBoundary fallback={fallback}>
+          <Suspense fallback={fallback}><LogoStage reduced={!!reduced} active={visible} /></Suspense>
+        </SafeBoundary>
+      ) : fallback}
+    </div>
+  )
+}
 
 export default function Footer() {
   const wa = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hola ${STORE_NAME}, quiero más información.`)}`
   return (
     <footer className="relative z-10 border-t border-line bg-ivory pb-[max(40px,env(safe-area-inset-bottom))] pt-14">
       <div className="wrap flex flex-col items-center gap-6 text-center">
-        <Logo />
+        <FooterLogo />
+        <p className="-mt-2 font-display text-[20px] tracking-[.18em] text-ink">CRUZETA <em className="font-script text-[22px] not-italic tracking-normal text-gold-dark">by M</em></p>
         <div className="flex gap-2">
           <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="icon-btn bevel h-11 w-11"><InstagramIcon /></a>
           <a href={wa} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="icon-btn bevel h-11 w-11"><WhatsAppIcon /></a>

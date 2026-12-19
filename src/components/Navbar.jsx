@@ -4,17 +4,12 @@ import { CATEGORIES } from '../config/store'
 import { useUI } from '../store/ui'
 import { useCart, selectCount } from '../store/cart'
 import { BagIcon, CubeIcon, GridIcon } from './icons'
+import BrandMark from './BrandMark'
 
 export function Logo({ className = '' }) {
   return (
-    <a href="#top" className={`group flex items-center gap-2 whitespace-nowrap text-ink ${className}`} aria-label="Cruzeta by M, inicio">
-      {/* Cruz de la marca */}
-      <svg viewBox="0 0 24 24" className="h-4 w-4 flex-none text-gold-dark transition-transform duration-700 ease-out-quart group-hover:rotate-90 md:h-5 md:w-5" aria-hidden="true">
-        <path d="M12 2v20M2 12h20" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-        <circle cx="12" cy="12" r="2.6" fill="#C9A227" />
-      </svg>
-      <span className="font-display text-[18px] leading-none tracking-[.14em] md:text-[25px] md:tracking-[.16em]">CRUZETA</span>
-      <span className="font-script text-[19px] leading-none text-gold-dark md:text-[26px]">by M</span>
+    <a href="#top" className={`group flex items-center justify-center ${className}`} aria-label="Cruzeta by M, inicio">
+      <BrandMark className="h-[44px] w-auto transition-transform duration-700 ease-out-quart group-hover:-translate-y-0.5 md:h-[54px]" stroke={2} />
     </a>
   )
 }
