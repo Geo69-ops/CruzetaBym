@@ -61,18 +61,23 @@ export function phaseOf(p) {
 // Parámetros de encuadre según el viewport (evita cortes en móvil vertical)
 export function layoutFor(n, aspect) {
   const portrait = aspect < 0.8
-  const cardScale = portrait ? 0.84 : 1
+  const cardScale = portrait ? 0.74 : 1
   const cw = CARD_W * cardScale
   const ch = CARD_H * cardScale
   const fov = portrait ? 46 : 34
   const tanV = Math.tan((fov / 2) * (Math.PI / 180))
   const tanH = tanV * aspect
 
-  const helixR = portrait ? 1.4 : 2.35
+  // Celular: radio y giro menores para que las tarjetas laterales no se salgan de la pantalla
+  const helixR = portrait ? 0.7 : 2.35
+  const dTheta = portrait ? 0.3 : 0.82
   const ringR = Math.max(portrait ? 1.35 : 2.6, (n * cw * 1.3) / TAU)
 
   // Hélice: la tarjeta frontal ocupa ~48% del alto y nunca excede el ancho
-  const helixDist = Math.max(ch / (0.96 * tanV), (cw * 1.25) / (2 * tanH))
+  // (en celular, ~58% del ancho: todas las tarjetas visibles caben completas)
+  const helixDist = portrait
+    ? Math.max(ch / (1.05 * tanV), cw / (0.58 * 2 * tanH))
+    : Math.max(ch / (0.96 * tanV), (cw * 1.25) / (2 * tanH))
   // Rotonda: el anillo completo cabe en horizontal
   // Desktop: el anillo completo cabe. Móvil vertical: la pieza frontal ocupa ~62% del ancho
   // y las vecinas asoman a los lados (se descubren arrastrando).
@@ -82,7 +87,7 @@ export function layoutFor(n, aspect) {
 
   return {
     portrait, cardScale, cw, ch, fov, helixR, ringR, helixDist, ringDist,
-    dTheta: 0.82,                 // separación angular entre tarjetas
+    dTheta,                       // separación angular entre tarjetas
     vStep: portrait ? 1.2 : 0.98, // separación vertical
     floorY: -ch / 2 - 0.22,
   }

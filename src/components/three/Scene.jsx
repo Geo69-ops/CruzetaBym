@@ -204,8 +204,10 @@ export default function Scene({ pieces, hero, reduced }) {
 
     // 4) Cámara: hélice -> rotonda -> foco
     st.focusT = damp(st.focusT, focusIdx >= 0 ? 1 : 0, reduced ? 14 : 4, dt)
-    const px = reduced ? 0 : state.pointer.x
-    const py = reduced ? 0 : state.pointer.y
+    // En celular el "puntero" es el último toque: mover la cámara con él saca las tarjetas de la pantalla
+    const sway = !reduced && !L.portrait
+    const px = sway ? state.pointer.x : 0
+    const py = sway ? state.pointer.y : 0
     const hz = L.helixR + L.helixDist
     const ry = L.portrait ? 0.75 + L.ringR * 0.18 : L.ringR * 0.5 + 0.9
     let cx = 0

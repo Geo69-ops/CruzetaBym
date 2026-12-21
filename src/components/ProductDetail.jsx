@@ -6,6 +6,7 @@ import { priceLabel } from '../utils/format'
 import { Badge, thumb } from './ProductCard'
 import SafeImg from './SafeImg'
 import ColorChips from './ColorChips'
+import Lightbox from './Lightbox'
 import { CloseIcon, CubeIcon, MinusIcon, PlusIcon, WhatsAppIcon } from './icons'
 import { WHATSAPP_NUMBER } from '../config/store'
 
@@ -67,7 +68,12 @@ function Gallery({ product }) {
   const imgs = product.imagenes?.length ? product.imagenes : [product.imagen]
   const row = useRef()
   const [i, setI] = useState(0)
-  useEffect(() => { setI(0); if (row.current) row.current.scrollLeft = 0 }, [product.id])
+  const [zoom, setZoom] = useState(false)
+  useEffect(() => { setI(0); setZoom(false); if (row.current) row.current.scrollLeft = 0 }, [product.id])
+  // Al cerrar el visor, el carrusel queda en la foto que se estaba viendo
+  const fromZoom = (k) => { setI(k); if (row.current) row.current.scrollLeft = k * row.current.clientWidth }
+  // Pellizcar el carrusel abre el visor con zoom (en vez de ampliar toda la página)
+  const onTouchStart = (e) => { if (e.touches.length === 2) setZoom(true) }
   const go = (k) => {
     const el = row.current
     if (!el) return
@@ -78,6 +84,7 @@ function Gallery({ product }) {
   useEffect(() => {
     if (imgs.length < 2) return
     const onKey = (e) => {
+      if (zoom) return
       if (e.key === 'ArrowRight') go(i + 1)
       if (e.key === 'ArrowLeft') go(i - 1)
     }
@@ -89,15 +96,23 @@ function Gallery({ product }) {
       <div
         ref={row}
         onScroll={(e) => setI(Math.round(e.currentTarget.scrollLeft / Math.max(1, e.currentTarget.clientWidth)))}
-        className="snap-row no-scrollbar flex h-full w-full overflow-x-auto"
+        onTouchStart={onTouchStart}
+        className="snap-row no-scrollbar flex h-full w-full touch-pan-x touch-pan-y overflow-x-auto overscroll-x-contain"
         aria-label={`Fotos de ${product.nombre}`}
       >
         {imgs.map((u, k) => (
-          <div key={u + k} className="relative h-full w-full flex-none">
+          <div key={u + k} className="relative h-full w-full flex-none cursor-zoom-in" onClick={() => setZoom(true)}>
             <SafeImg src={thumb(u, 1400)} alt={`${product.nombre}, foto ${k + 1}`} label={product.categoria} loading={k ? 'lazy' : 'eager'} className="absolute inset-0 h-full w-full object-cover text-2xl" />
           </div>
         ))}
       </div>
+      <button onClick={() => setZoom(true)} aria-label="Ampliar foto"
+        className="glass icon-btn absolute bottom-3 left-3 z-[1] h-9 w-9 md:bottom-auto md:left-auto md:right-3 md:top-14">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4M11 8.5v5M8.5 11h5" /></svg>
+      </button>
+      {zoom && (
+        <Lightbox images={imgs.map((u) => thumb(u, 1600))} index={i} alt={product.nombre} onIndex={fromZoom} onClose={() => setZoom(false)} />
+      )}
       {imgs.length > 1 && (
         <>
           <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5 md:hidden" aria-hidden="true">
