@@ -84,8 +84,31 @@ export const PURCHASE_STEPS = [
 // Franja de confianza (debajo del catálogo)
 export const TRUST = [
   { title: 'Asesoría personalizada', text: 'Te ayudamos a elegir o diseñar tu pieza por WhatsApp.' },
-  { title: 'Hecho a mano, sin prisa', text: 'Elaboración de alrededor de 5 días hábiles, según fecha y disponibilidad.' },
-  { title: 'Reserva con el 50%', text: 'Coordinamos pago y envío contigo, a toda Colombia.' },
+  { title: 'Envíos a toda Colombia', text: 'Llega en 3 a 5 días hábiles según ciudad y transportadora. Coordinamos pago y envío contigo.' },
+]
+
+// "Hecho a mano, en cifras": solo datos reales. La cifra grande se cuenta sola desde el catálogo.
+export const HANDMADE_FACTS = [
+  { value: '100 %', text: 'tejido a mano, cuenta por cuenta.' },
+  { value: '5 días hábiles', text: 'de elaboración, aproximadamente, según fecha y disponibilidad.' },
+  { value: '50 %', text: 'para reservar tu pieza y empezar a tejerla.' },
+]
+
+// Sellos "¿Por qué Cruzeta?"
+export const SEALS = [
+  { title: 'Hecha a mano', text: 'Cada pieza se teje una por una.' },
+  { title: 'A tu gusto', text: 'Muchas piezas se personalizan en tus colores.' },
+  { title: 'Pocas unidades', text: 'No hay dos exactamente iguales.' },
+]
+
+// Montones de fotos por colección (`name` = grupo de NAV_GROUPS).
+// Fotos: ID de Drive o de public/products. Solo producto: sin personas ni manos.
+const photo = (id) => `https://drive.google.com/file/d/${id}/view`
+export const COLLECTION_STACKS = [
+  { name: 'Bolsos', photos: ['1-zEUTDe1eCz8BNEoU-gqvvtAr8tu3nEn', 'pdf-p16-00', '12kyuyJM2iye79nMCKRIY4on87XucJrn-', 'pdf-p18-01', '15JYz-TdiR9OiJuZVWqFf_TtS7JYtb5hK', 'pdf-p12-00'].map(photo) },
+  { name: 'Accesorios', photos: ['pdf-p27-01', 'pdf-p25-01', 'pdf-p26-02', '1x2yMokmKgiwXN36cKW7R1Wkzt7WJ5p3j', 'pdf-p25-03'].map(photo) },
+  { name: 'Straps', photos: ['12nf88fQY7pi6d_Gfda2sZm-tRmOzmLIk', 'pdf-p23-01', 'pdf-p23-02', '1hcfAM6Zb6yQU3nfeDPrcYdlKOxefvzns'].map(photo) },
+  { name: 'Casquettes', photos: ['pdf-p24-01', 'pdf-p24-02', 'pdf-p24-03'].map(photo) },
 ]
 
 // Preguntas frecuentes (se suman a las políticas en la misma sección)

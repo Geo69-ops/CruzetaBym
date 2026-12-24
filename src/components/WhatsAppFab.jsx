@@ -33,7 +33,7 @@ export default function WhatsAppFab() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Escríbenos por WhatsApp"
-      className={`fixed bottom-[max(18px,env(safe-area-inset-bottom))] right-4 z-40 flex h-14 items-center gap-2 rounded-full bg-[#1E1B16] px-4 text-ivory shadow-[0_18px_40px_-14px_rgba(30,27,22,.6)] transition-[opacity,transform] duration-300 ease-out-quart md:right-6 ${show ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0'}`}
+      className={`fixed bottom-[max(18px,env(safe-area-inset-bottom))] right-4 z-40 flex h-14 items-center gap-2 rounded-full border border-gold-light/50 bg-[#1E1B16] px-4 text-ivory shadow-[0_18px_40px_-14px_rgba(30,27,22,.6)] transition-[opacity,transform] duration-300 ease-out-quart md:right-6 ${show ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0'}`}
     >
       <WhatsAppIcon />
       <span className="hidden text-[13.5px] sm:inline">Asesoría</span>

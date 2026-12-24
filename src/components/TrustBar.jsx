@@ -4,7 +4,7 @@ import { NeedleMark } from './HowToBuy'
 // Franja de confianza, al estilo de las marcas artesanales de referencia
 export default function TrustBar() {
   return (
-    <ul className="mt-16 grid gap-3 border-t border-line pt-10 md:mt-20 md:grid-cols-3 md:gap-6">
+    <ul className="mt-16 grid gap-3 border-t border-line pt-10 md:mt-20 md:grid-cols-2 md:gap-6">
       {TRUST.map((t) => (
         <li key={t.title} className="flex items-start gap-4">
           <NeedleMark className="h-10 w-4 flex-none text-gold-dark" />

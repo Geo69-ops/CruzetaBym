@@ -11,6 +11,9 @@ import Catalog from './components/Catalog'
 import Instagram from './components/Instagram'
 import About from './components/About'
 import HowToBuy from './components/HowToBuy'
+import Collections from './components/Collections'
+import { Figures, Seals } from './components/HandMade'
+import Intro from './components/Intro'
 import Closing from './components/Closing'
 import Footer from './components/Footer'
 import Muse from './components/Muse'
@@ -55,6 +58,7 @@ export default function App() {
 
   return (
     <>
+      <Intro />
       <ScrollProgress />
       <Navbar canShowroom={webgl} />
       {immersive && (
@@ -70,8 +74,11 @@ export default function App() {
         <Catalog products={products} status={status} />
         <Ticker />
         <Reels products={products} />
+        <Collections products={products} />
         <Muse />
         <HowToBuy />
+        <Figures products={products} />
+        <Seals />
         <About />
         <Instagram />
         <Closing />

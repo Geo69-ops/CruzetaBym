@@ -85,7 +85,7 @@ export default function Navbar({ canShowroom = true }) {
 
   return (
     <header id="top" className="pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-3 md:px-6 md:pt-4">
-      <nav className={`glass pointer-events-auto mx-auto flex max-w-site flex-col rounded-panel transition-[row-gap] duration-300 ${chipsHidden ? 'gap-0' : 'gap-1.5'} px-3 py-2 md:grid md:h-[64px] md:grid-cols-[1fr_auto_1fr] md:items-center md:gap-4 md:py-0 md:pl-3 md:pr-2.5`}>
+      <nav className={`glass !bg-surface/80 pointer-events-auto mx-auto flex max-w-site flex-col rounded-panel transition-[row-gap] duration-300 ${chipsHidden ? 'gap-0' : 'gap-1.5'} px-3 py-2 md:grid md:h-[64px] md:grid-cols-[1fr_auto_1fr] md:items-center md:gap-4 md:py-0 md:pl-3 md:pr-2.5`}>
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 md:contents">
           <div className="justify-self-start md:hidden">{canShowroom && viewToggle}</div>
           <CategoryChips className="hidden min-w-0 justify-start md:flex" />

@@ -14,7 +14,7 @@ export default function TypeTitle({ parts, as: Tag = 'h2', className = '' }) {
 
   useEffect(() => {
     if (reduced) return
-    let raf = 0
+    let raf = 0, end = 0
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return
       io.disconnect()
@@ -26,9 +26,11 @@ export default function TypeTitle({ parts, as: Tag = 'h2', className = '' }) {
         if (k < 1) raf = requestAnimationFrame(step)
       }
       raf = requestAnimationFrame(step)
+      // Seguro: si el navegador frena la animación, el título queda completo igual
+      end = setTimeout(() => { cancelAnimationFrame(raf); setN(total) }, ms + 400)
     }, { rootMargin: '0px 0px -12% 0px' })
     io.observe(ref.current)
-    return () => { io.disconnect(); cancelAnimationFrame(raf) }
+    return () => { io.disconnect(); cancelAnimationFrame(raf); clearTimeout(end) }
   }, [reduced, total])
 
   const shown = reduced ? total : n
