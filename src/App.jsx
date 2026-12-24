@@ -11,6 +11,7 @@ import Catalog from './components/Catalog'
 import Instagram from './components/Instagram'
 import About from './components/About'
 import HowToBuy from './components/HowToBuy'
+import Closing from './components/Closing'
 import Footer from './components/Footer'
 import Muse from './components/Muse'
 import Reels from './components/Reels'
@@ -73,6 +74,7 @@ export default function App() {
         <HowToBuy />
         <About />
         <Instagram />
+        <Closing />
       </main>
       <Footer />
       <CartDrawer />

@@ -8,6 +8,7 @@ export default {
         ivory: '#FAF7F0',
         surface: '#FFFDF8',
         raised: '#F2ECDF',
+        sand: '#EADDBF',
         ink: {
           DEFAULT: '#1E1B16',
           70: 'rgba(30,27,22,.74)',

@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { ELFSIGHT_APP_ID, INSTAGRAM_URL, INSTAGRAM_HANDLE } from '../config/store'
 import { InstagramIcon } from './icons'
+import TypeTitle from './TypeTitle'
 
 export default function Instagram() {
   useEffect(() => {
@@ -14,12 +15,12 @@ export default function Instagram() {
   }, [])
 
   return (
-    <section id="instagram" className="relative z-10 border-t border-line bg-ivory py-24 md:py-32">
+    <section id="instagram" className="relative z-10 border-t border-line bg-surface py-24 md:py-32">
       <div className="wrap">
         <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
           transition={{ duration: 0.6, ease: [0.23, 1, 0.32, 1] }} className="mx-auto mb-12 max-w-[640px] text-center">
           <span className="eyebrow">Comunidad</span>
-          <h2 className="mt-4 text-[clamp(34px,4.6vw,60px)]">Desde nuestro <em className="accent pr-[.06em]">Instagram</em></h2>
+          <TypeTitle className="mt-4 text-[clamp(34px,4.6vw,60px)]" parts={['Desde nuestro ', ['Instagram']]} />
           <p className="mt-5 text-[15.5px] leading-[1.7] text-ink-60">Lo último de la marca, directo desde el taller.</p>
         </motion.div>
 

@@ -4,6 +4,7 @@ import { useUI, filterByCategory } from '../store/ui'
 import ProductCard from './ProductCard'
 import { ScrollWords } from './ScrollFx'
 import TrustBar from './TrustBar'
+import TypeTitle from './TypeTitle'
 
 const norm = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 const SORTS = { destacados: 'Destacados', asc: 'Precio: menor a mayor', desc: 'Precio: mayor a menor' }
@@ -31,9 +32,7 @@ export default function Catalog({ products, status }) {
         <div className="mb-12 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div className="max-w-[620px]">
             <span className="eyebrow">Colección</span>
-            <h2 className="mt-4 text-[clamp(34px,4.6vw,60px)]">
-              Piezas <em className="accent pr-[.06em]">únicas</em>, hechas a mano
-            </h2>
+            <TypeTitle className="mt-4 text-[clamp(34px,4.6vw,60px)]" parts={['Piezas ', ['únicas'], ', hechas a mano']} />
             <ScrollWords
               className="mt-5 max-w-[46ch] font-display text-[19px] leading-[1.5] text-ink md:text-[22px]"
               text="Bolsos, mochilas y alta bisutería en cristal de Murano. Cada pieza se produce en pocas unidades: cuando se agota, no vuelve igual."

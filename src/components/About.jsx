@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import { BRAND, WHATSAPP_NUMBER, STORE_NAME } from '../config/store'
 import { WhatsAppIcon } from './icons'
 import { ScrollWords } from './ScrollFx'
+import TypeTitle from './TypeTitle'
 
 const EASE = [0.23, 1, 0.32, 1]
 const fade = (d = 0) => ({
@@ -19,9 +20,7 @@ export default function About() {
       <div className="wrap grid gap-12 md:grid-cols-[1.05fr_.95fr] md:gap-16">
         <motion.div {...fade()}>
           <span className="eyebrow">Conócenos</span>
-          <h2 className="mt-4 text-[clamp(34px,4.6vw,60px)]">
-            Estilo con <em className="accent pr-[.06em]">propósito</em>
-          </h2>
+          <TypeTitle className="mt-4 text-[clamp(34px,4.6vw,60px)]" parts={['Estilo con ', ['propósito']]} />
           <p className="mt-6 font-display text-[21px] italic leading-snug text-ink md:text-[23px]">{BRAND.intro}</p>
           {BRAND.story.map((t) => (
             <p key={t.slice(0, 12)} className="mt-4 max-w-[60ch] text-[15.5px] leading-[1.75] text-ink-60">{t}</p>

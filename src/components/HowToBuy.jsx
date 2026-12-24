@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { PURCHASE_STEPS, POLICIES, FAQ, WHATSAPP_NUMBER, STORE_NAME, INSTAGRAM_URL } from '../config/store'
 import { WhatsAppIcon, InstagramIcon } from './icons'
+import TypeTitle from './TypeTitle'
 
 // Marca de la casa (catálogo): cruz + aguja con hilo
 export function NeedleMark({ className = 'h-14 w-6' }) {
@@ -44,9 +45,7 @@ export default function HowToBuy() {
         <div className="flex flex-col items-start gap-6 md:flex-row md:items-end md:justify-between">
           <div>
             <span className="eyebrow">Proceso de compra</span>
-            <h2 className="mt-4 text-[clamp(34px,4.6vw,60px)]">
-              Tu pieza, <em className="accent pr-[.06em]">hecha para ti</em>
-            </h2>
+            <TypeTitle className="mt-4 text-[clamp(34px,4.6vw,60px)]" parts={['Tu pieza, ', ['hecha para ti']]} />
           </div>
           <div className="flex flex-wrap gap-2">
             <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-solid"><WhatsAppIcon /> Pedir por WhatsApp</a>
