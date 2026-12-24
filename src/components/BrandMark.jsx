@@ -9,7 +9,8 @@ export default function BrandMark({ className = 'h-10 w-auto', stroke = 1.4, gol
     <svg viewBox={LOGO_VIEWBOX} className={className} fill="none" role="img" aria-label={title}>
       {gold && (
         <defs>
-          <linearGradient id={id} x1="0" y1="0" x2="0.35" y2="1">
+          {/* Coordenadas del lienzo: en una línea vertical el degradado relativo no se pinta */}
+          <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="423" y1="173" x2="600" y2="848">
             <stop offset="0" stopColor="#D9BC6E" />
             <stop offset="0.5" stopColor="#A8842B" />
             <stop offset="1" stopColor="#866619" />
