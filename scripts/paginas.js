@@ -26,13 +26,13 @@ export function crearPaginas({ productos, site, base }) {
   const marco = ({ ruta, titulo, meta, cuerpo, pasos = [], nodos = [], imagen = portada, indexar = true, tipo = 'website' }) => {
     const url = home + ruta
     paginas.push({
-      ruta, url, titulo, meta, indexar, imagen: abs(imagen),
+      ruta, url, titulo, meta, indexar, imagen: imagen && abs(imagen),
       html: `<!doctype html>
 <html lang="es-CO"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${esc(CSP)}">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(titulo)}</title>
 <meta name="description" content="${esc(meta)}">${indexar ? `<link rel="canonical" href="${esc(url)}">` : '<meta name="robots" content="noindex,follow">'}
 <meta property="og:site_name" content="${STORE_NAME}"><meta property="og:locale" content="es_CO"><meta property="og:type" content="${tipo}"><meta property="og:title" content="${esc(titulo)}">
-<meta property="og:description" content="${esc(meta)}"><meta property="og:url" content="${esc(url)}"><meta property="og:image" content="${esc(abs(imagen))}"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="${esc(meta)}"><meta property="og:url" content="${esc(url)}">${imagen ? `<meta property="og:image" content="${esc(abs(imagen))}">` : ''}<meta name="twitter:card" content="${imagen ? 'summary_large_image' : 'summary'}">
 <meta name="theme-color" content="#FAF7F0"><meta name="whatsapp" content="${WHATSAPP_NUMBER}"><link rel="icon" type="image/svg+xml" href="${base}favicon.svg">
 <link rel="stylesheet" href="${base}paginas.css"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link id="fuentes" rel="stylesheet" media="print" href="${esc(FUENTES)}"><noscript><link rel="stylesheet" href="${esc(FUENTES)}"></noscript>
 ${pasos.length || nodos.length ? ld(...nodos, pasos.length ? migas([['Inicio', home], ...pasos.map(([n, r]) => [n, home + r])]) : null) : ''}
@@ -53,7 +53,7 @@ ${cuerpo}
     const cat = ls.find((l) => l.categoria === p.categoria), url = home + p.ruta
     const otros = ps.filter((o) => o !== p && o.categoria === p.categoria).sort((a, b) => (b.mat === p.mat) - (a.mat === p.mat)).slice(0, 4)
     marco({
-      ruta: p.ruta, titulo: p.titulo, meta: p.meta, imagen: p.fotos[0]?.grande ?? portada, tipo: 'product', pasos: [[p.categoria, cat.ruta], [p.nombre, p.ruta]], nodos: [productoLd(p, url, abs)],
+      ruta: p.ruta, titulo: p.titulo, meta: p.meta, imagen: p.fotos[0]?.grande ?? '', tipo: 'product', pasos: [[p.categoria, cat.ruta], [p.nombre, p.ruta]], nodos: [productoLd(p, url, abs)],
       cuerpo: `<article class="pieza"><div class="fotos">${p.fotos.slice(0, 5).map((f, i) => img(f, i ? `${p.alt}, vista ${i + 1}` : p.alt, i ? '(min-width:760px) 280px, 45vw' : '(min-width:760px) 560px, 100vw', i ? 'loading="lazy"' : 'fetchpriority="high"')).join('')}</div>
 <div class="ficha"><h1>${esc(p.nombre)}</h1><p class="precio">${esc(p.etiquetaPrecio)}</p>${p.descripcion ? `<p>${esc(p.descripcion)}</p>` : ''}
 <ul class="datos">${p.material ? `<li>Material: ${esc(p.material)}</li>` : ''}${p.detalles.map((d) => `<li>${esc(d)}</li>`).join('')}${p.colores.length ? `<li>Colores, sujetos a disponibilidad: ${esc(p.colores.join(', '))}</li>` : ''}<li>Referencia: ${esc(p.id)}</li></ul>
@@ -65,7 +65,7 @@ ${otros.length ? `<h2>Más ${esc(p.categoria.toLowerCase())}</h2>${tarjetas(otro
   for (const l of ls) {
     const enlaces = l.categoria === 'Bolsos' ? ls.filter((x) => x.padre === 'Bolsos') : []
     marco({
-      ruta: l.ruta, titulo: l.titulo, meta: l.meta, indexar: l.indexar, imagen: l.items[0].fotos[0]?.grande ?? portada,
+      ruta: l.ruta, titulo: l.titulo, meta: l.meta, indexar: l.indexar, imagen: l.items.find((p) => p.fotos[0])?.fotos[0].grande ?? portada,
       pasos: l.padre ? [[l.padre, 'bolsos/'], [l.h1, l.ruta]] : [[l.categoria, l.ruta]],
       cuerpo: `<h1>${esc(l.h1)}</h1><p class="intro">${esc(l.intro)}</p>${enlaces.length ? `<div class="acc">${enlaces.map((x) => `<a class="btn" href="${base}${x.ruta}">${esc(x.h1)}</a>`).join('')}</div>` : ''}${tarjetas(l.items, 'h2')}`,
     })

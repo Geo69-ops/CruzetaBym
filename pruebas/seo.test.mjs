@@ -48,3 +48,8 @@ test('pieza retirada va a su categoría; renombrada va a su dirección nueva', (
 })
 test('dos piezas con el mismo nombre no comparten dirección', () => { const t = crear({ 'CBM-AMB': { nombre: 'Clermont' } }); assert.equal(new Set(t.ps.map((p) => p.ruta)).size, t.ps.length) })
 test('cortar no parte palabras', () => { assert.equal(cortar('uno dos tres', 9), 'uno dos…'); assert.equal(cortar('uno', 9), 'uno') })
+test('una pieza sin foto no toma prestada la de otra', () => {
+  const t = crear({ 'CBM-CLE': { imagen_url: '', imagenes: '' } }), p = una(t.ps.find((x) => x.id === 'CBM-CLE').ruta, t)
+  assert.ok(!p.imagen); assert.ok(!p.html.includes('og:image')); assert.ok(p.html.includes('content="summary"')); assert.ok(una(p.ruta).html.includes('og:image'))
+  for (const l of t.paginas.filter((x) => x.indexar && x.ruta !== p.ruta)) assert.ok(l.html.includes('og:image'), l.ruta)
+})

@@ -53,7 +53,7 @@ export default function ProductCard({ product, index = 0 }) {
       >
         <span className="relative block h-full w-full overflow-hidden rounded-[15px] bg-raised">
           <SafeImg
-            src={thumb(product.imagen)} srcSet={srcSet(product.imagen)} sizes={SIZES} width="640" height="800" alt={product.material ? `${product.nombre}, ${product.categoria.toLowerCase()} en ${product.material.toLowerCase()}` : product.nombre} label={product.categoria} loading="lazy" decoding="async"
+            src={thumb(product.imagen)} srcSet={srcSet(product.imagen)} sizes={SIZES} width="640" height="800" alt={product.material ? `${product.nombre}, ${product.categoria.toLowerCase()} en ${product.material.toLowerCase()}` : product.nombre} label={product.imagen ? product.categoria : 'Foto pronto'} loading="lazy" decoding="async"
             className={`absolute inset-0 h-full w-full object-cover transition-[transform,opacity] duration-700 ease-out-quart [@media(hover:hover)]:group-hover:scale-[1.04] ${second ? '[@media(hover:hover)]:group-hover:opacity-0' : ''} ${product.agotado ? 'grayscale-[.6]' : ''}`}
           />
           {second && (

@@ -102,7 +102,7 @@ function Gallery({ product }) {
       >
         {imgs.map((u, k) => (
           <div key={u + k} className="relative h-full w-full flex-none cursor-zoom-in" onClick={() => setZoom(true)}>
-            <SafeImg src={thumb(u, 1400)} alt={`${product.nombre}, foto ${k + 1}`} label={product.categoria} loading={k ? 'lazy' : 'eager'} className="absolute inset-0 h-full w-full object-cover text-2xl" />
+            <SafeImg src={thumb(u, 1400)} alt={`${product.nombre}, foto ${k + 1}`} label={product.imagen ? product.categoria : 'Foto pronto'} loading={k ? 'lazy' : 'eager'} className="absolute inset-0 h-full w-full object-cover text-2xl" />
           </div>
         ))}
       </div>
