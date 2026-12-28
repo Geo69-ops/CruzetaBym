@@ -74,11 +74,11 @@ export default function Navbar({ canShowroom = true }) {
 
   const viewToggle = (
               <div className="flex rounded-full border border-line p-0.5" role="group" aria-label="Vista">
-                <button onClick={() => switchView('showroom')} aria-pressed={view === 'showroom'} className={seg(view === 'showroom')}>
-                  <CubeIcon /><span className="hidden lg:inline">Showroom 3D</span>
+                <button onClick={() => switchView('showroom')} aria-label="Ver con la espiral 3D de fondo" aria-pressed={view === 'showroom'} className={seg(view === 'showroom')}>
+                  <CubeIcon /><span className="hidden lg:inline">Con espiral</span>
                 </button>
-                <button onClick={() => switchView('grid')} aria-pressed={view === 'grid'} className={seg(view === 'grid')}>
-                  <GridIcon /><span className="hidden lg:inline">Catálogo</span>
+                <button onClick={() => switchView('grid')} aria-label="Ver con fondo liso" aria-pressed={view === 'grid'} className={seg(view === 'grid')}>
+                  <GridIcon /><span className="hidden lg:inline">Fondo liso</span>
                 </button>
               </div>
   )

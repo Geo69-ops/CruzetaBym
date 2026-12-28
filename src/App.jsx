@@ -69,9 +69,10 @@ export default function App() {
         </SafeBoundary>
       )}
       <main>
-        {immersive ? <Stage products={products} /> : <EditorialHero products={products} />}
-        {/* El catálogo va justo después de la espiral: elegir una pieza no obliga a bajar lejos */}
-        <Catalog products={products} status={status} />
+        {/* El catálogo es la pieza central: portada corta y la espiral 3D gira detrás de las piezas */}
+        {immersive
+          ? <Stage products={products}><Catalog products={products} status={status} immersive /></Stage>
+          : <><EditorialHero products={products} /><Catalog products={products} status={status} /></>}
         <Ticker />
         <Reels products={products} />
         <Collections products={products} />

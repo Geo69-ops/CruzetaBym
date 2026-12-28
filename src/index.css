@@ -93,6 +93,12 @@
   .no-scrollbar::-webkit-scrollbar { display: none; }
 
   /* Fondo de las secciones: marfil con resplandores dorados muy suaves */
+  /* Catálogo sobre la espiral 3D: velo marfil, más denso donde hay texto suelto */
+  .spiral-veil {
+    background: linear-gradient(180deg,
+      transparent 0, rgba(250, 247, 240, .72) 110px, rgba(250, 247, 240, .72) 380px,
+      rgba(250, 247, 240, .44) 620px, rgba(250, 247, 240, .44) calc(100% - 420px), #FAF7F0 100%);
+  }
   .luxe-bg {
     background:
       radial-gradient(60% 50% at 12% 0%, rgba(233, 208, 138, .22), transparent 70%),
@@ -119,11 +125,10 @@ button:not(:disabled):active, a.btn:active, .chip:active, [data-press]:active {
 
 /* Overlay del viaje 3D: animado por --p (solo transform/opacity) */
 .hero-fade {
-  opacity: clamp(0, calc(1 - var(--p) * 7.5), 1);
-  transform: translate3d(0, calc(var(--p) * -320px), 0);
+  opacity: clamp(0, calc(1 - var(--p, 0) * 4.6), 1);
+  transform: translate3d(0, calc(var(--p, 0) * -120px), 0);
   will-change: transform, opacity;
 }
-.progress-bar { transform: scaleX(var(--p)); transform-origin: left; will-change: transform; }
 
 /* Brillantina CSS para secciones sin WebGL */
 @keyframes cbm-twinkle { 0%, 100% { opacity: .15; transform: scale(.6); } 50% { opacity: .9; transform: scale(1); } }

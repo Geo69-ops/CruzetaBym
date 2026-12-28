@@ -3,8 +3,7 @@ import { Canvas } from '@react-three/fiber'
 import { PerformanceMonitor, useProgress } from '@react-three/drei'
 import { AnimatePresence, motion } from 'framer-motion'
 import Scene from './Scene'
-import { scrollState, interaction } from './journey'
-import { useUI } from '../../store/ui'
+import { scrollState } from './journey'
 import { useIsMobile, useReducedMotion } from '../../hooks/useMedia'
 import { useShowroomPieces, pickHeroProduct } from '../../hooks/useShowroomPieces'
 
@@ -69,11 +68,6 @@ export default function Showroom({ products }) {
         frameloop={running ? 'always' : 'never'}
         camera={{ position: [0, 0.35, 7.2], fov: 34, near: 0.1, far: 60 }}
         gl={{ antialias: true, powerPreference: 'high-performance', alpha: false }}
-        onPointerMissed={() => {
-          if (interaction.moved > 8) return
-          const ui = useUI.getState()
-          if (ui.phase === 'rotunda' && ui.focusedId) ui.setFocused(null)
-        }}
         style={{ position: 'fixed', inset: 0, zIndex: 0, touchAction: 'pan-y', visibility: running ? 'visible' : 'hidden' }}
         aria-hidden="true"
       >

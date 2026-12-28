@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { useThree } from '@react-three/fiber'
-import { useCursor } from '@react-three/drei'
 import { toDirectImageUrl } from '../../utils/drive'
-import { CARD_W, CARD_H, interaction } from './journey'
+import { CARD_W, CARD_H } from './journey'
 
 // Plano 4:5 con curvatura cilíndrica sutil (bordes hacia el espectador)
 export function curvedPlane(w, h, bend = 0.1, seg = 24) {
@@ -86,28 +85,19 @@ function useCardTexture(url, label) {
 }
 
 /**
- * Nodo de producto: tarjeta curva con la fotografía real + marco metálico especular.
+ * Nodo de producto (decorativo, detrás del catálogo): tarjeta curva con la fotografía real + marco metálico especular.
  * La pose la escribe el controlador de Scene en cada frame (sin re-renders).
  */
-export default function CardNode({ product, index, geo, register, onSelect }) {
+export default function CardNode({ product, index, geo, register }) {
   const photoMat = useRef(null)
   const url = product.imagen ? toDirectImageUrl(product.imagen, typeof window !== 'undefined' && window.innerWidth < 768 ? 820 : 1200) : ''
   const tex = useCardTexture(url, product.categoria)
   // El shader se compiló sin mapa mientras cargaba: forzar recompilación al llegar la foto
   useEffect(() => { if (photoMat.current) photoMat.current.needsUpdate = true }, [tex])
-  const [hovered, setHovered] = useState(false)
-  useCursor(hovered)
 
   return (
     <group
       ref={(g) => register(index, 'group', g)}
-      onClick={(e) => {
-        e.stopPropagation()
-        if (e.delta > 8 || interaction.moved > 8) return
-        onSelect(product.id)
-      }}
-      onPointerOver={(e) => { e.stopPropagation(); setHovered(true) }}
-      onPointerOut={() => setHovered(false)}
     >
       {/* Marco: latón oscurecido que se enciende al pasar por el punto focal */}
       <mesh geometry={geo.frame} position-z={-0.012}>

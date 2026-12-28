@@ -16,7 +16,7 @@ npm run build    # genera /dist
 | `WHATSAPP_NUMBER` | `57` + celular, sin `+` ni espacios. Ej: `573001234567` |
 | `INSTAGRAM_URL` / `INSTAGRAM_HANDLE` | Perfil real |
 | `ELFSIGHT_APP_ID` | ID del widget Elfsight (vacío = solo botón) |
-| `SHOWROOM.maxPieces` | Piezas en la vitrina giratoria (default 7) |
+| `SHOWROOM.maxPieces` | Piezas en la espiral de fondo |
 | `SHOWROOM.envPreset` | `null` = luces de estudio locales · `'studio'`/`'apartment'` = HDR por CDN |
 
 ## 2. Conectar el Google Sheet
@@ -73,10 +73,10 @@ src/
   store/ui.js                ← categoría, vista, foco, modales
   components/
     Navbar, Ticker, Catalog, ProductCard, ProductDetail,
-    ProductSheet, CartDrawer, Instagram, Footer, EditorialHero
+    CartDrawer, Instagram, Footer, EditorialHero
     three/
-      Showroom.jsx           ← Canvas, overlay, selector, pausa fuera de pantalla
-      Scene.jsx              ← galería, vitrina giratoria, cámara (damping)
+      Showroom.jsx           ← Canvas, pausa fuera de pantalla
+      Scene.jsx              ← pieza de portada, espiral, cámara (damping)
       pieces.jsx             ← GLB Draco / placeholders / marco con foto
       ModelViewer.jsx        ← visor 3D del modal
 ```
@@ -87,15 +87,16 @@ src/
 - `frameloop` se detiene cuando el showroom sale de pantalla; DPR adaptativo.
 - Sombras de contacto horneadas (sin render extra).
 - Sin WebGL → vista Catálogo automática. `prefers-reduced-motion` desactiva flotación, autogiro y transiciones.
-- Teclado: ← → navega piezas, Esc cierra.
+- Teclado: Esc cierra las ventanas.
 
-## Viaje 3D (scroll: Hero → Hélice → Rotonda)
+## Espiral 3D de fondo
 
-- **Lienzo único y fijo** (`src/components/three/Showroom.jsx`) detrás del documento. Se pausa cuando el recorrido sale de pantalla o la pestaña se oculta.
-- **Recorrido**: `src/components/Stage.jsx` es una sección de `SHOWROOM.stageScreens` pantallas de alto con un overlay sticky (hero, HUD de la hélice, controles de la rotonda).
-- **Scroll sin re-renders**: `Scene.jsx` lee `window.scrollY` dentro de `useFrame`, lo amortigua con `THREE.MathUtils.damp` y escribe la variable CSS `--p` directamente en el DOM. React solo se entera al cambiar de acto (`useUI.phase`) o de pieza al frente (`useUI.activeId`).
-- **Actos** (`src/components/three/journey.js`): I `0–0.18` pieza destacada · II `0.18–0.75` hélice paramétrica · III `0.75–1` convergencia a la rotonda (arrastre con inercia, clic para centrar en el pedestal, giro automático en reposo).
-- **Piezas**: las mismas del catálogo (categoría activa, destacados primero, máx. `SHOWROOM.maxPieces`), con su fotografía real como textura.
+- **Lienzo único y fijo** (`src/components/three/Showroom.jsx`) detrás de la portada y del catálogo. Se pausa al pasar el catálogo o si la pestaña se oculta.
+- **Recorrido**: `src/components/Stage.jsx` envuelve la portada corta y `Catalog`. La espiral no agrega scroll: avanza mientras se mira el catálogo y se vuelve a medir al filtrar.
+- **Scroll sin re-renders**: `Scene.jsx` lee `window.scrollY` dentro de `useFrame`, lo amortigua y escribe la variable CSS `--p` en la portada.
+- **Tramos** (`src/components/three/journey.js`): `0–0.26` portada · `0.26–1` espiral detrás del catálogo.
+- **Legibilidad**: el velo `.spiral-veil` (`src/index.css`) regula cuánto se ve la espiral.
+- **Piezas**: las mismas del catálogo (categoría activa, destacados primero, máx. `SHOWROOM.maxPieces`). Son decorativas: no reciben clics.
 
 ## Fotos de producto
 

@@ -4,7 +4,6 @@ import { Float, useCursor } from '@react-three/drei'
 import * as THREE from 'three'
 import ShadowBlob from './ShadowBlob'
 import { ProductObject } from './pieces'
-import { interaction } from './journey'
 
 const damp = THREE.MathUtils.damp
 
@@ -42,7 +41,7 @@ const HeroPiece = forwardRef(function HeroPiece({ product, reduced, onSelect }, 
         ref={tilt}
         onClick={(e) => {
           e.stopPropagation()
-          if (e.delta > 8 || interaction.moved > 8) return
+          if (e.delta > 8) return
           onSelect?.(product.id)
         }}
         onPointerOver={(e) => { e.stopPropagation(); setHovered(true) }}

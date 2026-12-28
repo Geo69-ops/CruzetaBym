@@ -43,7 +43,7 @@ export default function ProductCard({ product, index = 0 }) {
       viewport={{ once: true, margin: '-40px' }}
       transition={{ duration: 0.55, delay: (index % 4) * 0.05, ease: [0.23, 1, 0.32, 1] }}
       data-product={product.id}
-      className="group flex flex-col rounded-panel"
+      className="group flex flex-col rounded-panel border border-gold/20 bg-surface p-2 shadow-[0_18px_40px_-28px_rgba(90,68,24,.45)] md:p-2.5"
     >
       <button
         onClick={() => openDetail(product.id)}
@@ -84,7 +84,7 @@ export default function ProductCard({ product, index = 0 }) {
           </p>
         )}
       </div>
-      <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <div className="mt-auto grid grid-cols-1 gap-2 pt-3 sm:grid-cols-2">
         <button onClick={onAdd} disabled={product.agotado} className="btn btn-solid btn-sm">{product.agotado ? 'Agotado' : product.colores?.length ? 'Elegir color' : 'Agregar'}</button>
         <button onClick={() => openDetail(product.id)} className="btn btn-ghost btn-sm hidden sm:inline-flex">Ver detalle</button>
       </div>

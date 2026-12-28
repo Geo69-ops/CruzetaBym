@@ -5,7 +5,6 @@ import { scrollPad, scrollToEl } from '../components/ScrollFx'
 // donde están los botones de compra, y la resaltamos un momento.
 export function goToCatalog(id) {
   const ui = useUI.getState()
-  ui.setFocused(null)
   const find = () => document.querySelector(`[data-product="${CSS.escape(id)}"]`)
   // Si la categoría activa oculta la pieza, se vuelve a "Todos"
   if (!find()) { ui.setQuery(''); ui.setCategory('Todos') }
