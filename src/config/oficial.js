@@ -2,7 +2,7 @@
 // WHATSAPP_NUMBER (store.js) es el dato visible y también un cebo: si alguien lo cambia, no coincide
 // con SELLO, la compilación se detiene, la tienda sigue usando el número sellado y avisa. Para cambiar el número de verdad:
 // store.js + SELLO = (57...).toString(36) + propiedad WHATSAPP_OFICIAL en Apps Script.
-import { WHATSAPP_NUMBER, STORE_NAME } from './store.js'
+import { EMAIL, WHATSAPP_NUMBER, STORE_NAME } from './store.js'
 
 const SELLO = '7b8hjjzv'
 export const NUMERO = String(parseInt(SELLO, 36))
@@ -18,6 +18,20 @@ export const sitioOficial = (host = '') => !host || SITIOS.some((r) => r.test(ho
 
 // Dónde puede ir incrustada la tienda (Google Sites usa googleusercontent.com)
 export const marcoOficial = (host = '') => sitioOficial(host) || host === 'sites.google.com' || host.endsWith('.googleusercontent.com')
+
+/** Adónde puede salir un visitante desde la tienda: el propio sitio, el WhatsApp oficial, su Instagram y su correo. */
+export function salidaPermitida(href = '', origen = '') {
+  let u
+  try { u = new URL(href, origen || 'https://www.cruzetabym.com') } catch { return false }
+  if (u.protocol === 'mailto:') return u.pathname.toLowerCase() === EMAIL
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return false
+  if (u.username || u.password) return false
+  if (u.origin === origen) return true
+  if (u.protocol !== 'https:') return false
+  if (/^(www\.)?cruzetabym\.com$/.test(u.hostname)) return true
+  if (u.hostname === 'wa.me') return !enlaceAjeno(href)
+  return /^(www\.)?instagram\.com$/.test(u.hostname) && /^\/cruzetabym\/?$/.test(u.pathname)
+}
 
 /** ¿Es un enlace de WhatsApp hacia alguien que no es la tienda? */
 export function enlaceAjeno(href = '') {

@@ -42,6 +42,7 @@ function numerosAjenos_(texto, oficial) {
   while ((m = r.exec(texto))) if (m[1] !== oficial) malos++;
   r = /(?:^|[^\d.])\+?(57[\s-]?3\d{2}[\s-]?\d{3}[\s-]?\d{4})(?!\d)/g;
   while ((m = r.exec(texto))) if (m[1].replace(/\D/g, '') !== oficial) malos++;
+  if (/\/\/(wa\.link|walink\.co|bit\.ly|tinyurl\.com|t\.me|linktr\.ee|cutt\.ly|chat\.whatsapp\.com)\/|wa\.me\/(message|qr)\//i.test(texto)) malos++;
   return malos;
 }
 

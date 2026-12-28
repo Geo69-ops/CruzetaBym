@@ -2,7 +2,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { WHATSAPP_NUMBER, PHONE_DISPLAY } from '../src/config/store.js'
-import { NUMERO, sitioOficial, waUrl, enlaceAjeno } from '../src/config/oficial.js'
+import { NUMERO, sitioOficial, waUrl, enlaceAjeno, salidaPermitida } from '../src/config/oficial.js'
 import { contactoAjeno, cleanRows } from '../src/services/catalogRules.js'
 import { FALLBACK_PRODUCTS } from '../src/config/store.js'
 import { revisarTexto } from '../scripts/verificar-oficial.mjs'
@@ -30,6 +30,13 @@ test('un contacto escrito en la hoja no llega a la tienda', () => {
 })
 test('la compilación se detiene si aparece otro número', () => {
   assert.deepEqual(revisarTexto(`a https://wa.me/${NUMERO} +57 300 694 9627 3266489909`), []); assert.equal(revisarTexto(`x wa.me/${MALO}`).length, 1); assert.equal(revisarTexto('tel +57 311 111 1111').length, 1)
+})
+
+test('botón: solo sale a destinos de la marca', () => {
+  const O = 'https://geo69-ops.github.io'
+  for (const u of [waUrl('x'), 'https://www.instagram.com/cruzetabym', 'mailto:cruzetabym@gmail.com', '#catalogo', O + '/CruzetaBym/politica-de-datos.html', 'https://www.cruzetabym.com/']) assert.ok(salidaPermitida(u, O), u)
+  for (const u of ['https://malo.test/wa', `https://wa.me/${MALO}`, 'https://wa.link/abc', 'https://bit.ly/x', 'https://instagram.com/cruzetabym_ventas', 'mailto:otro@malo.test', 'javascript:alert(1)', 'data:text/html,x', 'tel:+573111111111', `https://wa.me@malo.test/${NUMERO}`, `http://wa.me/${NUMERO}`, 'https://cruzetabym.com.malo.test']) assert.ok(!salidaPermitida(u, O), u)
+  assert.ok(revisarTexto('<a class="x" href="https://malo.test/wa">').length); assert.ok(revisarTexto('"https://wa.link/abc"').length); assert.deepEqual(revisarTexto(`<a href="/CruzetaBym/">a</a><a href="${waUrl('a b')}">`), [])
 })
 
 const web = (n = NUMERO, extra = '') => ({

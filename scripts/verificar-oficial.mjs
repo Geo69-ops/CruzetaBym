@@ -3,13 +3,19 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { NUMERO, NUMERO_INTACTO } from '../src/config/oficial.js'
+import { NUMERO, NUMERO_INTACTO, salidaPermitida } from '../src/config/oficial.js'
+
+const SITIO = 'https://geo69-ops.github.io'
 
 export function revisarTexto(t) {
   const malos = new Set()
   for (const m of t.matchAll(/(?:wa\.me\/|whatsapp\.com\/send\/?\?phone=|whatsapp:\/\/send\?phone=)\+?(\d{6,})/gi)) if (m[1] !== NUMERO) malos.add(m[1])
   for (const m of t.matchAll(/(?<![\d.])\+?57[\s-]?3\d{2}[\s-]?\d{3}[\s-]?\d{4}(?!\d)/g)) if (m[0].replace(/\D/g, '') !== NUMERO) malos.add(m[0].replace(/\D/g, ''))
   for (const m of t.matchAll(/mailto:([\w.+-]+@[\w.-]+)/gi)) if (m[1].toLowerCase() !== 'cruzetabym@gmail.com') malos.add('correo')
+  // Atajos que esconden el destino, y enlaces de WhatsApp sin número
+  if (/\/\/(wa\.link|walink\.co|bit\.ly|tinyurl\.com|t\.me|linktr\.ee|cutt\.ly|chat\.whatsapp\.com)\/|wa\.me\/(message|qr)\//i.test(t)) malos.add('atajo')
+  // En las páginas, cada enlace debe salir a un destino permitido
+  for (const m of t.matchAll(/<a\b[^>]*?\shref="([^"]+)"/gi)) if (!salidaPermitida(m[1].replace(/&amp;/g, '&'), SITIO)) malos.add('enlace')
   return [...malos]
 }
 
