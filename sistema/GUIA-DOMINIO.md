@@ -25,9 +25,22 @@ Desde aquí, cada publicación y cada cambio de la hoja (revisión cada hora) ll
 **Volver atrás:** pon otra vez la nube de `www` en gris. El dominio vuelve a Google Sites. Por eso no se borra el sitio de Google hasta que pase un mes estable.
 
 ## Etapa 3. Justo después
-1. En Apps Script, propiedad `WEB_URL` = `https://www.cruzetabym.com/`. Ejecuta `aprobarWeb`.
+1. En Apps Script ejecuta **`pasarAlDominio`**. Cambia los enlaces de fotos de la hoja y vigila la web del dominio. Si el dominio aún no muestra la tienda, se niega y no cambia nada.
 2. En GitHub, variable `VITE_CANONICO` = `https://www.cruzetabym.com`. La copia de GitHub Pages dirá a Google que la original es la del dominio. No la crees antes del cambio.
 3. En [Search Console](https://search.google.com/search-console), agrega `cruzetabym.com` como *dominio*, verifica con el registro TXT y envía `https://www.cruzetabym.com/sitemap.xml`.
 4. Haz un pedido de prueba desde el celular.
 
 No actives *Bot Fight Mode* sin probar: puede impedir que Apps Script vigile la web.
+
+## Etapa 4. Volver privado el repositorio
+**Nunca antes de la etapa 3.** Con GitHub gratis, al volverlo privado se apaga GitHub Pages: la tienda dentro de Google Sites y los enlaces `geo69-ops.github.io` dejan de funcionar. Por eso, desde aquí ya no se puede volver a Google Sites solo con la nube gris.
+
+1. Espera unos días con el dominio estable y con pedidos llegando.
+2. Los enlaces antiguos que hayas compartido (Instagram, chats) deben apuntar a `www.cruzetabym.com`.
+3. GitHub → **Actions → Deploy a GitHub Pages → ⋯ → Disable workflow**.
+4. GitHub → **Settings → General → Danger Zone → Change visibility → Make private**.
+5. Lanza **Actions → Publicar en Cloudflare → Run workflow** y comprueba que termina en verde.
+
+En privado, GitHub gratis incluye un cupo mensual de Actions; sin tarjeta registrada, al agotarse se detiene y no cobra. La revisión de cada hora gasta parte: míralo en **Settings → Billing** la primera semana.
+
+El código que ya fue público pudo haber sido copiado, y el de la web siempre se puede ver desde el navegador. Lo que se protege son el historial, las pruebas y los scripts del sistema.

@@ -99,6 +99,24 @@ function aprobarWeb() {
   console.log(revisarWeb_(true) ? 'Versión aprobada. Te avisaré si cambia.' : 'NO aprobada: la web no respondió o tiene un WhatsApp que no es el oficial.');
 }
 
+/** Una sola vez, cuando www.cruzetabym.com ya muestre la tienda y ANTES de volver privado el repositorio: cambia los enlaces de fotos y la dirección vigilada. */
+function pasarAlDominio() {
+  var nueva = 'https://www.cruzetabym.com/', lista = false, n = 0;
+  try { lista = !!JSON.parse(traer_([nueva + 'rutas.json'])[0]).catalogo; } catch (err) { /* todavía es Google Sites */ }
+  if (!lista) throw new Error('El dominio todavía no muestra la tienda: no se cambió nada.');
+  conCandado_(function () {
+    var cat = tabla_(abrir_('SI_Publico'), 'Catalogo');
+    cat.filas.forEach(function (p) {
+      var cambios = {};
+      Object.keys(p).forEach(function (c) { if (typeof p[c] === 'string' && p[c].indexOf(WEB) >= 0) { cambios[c] = p[c].split(WEB).join(nueva); n++; } });
+      if (Object.keys(cambios).length) poner_(cat, p, cambios);
+    });
+  });
+  PropertiesService.getScriptProperties().setProperty('WEB_URL', nueva);
+  console.log(n + ' enlaces pasados al dominio.');
+  aprobarWeb();
+}
+
 /* ---------- Señales que manda la tienda (o una copia de ella) ---------- */
 /** Cualquiera puede llamar aquí: solo se acepta un nombre de sitio, y hay tope por hora. */
 function recibirSenal_(p) {

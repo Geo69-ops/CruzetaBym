@@ -26,7 +26,8 @@ jobs:
     env:
       VITE_SHEET_CSV_URL: ${{ vars.VITE_SHEET_CSV_URL || 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSMi_OJ8fuvZWLjr6DALJ52PkeCsLNBgzHE_BslgDixkNX0eDlqS1nOTvOX8-9zzAmNgk-8tc3VIRL3/pub?gid=0&single=true&output=csv' }}
       VITE_SITE_URL: https://www.cruzetabym.com
-      VITE_ALERTAS_URL: ${{ vars.VITE_ALERTAS_URL }}
+      VITE_LEADS_URL: ${{ vars.VITE_LEADS_URL || 'https://script.google.com/macros/s/AKfycbwvw5qVKd_GQ93velbC690gXsdj2ZBrhwt3kfOl_KGaniw6n-EbUq7NrYB3kJD2PwZp/exec' }}
+      VITE_ALERTAS_URL: ${{ vars.VITE_ALERTAS_URL || 'https://script.google.com/macros/s/AKfycbwvw5qVKd_GQ93velbC690gXsdj2ZBrhwt3kfOl_KGaniw6n-EbUq7NrYB3kJD2PwZp/exec' }}
       EXIGIR_HOJA: 'si'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -60,15 +61,12 @@ jobs:
         with:
           name: tienda
           path: dist
-          retention-days: 3
+          retention-days: 1
 
   deploy:
     needs: build
     if: needs.build.outputs.cambio != 'false'
     runs-on: ubuntu-latest
-    environment:
-      name: cloudflare
-      url: https://www.cruzetabym.com/
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:

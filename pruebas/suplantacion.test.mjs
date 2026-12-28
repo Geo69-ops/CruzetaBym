@@ -95,3 +95,12 @@ test('dentro de Google Sites en el dominio oficial no advierte; en un sitio ajen
   assert.equal(marcoAjeno(['https://www.gstatic.com', 'https://www.cruzetabym.com']), ''); assert.equal(marcoAjeno(['https://1-atari-embeds.googleusercontent.com', 'https://sites.google.com']), ''); assert.equal(marcoAjeno([]), ''); assert.equal(marcoAjeno(undefined), '')
   assert.equal(marcoAjeno(['https://malo.test']), 'malo.test'); assert.equal(marcoAjeno(['https://www.gstatic.com', 'https://malo.test']), 'malo.test'); assert.equal(marcoAjeno(['https://www.cruzetabym.com', 'https://malo.test']), 'malo.test'); assert.ok(marcoAjeno(['null']))
 })
+test('pasarAlDominio: no toca nada hasta que el dominio muestre la tienda; después cambia los enlaces y vigila el dominio', () => {
+  const V = 'https://geo69-ops.github.io/CruzetaBym/', D = 'https://www.cruzetabym.com/', s = lista(), cat = () => s.pub.filas('Catalogo')
+  const ver = () => JSON.stringify(cat()), antes = ver(); assert.ok(antes.includes(V))
+  assert.throws(() => s.ctx.pasarAlDominio(), /no se cambió nada/)
+  s.web.paginas[D + 'rutas.json'] = '<html>Google Sites</html>'; assert.throws(() => s.ctx.pasarAlDominio(), /no se cambió nada/); assert.equal(ver(), antes); assert.ok(!s.props.WEB_URL)
+  s.web.paginas = Object.fromEntries(Object.entries(web()).map(([k, v]) => [k.replace(V, D), v.replaceAll(V, D).replaceAll('/CruzetaBym/', '/')])); s.web.paginas[D + 'rutas.json'] = '{"catalogo":"abc"}'
+  s.ctx.pasarAlDominio(); assert.equal(ver(), antes.replaceAll(V, D)); assert.equal(s.props.WEB_URL, D)
+  s.ctx.pasarAlDominio(); assert.equal(ver(), antes.replaceAll(V, D))
+})
