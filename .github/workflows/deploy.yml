@@ -17,15 +17,15 @@ concurrency:
 
 jobs:
   build:
-    if: github.event_name != 'schedule' || vars.VITE_SHEET_CSV_URL != ''
     runs-on: ubuntu-latest
     outputs:
       cambio: ${{ steps.catalogo.outputs.cambio }}
     env:
-      VITE_SHEET_CSV_URL: ${{ vars.VITE_SHEET_CSV_URL }}
+      # Pestaña Catalogo publicada como CSV: es pública y de solo lectura. La variable, si existe, la reemplaza.
+      VITE_SHEET_CSV_URL: ${{ vars.VITE_SHEET_CSV_URL || 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSMi_OJ8fuvZWLjr6DALJ52PkeCsLNBgzHE_BslgDixkNX0eDlqS1nOTvOX8-9zzAmNgk-8tc3VIRL3/pub?gid=0&single=true&output=csv' }}
       VITE_SITE_URL: ${{ vars.VITE_SITE_URL }}
       VITE_ALERTAS_URL: ${{ vars.VITE_ALERTAS_URL }}
-      EXIGIR_HOJA: ${{ vars.VITE_SHEET_CSV_URL }}
+      EXIGIR_HOJA: 'si'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:

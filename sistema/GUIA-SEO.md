@@ -43,7 +43,7 @@ No se ha tocado el dominio. Este es el orden cuando des la aprobación:
 Para volver atrás, devuelve `www` a `ghs.googlehosted.com`. No borres el Google Sites hasta que la web nueva lleve un mes estable.
 
 ## Precios al día
-GitHub revisa la hoja cada hora y solo rehace las páginas si algo cambió. Necesita la variable `VITE_SHEET_CSV_URL` (Settings → Secrets and variables → Actions → Variables). GitHub puede retrasar esa tarea, y la apaga tras 60 días sin actividad en un repositorio público: se reactiva en la pestaña Actions.
+GitHub revisa la hoja cada hora y solo rehace las páginas si algo cambió. El enlace CSV está en `.github/workflows/deploy.yml`; la variable `VITE_SHEET_CSV_URL` de GitHub, si la creas, lo reemplaza. GitHub puede retrasar esa tarea, y la apaga tras 60 días sin actividad en un repositorio público: se reactiva en la pestaña Actions.
 
 La tienda lee la hoja al abrirse. Entre un cambio y la siguiente revisión, la página de una pieza puede mostrar el precio anterior.
 
