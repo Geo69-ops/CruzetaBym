@@ -25,6 +25,8 @@ jobs:
       VITE_SHEET_CSV_URL: ${{ vars.VITE_SHEET_CSV_URL || 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSMi_OJ8fuvZWLjr6DALJ52PkeCsLNBgzHE_BslgDixkNX0eDlqS1nOTvOX8-9zzAmNgk-8tc3VIRL3/pub?gid=0&single=true&output=csv' }}
       # Cuando el dominio ya muestre la tienda: https://www.cruzetabym.com. Google sabrá que esta es la copia
       VITE_CANONICO: ${{ vars.VITE_CANONICO }}
+      # Registro de pedidos en SI_Privado: dirección /exec de Apps Script. Vacía = solo WhatsApp
+      VITE_LEADS_URL: ${{ vars.VITE_LEADS_URL }}
       VITE_ALERTAS_URL: ${{ vars.VITE_ALERTAS_URL }}
       EXIGIR_HOJA: 'si'
     steps:

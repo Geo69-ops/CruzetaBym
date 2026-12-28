@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { montar } from '../sistema/pruebas/simulador.mjs'
+import { montar, solicitud } from '../sistema/pruebas/simulador.mjs'
 import { FALLBACK_PRODUCTS } from '../src/config/store.js'
 import { cleanRows, fotosDe } from '../src/services/catalogRules.js'
 import { fotoDe } from '../scripts/catalogo.mjs'
@@ -59,4 +59,7 @@ test('si una foto no se puede cerrar, avisa y reintenta; un catálogo vacío no 
 })
 test('SI_Privado abierta: se cierra sola, y si no se puede el aviso llega igual', () => {
   for (const falla of [false, true]) { const s = lista(); s.props.AUTO_CERRAR = 'si'; Object.assign(s.archivos.pri, { acceso: 'ANYONE_WITH_LINK', falla }); s.ctx.vigilar(); assert.equal(s.archivos.pri.acceso, falla ? 'ANYONE_WITH_LINK' : 'PRIVATE'); assert.match(JSON.stringify(s.eventos()), falla ? /No se pudo cerrar/ : /Se cerró el acceso/) }
+})
+test('si una pieza se ve en la tienda, su pedido se acepta: activo vacío cuenta como sí, "no" se rechaza', () => {
+  for (const [v, ok] of [['', true], ['si', true], ['no', false]]) { const s = lista(), x = solicitud(), id = x.items[0].id_producto; celda(s, id, 'activo', v); assert.equal(s.enviar(x).ok, ok, v); assert.equal(cleanRows([{ id, nombre: 'A', categoria: 'Bolsos', activo: v }]).length === 1, ok, v) }
 })

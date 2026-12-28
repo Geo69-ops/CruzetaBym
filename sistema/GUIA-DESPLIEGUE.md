@@ -31,7 +31,7 @@ El instalador crea lo demás: `SI_Seguridad` (bitácora, en archivo aparte), la 
 Elige la función `instalar` y pulsa **Ejecutar**. Google pedirá permisos sobre hojas, Drive, correo y disparadores. El registro debe decir `Productos en Catalogo: 27 de 27` y `Acceso correcto`. Se puede repetir: no toca datos existentes.
 
 ## 4. Publicar la captura
-**Implementar → Nueva implementación → Aplicación web**. Ejecutar como: **Yo**. Acceso: **Cualquier persona**. Copia la dirección que termina en `/exec` en `LEADS_URL` de `src/config/store.js`.
+**Implementar → Nueva implementación → Aplicación web**. Ejecutar como: **Yo**. Acceso: **Cualquier persona**. Copia la dirección que termina en `/exec`. Para encender el registro en la web, créala en GitHub como variable `VITE_LEADS_URL` (Settings → Secrets and variables → Actions → Variables), solo después de probar con pedidos `DEMO`, completar la política de datos y ejecutar `activarModoReal`. Sin esa variable, los pedidos van solo por WhatsApp.
 
 Al cambiar el código: **Gestionar implementaciones → Editar → Nueva versión**, para conservar la misma dirección.
 

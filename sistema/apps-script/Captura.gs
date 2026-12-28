@@ -155,7 +155,7 @@ function registrar_(x) {
     lineas = x.items.map(function (it, i) {
       var p = buscar_(catalogo, 'id', it.id_producto);
       if (!p) throw fallo_('solicitud_invalida', 'producto_inexistente', 'ID: ' + it.id_producto + '.');
-      if (!esSi_(p.activo)) throw fallo_('solicitud_invalida');
+      if (String(p.activo).trim() !== '' && !esSi_(p.activo)) throw fallo_('solicitud_invalida');
       var precio = precio_(p.precio);
       return {
         id_detalle: x.id + '-' + (i + 1), id_solicitud: x.id, id_producto: it.id_producto, cantidad: it.cantidad,
