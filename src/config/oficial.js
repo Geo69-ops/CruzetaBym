@@ -19,6 +19,18 @@ export const sitioOficial = (host = '') => !host || SITIOS.some((r) => r.test(ho
 // Dónde puede ir incrustada la tienda (Google Sites usa googleusercontent.com)
 export const marcoOficial = (host = '') => sitioOficial(host) || host === 'sites.google.com' || host.endsWith('.googleusercontent.com')
 
+/**
+ * El sitio ajeno que muestra la tienda dentro de un marco, o '' si está en orden.
+ * Cuenta la página que el cliente visita (el último origen). Los marcos intermedios los pone Google Sites y cambian sin aviso.
+ */
+export function marcoAjeno(origenes = []) {
+  const visitada = [...origenes].at(-1)
+  if (!visitada) return ''
+  let host
+  try { host = new URL(visitada).hostname } catch { return 'desconocido' }
+  return marcoOficial(host) ? '' : host
+}
+
 /** Adónde puede salir un visitante desde la tienda: el propio sitio, el WhatsApp oficial, su Instagram y su correo. */
 export function salidaPermitida(href = '', origen = '') {
   let u

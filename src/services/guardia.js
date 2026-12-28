@@ -1,7 +1,7 @@
 // Guardia contra suplantación en el navegador: copias de la tienda, marcos ajenos y enlaces cambiados.
 // Solo avisa qué pasó y en qué sitio. Nunca envía datos del visitante.
 import { ALERTAS_URL } from '../config/store.js'
-import { NUMERO, enlaceAjeno, marcoOficial, salidaPermitida, sitioOficial, waUrl } from '../config/oficial.js'
+import { NUMERO, enlaceAjeno, marcoAjeno, salidaPermitida, sitioOficial, waUrl } from '../config/oficial.js'
 
 const enviadas = new Set()
 function senal(tipo, sitio) {
@@ -23,7 +23,7 @@ function advertir() {
 
 export function iniciarGuardia() {
   const host = location.hostname
-  const marco = [...(location.ancestorOrigins ?? [])].map((o) => { try { return new URL(o).hostname } catch { return '' } }).find((h) => !marcoOficial(h))
+  const marco = marcoAjeno(location.ancestorOrigins)
   if (!sitioOficial(host) || marco) { advertir(); senal('clon', marco || host) }
   // Cebo: el número en claro del HTML. Nada lo usa para vender; si cambió, alguien editó la página
   const meta = document.querySelector('meta[name="whatsapp"]')

@@ -2,7 +2,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { WHATSAPP_NUMBER, PHONE_DISPLAY } from '../src/config/store.js'
-import { NUMERO, sitioOficial, waUrl, enlaceAjeno, salidaPermitida } from '../src/config/oficial.js'
+import { NUMERO, sitioOficial, waUrl, enlaceAjeno, marcoAjeno, salidaPermitida } from '../src/config/oficial.js'
 import { contactoAjeno, cleanRows } from '../src/services/catalogRules.js'
 import { FALLBACK_PRODUCTS } from '../src/config/store.js'
 import { revisarTexto } from '../scripts/verificar-oficial.mjs'
@@ -90,3 +90,8 @@ test('dominios parecidos: avisa solo de los nuevos y dice si no hubo respuesta',
   s.reloj.extra = 2 * 3600e3; s.ctx.revisarDominios_(); uno(s, 'dominio_parecido', 'Alto')
 })
 test('las ventas normales siguen entrando', () => { const s = lista(); assert.ok(s.enviar(solicitud()).ok) })
+test('dentro de Google Sites en el dominio oficial no advierte; en un sitio ajeno sí', () => {
+  // Cadena real medida en www.cruzetabym.com/tienda el 28 de diciembre de 2026
+  assert.equal(marcoAjeno(['https://www.gstatic.com', 'https://www.cruzetabym.com']), ''); assert.equal(marcoAjeno(['https://1-atari-embeds.googleusercontent.com', 'https://sites.google.com']), ''); assert.equal(marcoAjeno([]), ''); assert.equal(marcoAjeno(undefined), '')
+  assert.equal(marcoAjeno(['https://malo.test']), 'malo.test'); assert.equal(marcoAjeno(['https://www.gstatic.com', 'https://malo.test']), 'malo.test'); assert.equal(marcoAjeno(['https://www.cruzetabym.com', 'https://malo.test']), 'malo.test'); assert.ok(marcoAjeno(['null']))
+})
