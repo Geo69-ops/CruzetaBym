@@ -1,11 +1,12 @@
 # Cruzeta by M — Tienda 3D (`cruzetabym.com`)
 
-React 18 + Vite 5 + Tailwind 3 · Three.js (`@react-three/fiber` + `drei`) · Framer Motion · Zustand (carrito persistente) · Google Sheets (CSV) como CMS · Pedido por WhatsApp · Hosting estático Cloudflare Pages. Costo: $0.
+React 18 + Vite 8 + Tailwind 3 · Three.js (`@react-three/fiber` + `drei`) · Framer Motion · Zustand (carrito persistente) · Google Sheets (CSV) como CMS · Pedido por WhatsApp · Hosting estático. Costo: $0.
 
 ```bash
-npm install
+npm ci
 npm run dev      # http://localhost:5173
-npm run build    # genera /dist
+npm run build    # genera /dist (lee la hoja si hay URL configurada)
+npm test         # reglas del catálogo, función de Cloudflare y Apps Script
 ```
 
 ## 1. Configuración (`src/config/store.js`)
@@ -47,19 +48,11 @@ Fallback 3D en cascada: `.glb` → placeholder → marco con foto → geometría
 - Comprimir con Draco: `npx gltf-pipeline -i in.glb -o out.glb --draco.compressionLevel 10` (objetivo < 2 MB).
 - El tamaño se normaliza automáticamente (~1.1 u de alto, apoyado sobre el pedestal).
 
-## 4. Desplegar en Cloudflare Pages
+## 4. Desplegar
 
-1. Subir el proyecto a GitHub:
-   ```bash
-   git init && git add . && git commit -m "Cruzeta by M"
-   git branch -M main
-   git remote add origin https://github.com/USUARIO/cruzetabym.git
-   git push -u origin main
-   ```
-2. Cloudflare Dashboard → **Workers & Pages → Create → Pages → Connect to Git** → elegir el repo.
-3. Build settings: Framework preset **Vite** · Build command `npm run build` · Output `dist` · Variable `NODE_VERSION=20`.
-4. **Custom domains** → `cruzetabym.com` y `www.cruzetabym.com` (si el DNS está en Cloudflare se configura solo; si no, crear CNAME a `<proyecto>.pages.dev`).
-5. Cada `git push` a `main` redepliega automáticamente.
+- **Hoy:** cada `git push` a `main` publica en GitHub Pages. El flujo instala con `npm ci`, revisa vulnerabilidades y corre las pruebas; si algo falla, no publica.
+- **Siguiente:** Cloudflare Workers con archivos estáticos (`wrangler.jsonc`), que agrega cabeceras y la recepción segura de solicitudes. Pasos en [sistema/GUIA-DESPLIEGUE.md](sistema/GUIA-DESPLIEGUE.md).
+- Los túneles de prueba sirven siempre la versión compilada (`npm run preview`), nunca `npm run dev`.
 
 ## 5. Estructura
 
