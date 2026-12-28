@@ -13,6 +13,8 @@ export const GOOGLE_SHEET_CSV_URL = import.meta.env?.VITE_SHEET_CSV_URL ?? ''
 //    Registro de solicitudes: URL de la Web App de Apps Script (termina en /exec).
 //    Vacío = el pedido solo va por WhatsApp. Ver sistema/GUIA-DESPLIEGUE.md
 export const LEADS_URL = import.meta.env?.VITE_LEADS_URL ?? ''
+//    Clave pública del widget Turnstile (Cloudflare). Vacío = sin verificación. Va junto con LEADS_URL = '/api/solicitud'
+export const TURNSTILE_SITE_KEY = import.meta.env?.VITE_TURNSTILE_SITE_KEY ?? ''
 //    Fecha de la política de datos vigente: debe coincidir con public/politica-de-datos.html
 export const POLICY_VERSION = '2026-12-28'
 
@@ -44,7 +46,7 @@ export const NAV_GROUPS = {
   Bolsos: ['Bolsos', 'Mochilas'],
   Accesorios: ['Accesorios', 'Collares', 'Pulseras'],
   Straps: ['Straps'],
-  Casquettes: ['Casquetes'],
+  Casquettes: ['Casquettes'],
 }
 export const CATEGORIES = Object.keys(NAV_GROUPS)
 

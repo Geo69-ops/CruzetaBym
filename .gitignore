@@ -5,3 +5,6 @@ dist
 .claude/
 bun.lock
 bun.lockb
+.env
+.dev.vars*
+.wrangler/

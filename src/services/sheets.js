@@ -4,19 +4,10 @@ import { GOOGLE_SHEET_CSV_URL, FALLBACK_PRODUCTS, CACHE_TTL_MS } from '../config
 import { toDirectImageUrl } from '../utils/drive'
 import { RELIEFS } from '../config/reliefs'
 import { stripAccents } from '../utils/format'
+import { cleanRows, normalizeCategory, parsePrice, safeUrl, truthy } from './catalogRules'
 
-const CACHE_KEY = 'cbm_products_v7'
+const CACHE_KEY = 'cbm_products_v8'
 const PLACEHOLDER_KINDS = ['bolso', 'mochila', 'collar', 'pulsera', 'strap']
-
-const CATEGORY_MAP = {
-  bolso: 'Bolsos', bolsos: 'Bolsos',
-  mochila: 'Mochilas', mochilas: 'Mochilas',
-  collar: 'Collares', collares: 'Collares',
-  pulsera: 'Pulseras', pulseras: 'Pulseras',
-  strap: 'Straps', straps: 'Straps', correa: 'Straps', correas: 'Straps',
-  accesorio: 'Accesorios', accesorios: 'Accesorios', llavero: 'Accesorios', llaveros: 'Accesorios', rosario: 'Accesorios', rosarios: 'Accesorios',
-  casquete: 'Casquetes', casquetes: 'Casquetes', casquette: 'Casquetes', casquettes: 'Casquetes',
-}
 
 // Relieve 3D generado desde la foto (scripts/reliefs.py)
 export function reliefFor(id) {
@@ -26,27 +17,11 @@ export function reliefFor(id) {
   return { type: 'relief', color: `${base}.webp`, depth: `${base}-d.webp`, aspect }
 }
 
-const truthy = (v) => /^(si|sí|s|true|1|x|yes|y)$/i.test(String(v ?? '').trim())
-
-function parsePrice(v) {
-  let s = String(v ?? '').trim()
-  s = s.replace(/[.,]\d{1,2}$/, '') // quita decimales ",00"
-  const digits = s.replace(/[^\d]/g, '')
-  return digits ? parseInt(digits, 10) : 0
-}
-
 function parseStock(v) {
   const s = String(v ?? '').trim()
   if (s === '') return null // sin control de stock
   const n = parseInt(s.replace(/[^\d-]/g, ''), 10)
   return Number.isFinite(n) ? Math.max(0, n) : null
-}
-
-export function normalizeCategory(raw = '') {
-  const key = stripAccents(String(raw).trim().toLowerCase())
-  if (CATEGORY_MAP[key]) return CATEGORY_MAP[key]
-  const t = String(raw).trim()
-  return t ? t.charAt(0).toUpperCase() + t.slice(1) : 'Otros'
 }
 
 export function kindFromCategory(cat = '') {
@@ -66,7 +41,8 @@ export function resolveModel(raw = '') {
     const kind = ph[1].toLowerCase()
     return { type: 'placeholder', kind: PLACEHOLDER_KINDS.includes(kind) ? kind : 'bolso' }
   }
-  return { type: 'glb', url: s }
+  const url = safeUrl(s)
+  return url ? { type: 'glb', url } : null
 }
 
 export function normalizeProduct(row, i = 0) {
@@ -77,10 +53,10 @@ export function normalizeProduct(row, i = 0) {
   const agotado = stock === 0
   const etiqueta = agotado ? 'Agotado' : String(r.etiqueta ?? '').trim()
   const categoria = normalizeCategory(r.categoria)
-  const imagen = toDirectImageUrl(r.imagen_url)
+  const imagen = toDirectImageUrl(safeUrl(r.imagen_url))
   const extras = String(r.imagenes ?? '')
     .split(/\s*[|\n]\s*/)
-    .map((u) => toDirectImageUrl(u))
+    .map((u) => toDirectImageUrl(safeUrl(u)))
     .filter(Boolean)
   const imagenes = [...new Set([imagen, ...extras].filter(Boolean))]
   return {
@@ -95,7 +71,7 @@ export function normalizeProduct(row, i = 0) {
     imagenes,
     videos: String(r.video ?? '')
       .split(/\s*\|\s*/)
-      .map((v) => v.trim())
+      .map(safeUrl)
       .filter(Boolean)
       .map((v) => (/^https?:/.test(v) ? v : `${import.meta.env.BASE_URL}${v.replace(/^\//, '')}`)),
     model: resolveModel(r.modelo_3d_url) || reliefFor(String(r.id ?? '').trim()),
@@ -111,27 +87,7 @@ export function normalizeProduct(row, i = 0) {
   }
 }
 
-// Fila que se puede vender: id válido, nombre, y precio vacío (a consultar) o un número positivo.
-export function validRow(r) {
-  if (!r) return false
-  const id = String(r.id ?? '').trim()
-  const precio = String(r.precio ?? '').trim()
-  return /^[A-Za-z0-9-]{3,40}$/.test(id) && !!String(r.nombre ?? '').trim() && (precio === '' || (/^\$?\s*\d[\d.,]*$/.test(precio) && parsePrice(precio) > 0))
-}
-
-// Omite filas inválidas, repetidas u ocultas (activo = no) y respeta la columna `orden`
-export function normalizeAll(rows) {
-  const seen = new Set()
-  return rows
-    .filter((r) => {
-      if (!validRow(r) || (String(r.activo ?? '').trim() !== '' && !truthy(r.activo))) return false
-      const id = String(r.id).trim()
-      return !seen.has(id) && !!seen.add(id)
-    })
-    .map((r, i) => ({ r, i, o: String(r.orden ?? '').trim() === '' ? Infinity : Number(r.orden) || Infinity }))
-    .sort((a, b) => (a.o === b.o ? a.i - b.i : a.o - b.o))
-    .map(({ r, i }) => normalizeProduct(r, i))
-}
+export const normalizeAll = (rows) => cleanRows(rows).map(normalizeProduct)
 
 export const getFallbackProducts = () => normalizeAll(FALLBACK_PRODUCTS)
 

@@ -1,7 +1,7 @@
 // Convierte enlaces de Google Drive en URLs de imagen directas.
 // Si la foto tiene copia optimizada en /public/products (ver localPhotos.js) se sirve desde el
 // propio sitio: Google limita (HTTP 429) las imágenes de Drive enlazadas desde webs públicas.
-import { LOCAL_PHOTOS } from '../config/localPhotos'
+import { LOCAL_PHOTOS } from '../config/localPhotos.js'
 
 const LOCAL_RE = /products\/([\w-]{10,})-\d+\.webp$/i
 const PATTERNS = [

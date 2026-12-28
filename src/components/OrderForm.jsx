@@ -1,4 +1,6 @@
+import { useEffect } from 'react'
 import { POLICY_VERSION } from '../config/store'
+import { prepareTurnstile } from '../services/turnstile'
 
 const field = (bad) => `w-full rounded-ui border bg-surface px-3 py-2.5 text-[16px] text-ink outline-none md:text-[14px] focus:border-gold ${bad ? 'border-[#A23B2A]' : 'border-line'}`
 const Err = ({ id, children }) => (children ? <p id={id} role="alert" className="mt-1 text-[12.5px] text-[#A23B2A]">{children}</p> : null)
@@ -6,6 +8,7 @@ const Err = ({ id, children }) => (children ? <p id={id} role="alert" className=
 /** Datos de quien pide: van antes de "Enviar por WhatsApp" */
 export default function OrderForm({ value, errors, onChange }) {
   const set = (k) => (e) => onChange({ ...value, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value })
+  useEffect(prepareTurnstile, [])
   const policy = `${import.meta.env.BASE_URL}politica-de-datos.html`
   return (
     <fieldset className="py-5" data-order-form>

@@ -7,4 +7,4 @@ export const stripAccents = (s = '') => String(s).normalize('NFD').replace(/[̀-
 
 // Precio para mostrar: 0 / vacío = se confirma por WhatsApp
 export const hasPrice = (n) => Number(n) > 0
-export const priceLabel = (n) => (hasPrice(n) ? formatCOP(n) : 'Precio a consultar')
+export const priceLabel = (n) => (hasPrice(n) ? formatCOP(n) : 'Consultar precio')

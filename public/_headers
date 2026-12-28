@@ -8,3 +8,7 @@
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()
+  Content-Security-Policy: base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'self' https://sites.google.com https://www.cruzetabym.com https://cruzetabym.com https://*.googleusercontent.com
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://challenges.cloudflare.com https://elfsightcdn.com https://*.elfsightcdn.com https://*.elfsight.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://lh3.googleusercontent.com https://drive.google.com https://*.elfsight.com https://*.elfsightcdn.com https://*.cdninstagram.com https://*.fbcdn.net; media-src 'self' blob: https://*.elfsight.com https://*.elfsightcdn.com https://*.cdninstagram.com https://*.fbcdn.net; connect-src 'self' blob: data: https://docs.google.com https://*.googleusercontent.com https://www.gstatic.com https://*.elfsight.com https://*.elfsightcdn.com https://elfsightcdn.com; worker-src 'self' blob:; frame-src https://challenges.cloudflare.com https://*.elfsight.com

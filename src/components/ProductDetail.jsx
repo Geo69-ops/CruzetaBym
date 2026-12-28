@@ -37,7 +37,7 @@ function ProductVideo({ product }) {
 }
 
 // Fila de piezas relacionadas (similares / complementos), al estilo de Zihara
-const COMPLEMENTS = ['Straps', 'Accesorios', 'Casquetes']
+const COMPLEMENTS = ['Straps', 'Accesorios', 'Casquettes']
 function Related({ title, items }) {
   const openDetail = useUI((s) => s.openDetail)
   if (!items.length) return null

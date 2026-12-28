@@ -45,7 +45,13 @@ export default function App() {
   useSmoothScroll()
 
   useEffect(() => { if (!webgl) setView('grid') }, [webgl, setView])
-  useEffect(() => { flushLeads() }, [])
+  // Al abrir la tienda y al volver de WhatsApp: reintenta lo que no alcanzó a registrarse
+  useEffect(() => {
+    const retry = () => { if (document.visibilityState === 'visible') flushLeads() }
+    retry()
+    document.addEventListener('visibilitychange', retry)
+    return () => document.removeEventListener('visibilitychange', retry)
+  }, [])
   useEffect(() => { if (status === 'ready') sync(products) }, [status, products, sync])
   // Enlace directo a una pieza (?p=CBM-XXX, usado por las fotos del pedido)
   const openDetail = useUI((s) => s.openDetail)
