@@ -24,6 +24,7 @@ import ProductDetail from './components/ProductDetail'
 import Toast from './components/Toast'
 import WhatsAppFab from './components/WhatsAppFab'
 import SafeBoundary from './components/three/SafeBoundary'
+import { flushLeads } from './services/leads'
 
 // Si WebGL falla en tiempo de ejecución, cae a la vista Catálogo sin romper la tienda.
 function WebGLFailed() {
@@ -44,6 +45,7 @@ export default function App() {
   useSmoothScroll()
 
   useEffect(() => { if (!webgl) setView('grid') }, [webgl, setView])
+  useEffect(() => { flushLeads() }, [])
   useEffect(() => { if (status === 'ready') sync(products) }, [status, products, sync])
   // Enlace directo a una pieza (?p=CBM-XXX, usado por las fotos del pedido)
   const openDetail = useUI((s) => s.openDetail)

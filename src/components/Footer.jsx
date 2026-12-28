@@ -51,6 +51,7 @@ export default function Footer() {
           <a href={`mailto:${EMAIL}`} className="link-hover inline-block py-2.5 transition-colors sm:py-0">{EMAIL}</a>
           <span>{CITY}</span>
         </div>
+        <a href={`${import.meta.env.BASE_URL}politica-de-datos.html`} target="_blank" rel="noopener" className="link-hover inline-block py-2.5 text-[13.5px] text-ink-60 underline underline-offset-4">Política de tratamiento de datos</a>
         <p className="font-mono text-[10.5px] uppercase tracking-[.16em] text-ink-50">
           © {new Date().getFullYear()} {STORE_NAME} · Hecho a mano en Colombia
         </p>

@@ -8,7 +8,13 @@ export const STORE_NAME = 'Cruzeta by M'
 // 1) Google Sheets: Archivo > Compartir > Publicar en la web > (hoja) > CSV
 //    Pega aquí la URL que termina en ...output=csv
 //    Vacío = usa FALLBACK_PRODUCTS (abajo).
-export const GOOGLE_SHEET_CSV_URL = ''
+export const GOOGLE_SHEET_CSV_URL = import.meta.env?.VITE_SHEET_CSV_URL ?? ''
+
+//    Registro de solicitudes: URL de la Web App de Apps Script (termina en /exec).
+//    Vacío = el pedido solo va por WhatsApp. Ver sistema/GUIA-DESPLIEGUE.md
+export const LEADS_URL = import.meta.env?.VITE_LEADS_URL ?? ''
+//    Fecha de la política de datos vigente: debe coincidir con public/politica-de-datos.html
+export const POLICY_VERSION = '2026-12-28'
 
 // 2) Contacto (tomado de www.cruzetabym.com)
 //    WhatsApp en formato internacional, sin "+" ni espacios.

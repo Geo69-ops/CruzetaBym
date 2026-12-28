@@ -7,6 +7,9 @@ import { buildWhatsAppUrl } from '../utils/whatsapp'
 import { buildOrderSheet, sheetFileName } from '../utils/orderSheet'
 import SafeImg from './SafeImg'
 import ColorChips from './ColorChips'
+import OrderForm from './OrderForm'
+import { contactErrors, fullPhone } from '../utils/contact'
+import { registerLead, solicitudFor } from '../services/leads'
 import { CloseIcon, MinusIcon, PlusIcon, TrashIcon, WhatsAppIcon } from './icons'
 
 const DRAWER = [0.32, 0.72, 0, 1]
@@ -26,6 +29,9 @@ export default function CartDrawer() {
   const count = useCart(selectCount)
   const showToast = useUI((s) => s.showToast)
   const [sheet, setSheet] = useState(null) // hoja de pedido lista para compartir (File JPEG)
+  const [contact, setContact] = useState({ nombre: '', indicativo: '+57', celular: '', autoriza: false, trampa: '' })
+  const [tried, setTried] = useState(false) // los errores aparecen al intentar enviar
+  const errors = tried ? contactErrors(contact) : {}
   const [sent, setSent] = useState(false) // ya se abrió WhatsApp con el texto: paso 2 = fotos
 
   // Se prepara la imagen de antemano: así el menú de compartir se abre en el mismo toque
@@ -78,7 +84,21 @@ export default function CartDrawer() {
       document.querySelector(`[data-line="${CSS.escape(pending[0].key)}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
       return
     }
-    window.open(buildWhatsAppUrl(items), '_blank', 'noopener,noreferrer')
+    setTried(true)
+    const bad = contactErrors(contact)
+    const first = ['nombre', 'celular', 'autoriza'].find((k) => bad[k])
+    if (first) {
+      const el = document.getElementById(`pedido-${first}`)
+      el?.focus({ preventScroll: true })
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      return
+    }
+    const nombre = contact.nombre.trim().replace(/\s+/g, ' ')
+    const celular = fullPhone(contact.indicativo, contact.celular).full
+    const { id, codigo } = solicitudFor(items, celular)
+    registerLead({ id, codigo, nombre, celular, items, trampa: contact.trampa })
+    // En el mismo toque y sin esperar el registro: si falla, la venta sigue
+    window.open(buildWhatsAppUrl(items, { nombre, codigo }), '_blank', 'noopener,noreferrer')
     setSent(true)
   }
 
@@ -96,7 +116,7 @@ export default function CartDrawer() {
             role="dialog" aria-modal="true" aria-label="Carrito"
             initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
             transition={{ duration: 0.5, ease: DRAWER }}
-            className="glass absolute bottom-2 right-2 top-2 flex w-[calc(100%-16px)] max-w-[440px] flex-col overflow-hidden rounded-panel"
+            className="glass !bg-surface/95 absolute bottom-2 right-2 top-2 flex w-[calc(100%-16px)] max-w-[440px] flex-col overflow-hidden rounded-panel"
           >
             <header className="flex items-center justify-between border-b border-line px-6 py-5">
               <h2 className="text-[26px]">
@@ -112,7 +132,8 @@ export default function CartDrawer() {
               </div>
             ) : (
               <>
-                <ul data-lenis-prevent className="flex-1 divide-y divide-line overflow-y-auto overscroll-contain px-6">
+                <div data-lenis-prevent className="relative min-h-0 flex-1 divide-y divide-line overflow-y-auto overscroll-contain px-6">
+                <ul className="divide-y divide-line">
                   {items.map((it) => (
                     <li key={it.key} data-line={it.key} className="flex gap-4 py-5">
                       <div className="h-[100px] w-[80px] flex-none overflow-hidden rounded-ui bg-raised ring-1 ring-gold/25">
@@ -165,6 +186,8 @@ export default function CartDrawer() {
                     </li>
                   ))}
                 </ul>
+                <OrderForm value={contact} errors={errors} onChange={setContact} />
+                </div>
                 <footer className="border-t border-line bg-raised/50 px-6 pb-[max(20px,env(safe-area-inset-bottom))] pt-5">
                   <div className="mb-1 flex items-baseline justify-between">
                     <span className="font-mono text-[11px] uppercase tracking-[.18em] text-ink-60">Subtotal</span>
@@ -177,7 +200,7 @@ export default function CartDrawer() {
                       {pending.some((i) => lineIssue(i) === 'letras') && 'Escribe las letras de tus llaveros.'}
                     </p>
                   )}
-                  <button onClick={checkout} aria-disabled={pending.length > 0} className={`btn btn-solid w-full ${pending.length ? 'opacity-60' : ''}`}><WhatsAppIcon /> {sent ? 'Abrir de nuevo el pedido' : 'Finalizar pedido por WhatsApp'}</button>
+                  <button onClick={checkout} aria-disabled={pending.length > 0} className={`btn btn-solid w-full ${pending.length ? 'opacity-60' : ''}`}><WhatsAppIcon /> {sent ? 'Abrir de nuevo el pedido' : 'Enviar por WhatsApp'}</button>
                   <div className={`mt-2.5 rounded-ui transition-colors ${sent ? 'bg-gold-pale/50 p-3 ring-1 ring-gold/40' : ''}`}>
                     {sent && <p className="mb-2 font-mono text-[10.5px] uppercase tracking-[.16em] text-gold-dark">Paso 2 · Envía las fotos</p>}
                     <button onClick={sendPhotos} disabled={!sheet} className="btn btn-ghost w-full disabled:opacity-50">

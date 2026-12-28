@@ -140,3 +140,10 @@ Si agregas un producto nuevo, regenera su miniatura JPEG:
 ```bash
 bun scripts/share-map.mjs | python scripts/share-previews.py
 ```
+
+## Sistema de pedidos
+
+`sistema/` contiene el Apps Script (captura, inventario y pedidos), sus pruebas y las guías:
+[despliegue](sistema/GUIA-DESPLIEGUE.md) y [AppSheet](sistema/GUIA-APPSHEET.md).
+Los datos de clientes nunca van en este repositorio ni en `SI_Publico`.
+En celular la sala 3D es un carrusel con una sola pieza protagonista (`three/Carousel.jsx`).

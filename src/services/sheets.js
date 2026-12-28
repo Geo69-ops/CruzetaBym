@@ -5,7 +5,7 @@ import { toDirectImageUrl } from '../utils/drive'
 import { RELIEFS } from '../config/reliefs'
 import { stripAccents } from '../utils/format'
 
-const CACHE_KEY = 'cbm_products_v6'
+const CACHE_KEY = 'cbm_products_v7'
 const PLACEHOLDER_KINDS = ['bolso', 'mochila', 'collar', 'pulsera', 'strap']
 
 const CATEGORY_MAP = {
@@ -111,10 +111,27 @@ export function normalizeProduct(row, i = 0) {
   }
 }
 
-const normalizeAll = (rows) =>
-  rows
-    .filter((r) => r && Object.values(r).some((v) => String(v ?? '').trim() !== ''))
-    .map(normalizeProduct)
+// Fila que se puede vender: id válido, nombre, y precio vacío (a consultar) o un número positivo.
+export function validRow(r) {
+  if (!r) return false
+  const id = String(r.id ?? '').trim()
+  const precio = String(r.precio ?? '').trim()
+  return /^[A-Za-z0-9-]{3,40}$/.test(id) && !!String(r.nombre ?? '').trim() && (precio === '' || (/^\$?\s*\d[\d.,]*$/.test(precio) && parsePrice(precio) > 0))
+}
+
+// Omite filas inválidas, repetidas u ocultas (activo = no) y respeta la columna `orden`
+export function normalizeAll(rows) {
+  const seen = new Set()
+  return rows
+    .filter((r) => {
+      if (!validRow(r) || (String(r.activo ?? '').trim() !== '' && !truthy(r.activo))) return false
+      const id = String(r.id).trim()
+      return !seen.has(id) && !!seen.add(id)
+    })
+    .map((r, i) => ({ r, i, o: String(r.orden ?? '').trim() === '' ? Infinity : Number(r.orden) || Infinity }))
+    .sort((a, b) => (a.o === b.o ? a.i - b.i : a.o - b.o))
+    .map(({ r, i }) => normalizeProduct(r, i))
+}
 
 export const getFallbackProducts = () => normalizeAll(FALLBACK_PRODUCTS)
 

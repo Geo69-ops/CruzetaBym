@@ -8,13 +8,14 @@ export function absoluteImageUrl(src = '') {
   try { return new URL(src, window.location.href).href } catch { return '' }
 }
 
-export function buildOrderMessage(items) {
+export function buildOrderMessage(items, { nombre, codigo } = {}) {
   const total = items.reduce((s, it) => s + it.precio * it.qty, 0)
   const allPriced = items.every((it) => hasPrice(it.precio))
   const fotos = orderPhotosLink(items)
   const lines = [
     `Hola ${STORE_NAME} ✨`,
-    'Quiero hacer el siguiente pedido:',
+    nombre ? `Soy ${nombre}. Quiero hacer el siguiente pedido:` : 'Quiero hacer el siguiente pedido:',
+    ...(codigo ? [`Código: *${codigo}*`] : []),
     '',
     ...items.map((it, i) =>
       [
@@ -37,6 +38,6 @@ export function buildOrderMessage(items) {
   return lines.join('\n')
 }
 
-export function buildWhatsAppUrl(items) {
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildOrderMessage(items))}`
+export function buildWhatsAppUrl(items, contact) {
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildOrderMessage(items, contact))}`
 }
