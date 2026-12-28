@@ -22,26 +22,25 @@ Cada búsqueda tiene una sola página. No crees otra para la misma: competirían
 
 Straps, collares y pulseras tienen una sola pieza. Su página de categoría existe, pero no se ofrece a Google hasta que haya dos o más.
 
-## Pasar cruzetabym.com a la web nueva
+## Cómo está conectado hoy (28 de diciembre de 2026)
+- `www.cruzetabym.com` abre Google Sites, que muestra dentro de un marco la tienda de GitHub Pages.
+- El DNS está en Cloudflare. El correo del dominio pasa por Cloudflare Email Routing (tres registros MX).
+- **`cruzetabym.com` sin www no abre:** no tiene registro de dirección.
+- Mientras la tienda viva dentro de un marco, Google atribuye las páginas de cada pieza a `geo69-ops.github.io`, no a tu dominio.
+
+## Pasar el dominio a la web nueva
 No se ha tocado el dominio. Este es el orden cuando des la aprobación:
 
-1. Publica en Cloudflare y revisa todo en la dirección `workers.dev`.
-2. Usa **`https://cruzetabym.com`, sin www**, como única versión. `www` redirige a ella con 301.
-3. Compila con `VITE_SITE_URL=https://cruzetabym.com/`. Con eso cambian los enlaces canónicos y el sitemap.
-4. Cambia el dominio de Google Sites a Cloudflare. Anota antes los registros DNS actuales, **incluidos los de correo (MX y TXT)**.
-5. Comprueba las redirecciones, que ya están en `_redirects`:
-
-| Dirección vieja | Va a |
-|---|---|
-| `/home` | `/` |
-| `/tienda` | `/` |
-| `/conocenos` | `/nosotros` |
-
+1. Publica el Worker en tu cuenta de Cloudflare y revisa todo en la dirección `workers.dev`. El dominio sigue igual.
+2. La única versión será **`https://www.cruzetabym.com`**, la que ya usan tus clientes. `cruzetabym.com` redirige a ella con 301.
+3. Compila con `VITE_SITE_URL=https://www.cruzetabym.com/`. Con eso cambian los enlaces canónicos y el sitemap.
+4. En Cloudflare → DNS anota todos los registros. Cambia solo `www` (hoy apunta a `ghs.googlehosted.com`) y crea el de la raíz. **No toques los MX ni los TXT:** son el correo.
+5. Comprueba las redirecciones, que ya están en `_redirects`: `/home` y `/tienda` van a `/`, y `/conocenos` va a `/nosotros`.
 6. En GitHub crea la variable `VITE_SITE_URL` con el mismo valor. La copia de GitHub Pages dirá a Google que la buena es la del dominio.
-7. Retira la tienda incrustada en Google Sites.
+7. En Apps Script pon `WEB_URL` = `https://www.cruzetabym.com/` y ejecuta `aprobarWeb`.
 8. Deja las redirecciones activas al menos un año.
 
-Para volver atrás, restaura los registros DNS anotados en el paso 4.
+Para volver atrás, devuelve `www` a `ghs.googlehosted.com`. No borres el Google Sites hasta que la web nueva lleve un mes estable.
 
 ## Precios al día
 GitHub revisa la hoja cada hora y solo rehace las páginas si algo cambió. Necesita la variable `VITE_SHEET_CSV_URL` (Settings → Secrets and variables → Actions → Variables). GitHub puede retrasar esa tarea, y la apaga tras 60 días sin actividad en un repositorio público: se reactiva en la pestaña Actions.
@@ -49,7 +48,7 @@ GitHub revisa la hoja cada hora y solo rehace las páginas si algo cambió. Nece
 La tienda lee la hoja al abrirse. Entre un cambio y la siguiente revisión, la página de una pieza puede mostrar el precio anterior.
 
 ## Cuentas que debes crear tú
-- **Search Console**: agrega `cruzetabym.com` como *dominio*, verifica con el registro TXT y envía `https://cruzetabym.com/sitemap.xml`.
+- **Search Console**: agrega `cruzetabym.com` como *dominio*, verifica con el registro TXT y envía `https://www.cruzetabym.com/sitemap.xml`.
 - **Bing Webmaster Tools**: importa la propiedad desde Search Console.
 - **Perfil de Empresa en Google**: solo si atiendes clientes en persona o haces entregas en una zona. Si no hay local abierto al público, oculta la dirección. Usa el nombre exacto "Cruzeta by M".
 - **Merchant Center: no lo crees todavía.** Pide que la compra se complete en la web con un medio de pago convencional, y hoy el pedido se cierra por WhatsApp. Registrarlo así puede terminar en rechazo o suspensión.
