@@ -35,7 +35,7 @@ export default function Catalog({ products, status }) {
             <TypeTitle className="mt-4 text-[clamp(34px,4.6vw,60px)]" parts={['Piezas ', ['únicas'], ', hechas a mano']} />
             <ScrollWords
               className="mt-4 max-w-[46ch] font-display text-[17px] leading-[1.5] text-ink md:text-[22px]"
-              text="Bolsos, mochilas y alta bisutería en cristal de Murano. Cada pieza se produce en pocas unidades: cuando se agota, no vuelve igual."
+              text="Bolsos, mochilas y alta bisutería en cristal tipo murano. Cada pieza se produce en pocas unidades: cuando se agota, no vuelve igual."
             />
           </div>
           <div className="no-scrollbar glass hidden max-w-full gap-0.5 self-start overflow-x-auto rounded-full p-1 md:flex md:self-auto" role="tablist" aria-label="Filtrar por categoría">

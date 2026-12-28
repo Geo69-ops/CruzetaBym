@@ -54,7 +54,7 @@ export const CATEGORIES = Object.keys(NAV_GROUPS)
 
 export const TICKER_PHRASES = [
   'Diseños únicos, hechos a mano',
-  'Cristal de Murano y alta bisutería',
+  'Cristal tipo murano y alta bisutería',
   'Personaliza tu pieza en tus colores',
   'Tejido a mano, sin prisa',
   'Envíos a toda Colombia y otros países',
@@ -66,7 +66,7 @@ export const BRAND = {
   intro: '¡Hola! Soy Majo, psicóloga de profesión y apasionada por la moda.',
   story: [
     'Como psicóloga, me fascina entender cómo pensamos y sentimos; como apasionada de la moda, me encanta celebrar la autoexpresión. Bienvenida a mi espacio, donde ambos mundos se encuentran.',
-    'Creé este espacio con un propósito: ayudarte a proyectar tu mejor versión, a través de bolsos, mochilas y straps exclusivos, fusionados con pulseras y collares en cristal de Murano y bisutería de alta calidad.',
+    'Creé este espacio con un propósito: ayudarte a proyectar tu mejor versión, a través de bolsos, mochilas y straps exclusivos, fusionados con pulseras y collares en cristal tipo murano y bisutería de alta calidad.',
   ],
   // Misión y visión: catálogo oficial (PDF)
   mission: 'Combinar el arte del trabajo manual con un diseño limpio, elegante y duradero, para que cada persona encuentre en nuestras creaciones algo más que un accesorio: un reflejo del esfuerzo y la dedicación detrás de cada detalle.',
@@ -119,6 +119,10 @@ export const COLLECTION_STACKS = [
   { name: 'Casquettes', photos: ['pdf-p24-01', 'pdf-p24-02', 'pdf-p24-03'].map(photo) },
 ]
 
+// Sin certificado de origen no se puede afirmar que el cristal viene de Murano, Italia
+export const NOTA_MURANO = 'Cuentas de cristal tipo murano'
+export const esMurano = (material) => /murano/i.test(material ?? '')
+
 // Preguntas frecuentes (se suman a las políticas en la misma sección)
 export const FAQ = [
   {
@@ -137,6 +141,12 @@ export const FAQ = [
     title: '¿Por qué cada pieza es un poco distinta?',
     body: [
       'Porque se teje a mano, cuenta por cuenta. Las ligeras variaciones hacen parte del proceso artesanal y hacen tu pieza única.',
+    ],
+  },
+  {
+    title: '¿Qué es el murano de nuestras piezas?',
+    body: [
+      'Así llamamos a las cuentas de cristal tipo murano con las que tejemos. El nombre describe el estilo del cristal: no certificamos que provenga de la isla de Murano, en Italia.',
     ],
   },
 ]

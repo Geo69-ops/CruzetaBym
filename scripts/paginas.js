@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { build } from 'vite'
-import { BRAND, CITY, EMAIL, FAQ, INSTAGRAM_HANDLE, INSTAGRAM_URL, PHONE_DISPLAY, POLICIES, PURCHASE_STEPS, STORE_NAME, WHATSAPP_NUMBER } from '../src/config/store.js'
+import { BRAND, CITY, EMAIL, esMurano, FAQ, INSTAGRAM_HANDLE, INSTAGRAM_URL, NOTA_MURANO, PHONE_DISPLAY, POLICIES, PURCHASE_STEPS, STORE_NAME, WHATSAPP_NUMBER } from '../src/config/store.js'
 import { waUrl } from '../src/config/oficial.js'
 import { cortar, ld, listados, migas, organizacion, preparar, productoLd, sitioWeb } from './seo.mjs'
 import { CSP } from './seguridad-html.js'
@@ -57,7 +57,7 @@ ${cuerpo}
       ruta: p.ruta, titulo: p.titulo, meta: p.meta, imagen: p.fotos[0]?.grande ?? '', tipo: 'product', pasos: [[p.categoria, cat.ruta], [p.nombre, p.ruta]], nodos: [productoLd(p, url, abs)],
       cuerpo: `<article class="pieza"><div class="fotos">${p.fotos.slice(0, 5).map((f, i) => img(f, i ? `${p.alt}, vista ${i + 1}` : p.alt, i ? '(min-width:760px) 280px, 45vw' : '(min-width:760px) 560px, 100vw', i ? 'loading="lazy"' : 'fetchpriority="high"')).join('')}</div>
 <div class="ficha"><h1>${esc(p.nombre)}</h1><p class="precio">${esc(p.etiquetaPrecio)}</p>${p.descripcion ? `<p>${esc(p.descripcion)}</p>` : ''}
-<ul class="datos">${p.material ? `<li>Material: ${esc(p.material)}</li>` : ''}${p.detalles.map((d) => `<li>${esc(d)}</li>`).join('')}${p.colores.length ? `<li>Colores, sujetos a disponibilidad: ${esc(p.colores.join(', '))}</li>` : ''}<li>Referencia: ${esc(p.id)}</li></ul>
+<ul class="datos">${p.material ? `<li>Material: ${esc(p.material)}${esMurano(p.material) ? `. ${NOTA_MURANO}` : ''}</li>` : ''}${p.detalles.map((d) => `<li>${esc(d)}</li>`).join('')}${p.colores.length ? `<li>Colores, sujetos a disponibilidad: ${esc(p.colores.join(', '))}</li>` : ''}<li>Referencia: ${esc(p.id)}</li></ul>
 <div class="acc">${p.agotado ? '<span class="btn">Agotado</span>' : `<a class="btn s" href="${base}?p=${encodeURIComponent(p.id)}">Pedir en la tienda</a>`}<a class="btn" href="${esc(waUrl(`Hola ${STORE_NAME} ✨ Me interesa ${p.nombre} (Ref ${p.id}).`))}" rel="noopener">Preguntar por WhatsApp</a></div>
 <p class="nota">Se reserva con el 50%. La elaboración toma alrededor de 5 días hábiles y el envío nacional de 3 a 5. <a href="${base}envios-y-cambios">Envíos y cambios</a></p></div></article>
 ${otros.length ? `<h2>Más ${esc(p.categoria.toLowerCase())}</h2>${tarjetas(otros)}` : ''}`,
@@ -68,7 +68,7 @@ ${otros.length ? `<h2>Más ${esc(p.categoria.toLowerCase())}</h2>${tarjetas(otro
     marco({
       ruta: l.ruta, titulo: l.titulo, meta: l.meta, indexar: l.indexar, imagen: l.items.find((p) => p.fotos[0])?.fotos[0].grande ?? portada,
       pasos: l.padre ? [[l.padre, 'bolsos/'], [l.h1, l.ruta]] : [[l.categoria ?? l.corto, l.ruta]],
-      cuerpo: `<h1>${esc(l.h1)}</h1><p class="intro">${esc(l.intro)}</p>${enlaces.length ? `<div class="acc">${enlaces.map((x) => `<a class="btn" href="${base}${x.ruta}">${esc(x.h1)}</a>`).join('')}</div>` : ''}${tarjetas(l.items, 'h2')}`,
+      cuerpo: `<h1>${esc(l.h1)}</h1><p class="intro">${esc(l.intro)}</p>${enlaces.length ? `<div class="acc">${enlaces.map((x) => `<a class="btn" href="${base}${x.ruta}">${esc(x.h1)}</a>`).join('')}</div>` : ''}${tarjetas(l.items, 'h2')}${l.items.some((p) => esMurano(p.material)) ? `<p class="nota">Murano: ${NOTA_MURANO.toLowerCase()}. <a href="${base}envios-y-cambios">Más información</a></p>` : ''}`,
     })
   }
   const pol = (t) => POLICIES.find((x) => x.title === t)?.body.map((x) => `<p>${esc(x)}</p>`).join('') ?? ''

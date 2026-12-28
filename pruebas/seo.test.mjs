@@ -64,3 +64,9 @@ test('regalos y bisutería solo muestran lo que prometen', () => {
   for (const p of de('bisuteria-en-murano/')?.items ?? []) assert.match(p.mat, /murano/)
   assert.ok(!de('regalos-para-mujer/', crear({ 'CBM-LLC': { stock: '0' } })).items.some((p) => p.id === 'CBM-LLC'))
 })
+
+test('ninguna página afirma que el cristal viene de Murano, y la ficha lo aclara', () => {
+  for (const h of [T.inicio, ...T.paginas.map((p) => p.html)]) assert.doesNotMatch(h, /cristal(es)? de murano|murano (aut[eé]ntico|original|italiano)/i)
+  assert.ok(una('envios-y-cambios').html.includes('no certificamos que provenga de la isla de Murano'))
+  for (const p of T.ps) assert.equal(una(p.ruta).html.includes('Cuentas de cristal tipo murano'), /murano/.test(p.mat), p.id)
+})

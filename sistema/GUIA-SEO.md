@@ -32,6 +32,9 @@ Straps, collares y pulseras tienen una sola pieza. Su página de categoría exis
 ## Punto de partida (Search Console, 27 de septiembre a 28 de diciembre de 2026)
 2 clics, 100 impresiones, posición media 17,1. De las 100 impresiones, 50 fueron por "cruzeta", una palabra con otros significados. Ninguna de las 10 búsquedas registradas nombraba un producto.
 
+## Murano
+No hay certificado de origen (confirmado el 28 de diciembre de 2026). La tienda dice "murano" como nombre del material y aclara "cristal tipo murano". No escribas "cristal de Murano", "auténtico", "original" ni "italiano" en AppSheet, Instagram o el catálogo.
+
 ## Palabras que no se usan hasta tener respaldo
 Oro, plata, acero inoxidable, set de collar y aretes, empaque de lujo y "murano auténtico" u "original": el catálogo no los respalda hoy. Publicarlos sin poder demostrarlo sería publicidad engañosa.
 

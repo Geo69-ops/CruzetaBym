@@ -9,6 +9,7 @@ import SafeImg from './SafeImg'
 import ColorChips from './ColorChips'
 import Lightbox from './Lightbox'
 import { CloseIcon, CubeIcon, MinusIcon, PlusIcon, WhatsAppIcon } from './icons'
+import { NOTA_MURANO, esMurano } from '../config/store'
 
 const EASE = [0.23, 1, 0.32, 1]
 
@@ -239,7 +240,7 @@ export default function ProductDetail({ products }) {
               {(product.material || product.detalles?.length > 0) && (
                 <dl className="mt-6 grid gap-2.5 border-t border-line pt-5 text-[13.5px]">
                   {product.material && (
-                    <div className="flex gap-3"><dt className="eyebrow w-20 flex-none pt-[2px]">Material</dt><dd className="text-ink">{product.material}</dd></div>
+                    <div className="flex gap-3"><dt className="eyebrow w-20 flex-none pt-[2px]">Material</dt><dd className="text-ink">{product.material}{esMurano(product.material) && <span className="block text-[13px] text-ink-60">{NOTA_MURANO}</span>}</dd></div>
                   )}
                   {product.detalles?.length > 0 && (
                     <div className="flex gap-3">
