@@ -1,4 +1,5 @@
-import { INSTAGRAM_URL, WHATSAPP_NUMBER, STORE_NAME, EMAIL, PHONE_DISPLAY, CITY } from '../config/store'
+import { waUrl } from '../config/oficial'
+import { INSTAGRAM_URL, STORE_NAME, EMAIL, PHONE_DISPLAY, CITY } from '../config/store'
 import { InstagramIcon, WhatsAppIcon, MailIcon } from './icons'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useReducedMotion } from 'framer-motion'
@@ -35,7 +36,7 @@ function FooterLogo() {
 }
 
 export default function Footer() {
-  const wa = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hola ${STORE_NAME}, quiero más información.`)}`
+  const wa = waUrl(`Hola ${STORE_NAME}, quiero más información.`)
   return (
     <footer className="relative z-10 border-t border-line bg-ivory pb-[max(104px,calc(env(safe-area-inset-bottom)+88px))] pt-14 md:pb-[max(40px,env(safe-area-inset-bottom))]">
       <div className="wrap flex flex-col items-center gap-6 text-center">

@@ -12,6 +12,8 @@ function vigilar() {
     });
     revisarPrecios_();
     revisarSenuelo_();
+    revisarContactos_();
+    revisarWeb_();
     PropertiesService.getScriptProperties().setProperty('LATIDO_VIGILANCIA', String(Date.now()));
   });
 }
@@ -169,14 +171,14 @@ function probarRestauracion() {
 
 /* ---------- Resumen y limpieza diarios ---------- */
 function tareaDiaria() {
-  var copia = copiaDiaria();
+  var copia = copiaDiaria(), dominios = revisarDominios_();
   conCandado_(function () {
     var t = tabla_(abrir_('SI_Seguridad'), 'Eventos'), ayer = Date.now() - 86400000, cuenta = {};
     t.filas.forEach(function (e) { if (new Date(e.ultima_vez).getTime() >= ayer) cuenta[e.nivel + ' · ' + e.tipo] = (cuenta[e.nivel + ' · ' + e.tipo] || 0) + Number(e.veces); });
     var lineas = Object.keys(cuenta).sort().map(function (k) { return '- ' + k.replace(/_/g, ' ') + ': ' + cuenta[k]; });
     // Llega todos los días, aunque no haya novedades: si un día no llega, el monitoreo se detuvo
     correo_('Resumen diario de seguridad', [
-      'Fecha (Bogotá): ' + ahora_(), 'Copia diaria: ' + (copia ? 'correcta' : 'FALLÓ'), 'Vigilancia: ' + (vigilanciaAlDia_() ? 'activa' : 'DETENIDA'),
+      'Fecha (Bogotá): ' + ahora_(), 'Copia diaria: ' + (copia ? 'correcta' : 'FALLÓ'), 'Vigilancia: ' + (vigilanciaAlDia_() ? 'activa' : 'DETENIDA'), 'Dominios parecidos: ' + dominios,
       'Recepción de solicitudes: ' + (prop_('PAUSA', '') === 'si' ? 'EN PAUSA' : 'activa'), '', lineas.length ? 'Eventos de las últimas 24 horas:\n' + lineas.join('\n') : 'Sin eventos en las últimas 24 horas.',
       '', 'Si un día no recibes este correo, el monitoreo se detuvo: ejecuta instalar().'
     ].join('\n'));

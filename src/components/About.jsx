@@ -1,5 +1,6 @@
+import { waUrl } from '../config/oficial'
 import { motion } from 'framer-motion'
-import { BRAND, WHATSAPP_NUMBER, STORE_NAME } from '../config/store'
+import { BRAND, STORE_NAME } from '../config/store'
 import { WhatsAppIcon } from './icons'
 import { ScrollWords } from './ScrollFx'
 import TypeTitle from './TypeTitle'
@@ -14,7 +15,7 @@ const fade = (d = 0) => ({
 
 // Conócenos: historia, misión, visión y manifiesto (www.cruzetabym.com/conocenos)
 export default function About() {
-  const wa = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hola ${STORE_NAME} ✨ Quiero una pieza personalizada.`)}`
+  const wa = waUrl(`Hola ${STORE_NAME} ✨ Quiero una pieza personalizada.`)
   return (
     <section id="conocenos" className="luxe-bg relative z-10 overflow-hidden border-t border-line py-24 md:py-32">
       <div className="wrap grid gap-12 md:grid-cols-[1.05fr_.95fr] md:gap-16">

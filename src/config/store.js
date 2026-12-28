@@ -13,13 +13,15 @@ export const GOOGLE_SHEET_CSV_URL = import.meta.env?.VITE_SHEET_CSV_URL ?? ''
 //    Registro de solicitudes: URL de la Web App de Apps Script (termina en /exec).
 //    Vacío = el pedido solo va por WhatsApp. Ver sistema/GUIA-DESPLIEGUE.md
 export const LEADS_URL = import.meta.env?.VITE_LEADS_URL ?? ''
+//    Dirección /exec completa de Apps Script para avisos de suplantación (sin datos de clientes). Vacío = sin avisos.
+export const ALERTAS_URL = import.meta.env?.VITE_ALERTAS_URL ?? ''
 //    Clave pública del widget Turnstile (Cloudflare). Vacío = sin verificación. Va junto con LEADS_URL = '/api/solicitud'
 export const TURNSTILE_SITE_KEY = import.meta.env?.VITE_TURNSTILE_SITE_KEY ?? ''
 //    Fecha de la política de datos vigente: debe coincidir con public/politica-de-datos.html
 export const POLICY_VERSION = '2026-12-28'
 
 // 2) Contacto (tomado de www.cruzetabym.com)
-//    WhatsApp en formato internacional, sin "+" ni espacios.
+//    WhatsApp en formato internacional, sin "+" ni espacios. Va sellado en config/oficial.js: cambiarlo solo aquí no tiene efecto y dispara una alerta.
 export const WHATSAPP_NUMBER = '573006949627'
 export const PHONE_DISPLAY = '+57 300 694 9627'
 export const EMAIL = 'cruzetabym@gmail.com'
@@ -28,7 +30,7 @@ export const CITY = 'Valledupar, Colombia'
 // 3) Redes
 export const INSTAGRAM_URL = 'https://www.instagram.com/cruzetabym'
 export const INSTAGRAM_HANDLE = '@cruzetabym'
-//    ID del widget Elfsight (vacío = solo botón a Instagram)
+//    Widget Elfsight: vacío lo oculta. El ID que se muestra está en public/instagram.html
 export const ELFSIGHT_APP_ID = 'b3bb1931-f0e8-4758-b53a-50ff3842aff5'
 
 // 4) Caché del catálogo en el navegador (ms)

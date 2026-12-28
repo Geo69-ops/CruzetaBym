@@ -1,4 +1,5 @@
-import { WHATSAPP_NUMBER, STORE_NAME } from '../config/store'
+import { STORE_NAME } from '../config/store'
+import { waUrl } from '../config/oficial'
 import { formatCOP, hasPrice } from './format'
 import { orderPhotosLink } from './shareLink'
 
@@ -39,5 +40,5 @@ export function buildOrderMessage(items, { nombre, codigo } = {}) {
 }
 
 export function buildWhatsAppUrl(items, contact) {
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildOrderMessage(items, contact))}`
+  return waUrl(buildOrderMessage(items, contact))
 }

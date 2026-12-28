@@ -1,19 +1,29 @@
-import { useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { ELFSIGHT_APP_ID, INSTAGRAM_URL, INSTAGRAM_HANDLE } from '../config/store'
 import { InstagramIcon } from './icons'
 import TypeTitle from './TypeTitle'
 
-export default function Instagram() {
+// El widget va en un marco aislado: es código de un tercero y dentro de la página podría cambiar
+// los enlaces de WhatsApp. Solo nos dice su altura.
+function Feed() {
+  const ref = useRef(null)
+  const [alto, setAlto] = useState(420)
   useEffect(() => {
-    if (!ELFSIGHT_APP_ID || document.querySelector('script[data-elfsight]')) return
-    const s = document.createElement('script')
-    s.src = 'https://elfsightcdn.com/platform.js'
-    s.async = true
-    s.dataset.elfsight = '1'
-    document.body.appendChild(s)
+    const on = (e) => {
+      const h = e.data?.cbmAlto
+      if (e.source === ref.current?.contentWindow && Number.isFinite(h) && h > 100) setAlto(Math.min(h, 2400))
+    }
+    window.addEventListener('message', on)
+    return () => window.removeEventListener('message', on)
   }, [])
+  return (
+    <iframe ref={ref} src={`${import.meta.env.BASE_URL}instagram.html`} title="Publicaciones de Instagram de Cruzeta by M" loading="lazy"
+      sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" className="block w-full border-0" style={{ height: alto }} />
+  )
+}
 
+export default function Instagram() {
   return (
     <section id="instagram" className="relative z-10 border-t border-line bg-surface py-24 md:py-32">
       <div className="wrap">
@@ -33,11 +43,7 @@ export default function Instagram() {
             </span>
             <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-sm">Abrir Instagram</a>
           </div>
-          {ELFSIGHT_APP_ID ? (
-            <div className={`elfsight-app-${ELFSIGHT_APP_ID}`} data-elfsight-app-lazy />
-          ) : (
-            <p className="py-10 text-center font-display italic text-ink-50">Configura ELFSIGHT_APP_ID en src/config/store.js</p>
-          )}
+          {ELFSIGHT_APP_ID && <Feed />}
         </motion.div>
       </div>
     </section>

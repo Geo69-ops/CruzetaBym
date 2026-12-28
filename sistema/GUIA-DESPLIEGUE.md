@@ -7,7 +7,7 @@ En `SI_Publico` y en `SI_Privado`: **Compartir → Acceso general → Restringid
 
 ## 2. Crear el script
 1. En [script.google.com](https://script.google.com) crea un **proyecto nuevo**. Debe ser independiente: AppSheet no acepta scripts creados desde dentro de una hoja.
-2. Crea un archivo por cada `.gs` de `sistema/apps-script/` y pega su contenido: Esquema, Datos, Captura, Gestion, Seguridad, Vigilancia, Instalar y Catalogo. También sirve un solo archivo con todo (`entrega/Codigo-completo.gs`).
+2. Crea un archivo por cada `.gs` de `sistema/apps-script/` y pega su contenido: Esquema, Datos, Captura, Gestion, Seguridad, Suplantacion, Vigilancia, Instalar y Catalogo. También sirve un solo archivo con todo (`entrega/Codigo-completo.gs`).
    Activa **Configuración → Mostrar appsscript.json** y pega el de esa carpeta: limita los permisos a los necesarios.
 3. **Configuración del proyecto → Propiedades de la secuencia de comandos**:
 
@@ -21,6 +21,7 @@ En `SI_Publico` y en `SI_Privado`: **Compartir → Acceso general → Restringid
 | `CORREO_SENUELO` | un alias tuyo que no uses en ningún otro lado (cliente ficticio). Agrégalo antes de `instalar` |
 | `TELEGRAM_TOKEN`, `TELEGRAM_CHAT` | opcional: aviso inmediato de lo crítico |
 | `CELULAR_SENUELO` | opcional, solo un número tuyo. Nunca uno inventado: podría ser de alguien |
+| `WEB_URL` | opcional: dirección de la tienda que se vigila. Cámbiala al mover el dominio |
 | `AUTO_CERRAR` | opcional: `si` cierra solo `SI_Privado` si alguien la abre con enlace |
 | `LIMITE_MINUTO`, `LIMITE_DIA` | opcional; 20 y 200 si se dejan vacíos |
 
@@ -77,11 +78,14 @@ Hazlo en este orden. La tienda actual y el dominio no cambian hasta el último p
 
 **Antes de activarla con clientes:** la IP de los eventos sospechosos se guarda 30 días y Cloudflare pasa a tratar datos. Decláralo en la política de datos.
 
-**Cabeceras:** `public/_headers` solo funciona en Cloudflare. La CSP completa está en modo reporte (`Report-Only`): avisa en la consola del navegador y no bloquea. Tras una semana sin avisos se activa quitando `-Report-Only` y uniéndola con la otra.
+**Cabeceras:** `public/_headers` solo funciona en Cloudflare. La CSP que bloquea scripts ajenos ya va dentro del HTML, así que protege también en GitHub Pages.
+
+**Alertas de suplantación:** pon la dirección `/exec` completa en `ALERTAS_URL`. Detalles en [GUIA-SUPLANTACION.md](GUIA-SUPLANTACION.md).
 
 ## GitHub (cuenta dueña del repositorio)
 - **Settings → Rules → Rulesets**: protege `main` (sin borrado ni *force push*, y con la compilación aprobada).
 - **Settings → Advanced Security**: activa Dependabot alerts, Secret scanning y Push protection.
+- **Settings → Secrets and variables → Actions → Variables**: crea `WHATSAPP_OFICIAL` con `573006949627`. La publicación se detiene si el código dice otro.
 - **Settings → Actions → General → Workflow permissions**: solo lectura.
 
 ## Límites conocidos

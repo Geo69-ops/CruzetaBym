@@ -24,6 +24,8 @@ var ESQUEMA = {
       detalles: 'texto', imagenes: 'texto', video: 'texto', colores: 'texto', personalizacion: 'texto'
     },
     Categorias: { categoria: 'id', orden: 'entero', activo: 'lista:si_no' },
+    // Cebo: parece el sitio donde se cambia el WhatsApp de la tienda, pero nada la lee. Tocarla avisa.
+    Configuracion: { clave: 'id', valor: 'texto', descripcion: 'texto' },
     Solicitudes: { id_solicitud: 'id', codigo: 'texto', fecha: 'fechahora', total: 'dinero', num_items: 'entero', origen: 'texto' },
     Solicitud_Detalle: { id_detalle: 'id', id_solicitud: 'ref', id_producto: 'ref', cantidad: 'entero', precio_unitario: 'dinero', subtotal: 'dinero' }
   },

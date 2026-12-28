@@ -1,6 +1,7 @@
+import { waUrl } from '../config/oficial'
 import { useRef } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
-import { WHATSAPP_NUMBER, STORE_NAME } from '../config/store'
+import { STORE_NAME } from '../config/store'
 import { WhatsAppIcon } from './icons'
 
 // Cierre: una sola palabra gigante que es el botón de WhatsApp
@@ -9,7 +10,7 @@ export default function Closing() {
   const reduced = useReducedMotion()
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'center 0.6'] })
   const scale = useTransform(scrollYProgress, [0, 1], [0.86, 1])
-  const wa = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hola ${STORE_NAME} ✨ Tengo una pieza en mente.`)}`
+  const wa = waUrl(`Hola ${STORE_NAME} ✨ Tengo una pieza en mente.`)
   return (
     <section ref={ref} id="escribenos" className="on-sand relative z-10 overflow-hidden bg-sand py-24 text-center md:py-36" aria-label="Escríbenos">
       <div className="wrap">

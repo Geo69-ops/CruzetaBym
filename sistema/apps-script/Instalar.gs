@@ -6,6 +6,7 @@ function instalar() {
   leidas_ = {};
   var P = PropertiesService.getScriptProperties();
   if (!prop_('SI_SEGURIDAD_ID', '')) P.setProperty('SI_SEGURIDAD_ID', SpreadsheetApp.create('SI_Seguridad').getId()); // privado por defecto
+  if (!prop_('WHATSAPP_OFICIAL', '')) P.setProperty('WHATSAPP_OFICIAL', '573006949627');
   if (!prop_('SAL', '')) P.setProperty('SAL', aleatorio_());
   if (!prop_('CLAVE_SENUELO', '')) P.setProperty('CLAVE_SENUELO', 'cbm_live_' + aleatorio_().slice(0, 40));
   [['SI_Publico', 'Catalogo'], ['SI_Privado', 'Clientes'], ['SI_Seguridad', 'Eventos']].forEach(function (par) {
@@ -23,6 +24,7 @@ function instalar() {
     if (!lista.some(function (c) { return c.categoria === p.categoria; })) lista.push({ categoria: p.categoria, orden: lista.length + 1, activo: 'si' });
     return lista;
   }, []));
+  sembrar_(pub, 'Configuracion', ceboContacto_());
   var listas = [];
   Object.keys(LISTAS).forEach(function (l) { LISTAS[l].forEach(function (v, i) { listas.push({ lista: l, valor: v, orden: i + 1 }); }); });
   sembrar_(pri, 'Listas', listas);

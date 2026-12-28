@@ -62,6 +62,7 @@ export function montar({ modo = 'REAL', limite = '1000', acceso = 'PRIVATE', ext
     const id = 'copia' + copias.length, l = new Libro('x'); l.h = libros[a.id].h.map((h) => Object.assign(new Hoja(h.n), { d: h.d.map((r) => [...r]) })); libros[id] = l
     const c = new Archivo(id, nombre, 'PRIVATE'); copias.push(c); return c
   }
+  const W = 'https://geo69-ops.github.io/CruzetaBym/', web = { pedidas: [], paginas: { [W]: '<script src="/CruzetaBym/assets/index-0.js"></script>', [W + 'assets/index-0.js']: '"573006949627" "7b8hjjzv"' } }
   const ctx = vm.createContext({
     console: { log: (m) => registro.push(m), error: (m) => registro.push('ERR ' + m) },
     SpreadsheetApp: { openById: (i) => libros[i], flush() {}, ProtectionType: { RANGE: 'r' }, create: () => { libros.seg = new Libro('Hoja 1'); return { getId: () => 'seg' } }, newDataValidation: encadenable },
@@ -75,7 +76,10 @@ export function montar({ modo = 'REAL', limite = '1000', acceso = 'PRIVATE', ext
       computeHmacSha256Signature: (t, k) => [...crypto.createHmac('sha256', k).update(t, 'utf8').digest()].map((b) => (b > 127 ? b - 256 : b)), // con signo, como Google
       formatDate: (d, _, f) => { const x = new Date(d.getTime() - 5 * 3600e3).toISOString(); return f === 'yyyy-MM-dd' ? x.slice(0, 10) : x.slice(0, 19).replace('T', ' ') },
     },
-    UrlFetchApp: { fetch: (u, o) => { telegramas.push(JSON.parse(o.payload)) } },
+    UrlFetchApp: {
+      fetch: (u, o) => { telegramas.push(JSON.parse(o.payload)) },
+      fetchAll: (l) => l.map(({ url }) => { web.pedidas.push(url); const t = web.paginas[url]; return { getResponseCode: () => (t === undefined ? 404 : 200), getContentText: () => t ?? '' } }),
+    },
     DriveApp: { Access: { PRIVATE: 'PRIVATE' }, Permission: { NONE: 'NONE' }, getFileById: (i) => archivos[i], createFolder: () => carpeta, getFolderById: () => carpeta },
     ScriptApp: { getProjectTriggers: () => disparadores, newTrigger: (f) => { const c = { create: () => disparadores.push({ getHandlerFunction: () => f }) }; for (const k of ['timeBased', 'everyMinutes', 'everyHours', 'everyDays', 'atHour', 'inTimezone']) c[k] = () => c; return c } },
     __ahora: ahora,
@@ -90,7 +94,7 @@ export function montar({ modo = 'REAL', limite = '1000', acceso = 'PRIVATE', ext
     return { ts, nonce, ip, pais, cuerpo: c, firma: crypto.createHmac('sha256', secreto).update([ts, nonce, ip, pais, c].join('.')).digest('hex') }
   }
   const pedir = (parameter = {}) => JSON.parse(ctx.doGet({ parameter }).t)
-  return { ...libros, ctx, props, correos, registro, disparadores, enviar, telegramas, archivos, copias, reloj, eventos, firmar, pedir }
+  return { ...libros, ctx, props, correos, registro, disparadores, enviar, telegramas, web, archivos, copias, reloj, eventos, firmar, pedir }
 }
 
 export function solicitud(cambios = {}) {

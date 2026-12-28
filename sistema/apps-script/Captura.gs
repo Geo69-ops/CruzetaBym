@@ -11,6 +11,7 @@ function doGet(e) {
     var p = (e && e.parameter) || {}, claves = Object.keys(p);
     if (!claves.length) return responder_({ ok: true });
     if (claves.length === 1 && claves[0] === 'estado') return responder_({ ok: vigilanciaAlDia_() });
+    if (p.senal) return responder_({ ok: recibirSenal_(p) });
     if (claves.some(function (k) { return esClaveSenuelo_(p[k]); })) evento_('clave_senuelo', 'Web App', '', { accion: 'Rechazado' });
     else if (claves.some(function (k) { return CEBO_DATOS.test(k + '=' + String(p[k]).slice(0, 60)); })) evento_('busqueda_datos', 'Web App', '', { accion: 'Rechazado' });
   } catch (err) { console.error('doGet'); }

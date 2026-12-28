@@ -24,6 +24,15 @@ var TIPOS_EVENTO = {
   borrado_masivo: ['Alto', 'Desaparecieron muchas filas de una tabla.', 'Revisa el historial de versiones o la última copia.'],
   precio_brusco: ['Alto', 'Un precio cambió más de 30 % o quedó vacío.', 'Confirma que lo hiciste tú.'],
   copia_fallida: ['Alto', 'Falló la copia diaria.', 'Ejecuta copiaDiaria() y revisa el espacio de Drive.'],
+  whatsapp_alterado: ['Crítico', 'La web publicada tiene un WhatsApp distinto al oficial.', 'No vendas por la web. Vuelve a publicar la última versión buena en GitHub y cambia contraseñas y sesiones.'],
+  numero_alterado: ['Crítico', 'Cambiaron el número en el código de una copia o de la tienda. La tienda siguió usando el oficial.', 'Revisa los últimos cambios del repositorio. Si el sitio no es tuyo, denúncialo.'],
+  enlace_alterado: ['Crítico', 'Un enlace de WhatsApp de la tienda apuntaba a otro número y se corrigió.', 'Revisa la última publicación. Puede ser también una extensión en el navegador de esa persona.'],
+  clon_detectado: ['Crítico', 'Hay una copia de la tienda en otro sitio.', 'Compruébalo sin escribir datos y denúncialo con la guía de suplantación.'],
+  cebo_contacto: ['Crítico', 'Alguien intentó cambiar el WhatsApp de ventas en la pestaña Configuracion.', 'La tienda no usa esa pestaña: no se desvió nada. Mira en el historial de versiones quién fue y quítale el acceso.'],
+  contacto_ajeno: ['Crítico', 'Escribieron un teléfono, enlace o medio de pago en un producto.', 'La tienda lo oculta. Bórralo y mira en el historial de versiones quién fue.'],
+  web_cambiada: ['Alto', 'Se publicó una versión nueva de la web.', 'Si fuiste tú, nada. Si no, revisa GitHub de inmediato.'],
+  web_caida: ['Alto', 'La web no respondió en dos revisiones seguidas.', 'Ábrela en tu celular y revisa GitHub o Cloudflare.'],
+  dominio_parecido: ['Alto', 'Apareció un dominio nuevo con tu nombre.', 'Mira si imita tu tienda. Si es así, denúncialo con la guía de suplantación.'],
   vigilancia_detenida: ['Alto', 'La vigilancia lleva más de 3 horas sin correr.', 'Ejecuta instalar() de nuevo y revisa los activadores.']
 };
 

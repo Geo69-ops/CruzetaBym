@@ -1,5 +1,6 @@
+import { waUrl } from '../config/oficial'
 import { useEffect, useState } from 'react'
-import { WHATSAPP_NUMBER, STORE_NAME } from '../config/store'
+import { STORE_NAME } from '../config/store'
 import { useUI } from '../store/ui'
 import { WhatsAppIcon } from './icons'
 
@@ -25,7 +26,7 @@ export default function WhatsAppFab() {
     io.observe(el)
     return () => io.disconnect()
   }, [view])
-  const href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hola ${STORE_NAME} ✨ Quiero asesoría para elegir mi pieza.`)}`
+  const href = waUrl(`Hola ${STORE_NAME} ✨ Quiero asesoría para elegir mi pieza.`)
   const show = past && !busy && !closing
   return (
     <a

@@ -1,6 +1,7 @@
+import { waUrl } from '../config/oficial'
 import { useRef } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
-import { PURCHASE_STEPS, POLICIES, FAQ, WHATSAPP_NUMBER, STORE_NAME, INSTAGRAM_URL } from '../config/store'
+import { PURCHASE_STEPS, POLICIES, FAQ, STORE_NAME, INSTAGRAM_URL } from '../config/store'
 import { WhatsAppIcon, InstagramIcon } from './icons'
 import TypeTitle from './TypeTitle'
 
@@ -37,7 +38,7 @@ export default function HowToBuy() {
   const reduced = useReducedMotion()
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.85', 'end 0.55'] })
   const fill = useTransform(scrollYProgress, [0, 1], [0, 1])
-  const wa = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hola ${STORE_NAME} ✨ Quiero hacer un pedido.`)}`
+  const wa = waUrl(`Hola ${STORE_NAME} ✨ Quiero hacer un pedido.`)
 
   return (
     <section id="como-comprar" className="relative z-10 border-t border-line bg-surface py-24 md:py-32">

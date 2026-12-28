@@ -40,9 +40,16 @@ export function safeUrl(v) {
   } catch { return '' }
 }
 
+// Teléfonos, enlaces, correos, cuentas o medios de pago escritos en los textos del producto: nadie debe
+// poder desviar una venta desde la hoja. Los contactos oficiales viven en config/oficial.js.
+const CONTACTO = [/(?:\d[\s().-]*){9,}/, /wa\.me|whatsapp\.com|https?:|www\.|\b[\w-]+\.(com|co|net|link|shop|store|site)\b/i, /[\w.+-]+@[\w-]+\.\w/, /@(?!cruzetabym\b)[a-z0-9_.]{3,}/i, /\b(nequi|daviplata|bancolombia|bre-?b)\b/i]
+export const contactoAjeno = (t) => CONTACTO.some((r) => r.test(String(t ?? '')))
+const TEXTOS = ['categoria', 'material', 'descripcion', 'detalles', 'etiqueta', 'colores']
+const sinContacto = (r) => ({ ...r, ...Object.fromEntries(TEXTOS.filter((k) => contactoAjeno(r[k])).map((k) => [k, ''])) })
+
 // Fila que se puede vender: id válido, nombre, y precio vacío (a consultar) o un número positivo.
 export function validRow(r) {
-  if (!r) return false
+  if (!r || contactoAjeno(r.nombre)) return false
   const precio = String(r.precio ?? '').trim()
   return /^[A-Za-z0-9-]{3,40}$/.test(String(r.id ?? '').trim()) && !!String(r.nombre ?? '').trim() &&
     (precio === '' || (/^\$?\s*\d[\d.,]*$/.test(precio) && parsePrice(precio) > 0))
@@ -59,5 +66,5 @@ export function cleanRows(rows) {
     })
     .map((r, i) => ({ r, i, o: String(r.orden ?? '').trim() === '' ? Infinity : Number(r.orden) || Infinity }))
     .sort((a, b) => (a.o === b.o ? a.i - b.i : a.o - b.o))
-    .map(({ r }) => r)
+    .map(({ r }) => sinContacto(r))
 }

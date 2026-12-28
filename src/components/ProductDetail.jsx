@@ -1,3 +1,4 @@
+import { waUrl } from '../config/oficial'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useUI } from '../store/ui'
@@ -8,7 +9,6 @@ import SafeImg from './SafeImg'
 import ColorChips from './ColorChips'
 import Lightbox from './Lightbox'
 import { CloseIcon, CubeIcon, MinusIcon, PlusIcon, WhatsAppIcon } from './icons'
-import { WHATSAPP_NUMBER } from '../config/store'
 
 const EASE = [0.23, 1, 0.32, 1]
 
@@ -273,7 +273,7 @@ export default function ProductDetail({ products }) {
                 </button>
               </div>
               <a
-                href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hola Cruzeta by M ✨ Me interesa ${product.nombre} (Ref ${product.id}). ¿Me cuentas precio, colores y tiempos de entrega?`)}`}
+                href={waUrl(`Hola Cruzeta by M ✨ Me interesa ${product.nombre} (Ref ${product.id}). ¿Me cuentas precio, colores y tiempos de entrega?`)}
                 target="_blank" rel="noopener noreferrer"
                 className="btn btn-ghost mt-2 w-full"
               >

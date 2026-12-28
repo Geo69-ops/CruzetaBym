@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useUI } from '../store/ui'
 import { useCart, selectTotal, selectCount, lineIssue, countLetters } from '../store/cart'
+import { PHONE_DISPLAY } from '../config/store'
 import { formatCOP, hasPrice, priceLabel } from '../utils/format'
 import { buildWhatsAppUrl } from '../utils/whatsapp'
 import { buildOrderSheet, sheetFileName } from '../utils/orderSheet'
@@ -193,7 +194,7 @@ export default function CartDrawer() {
                     <span className="font-mono text-[11px] uppercase tracking-[.18em] text-ink-60">Subtotal</span>
                     <span className="num text-[22px] text-ink">{items.every((i) => hasPrice(i.precio)) ? formatCOP(total) : total > 0 ? `${formatCOP(total)} +` : 'A consultar'}</span>
                   </div>
-                  <p className="mb-4 text-[12px] text-ink-50">Precio final, envío y pago se coordinan por WhatsApp.</p>
+                  <p className="mb-4 text-[12px] text-ink-50">Precio final, envío y pago se coordinan por WhatsApp, solo con nuestro número oficial: <b className="num whitespace-nowrap font-medium text-ink-60">{PHONE_DISPLAY}</b>.</p>
                   {pending.length > 0 && (
                     <p role="status" className="mb-3 text-[12.5px] text-gold-dark">
                       {pending.some((i) => lineIssue(i) === 'color') && 'Elige el color de tus piezas. '}
