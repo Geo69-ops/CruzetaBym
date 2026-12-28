@@ -27,7 +27,7 @@ export default function Catalog({ products, status, immersive = false }) {
   }, [products, category, query, sort])
 
   return (
-    <section id="catalogo" className={`relative z-10 ${immersive ? 'spiral-veil pb-20 pt-10 md:pb-28 md:pt-16' : 'luxe-bg py-20 md:py-28'}`}>
+    <section id="catalogo" className={`relative z-10 luxe-bg ${immersive ? '-mt-7 rounded-t-[28px] pb-20 pt-9 md:pb-28 md:pt-16' : 'py-20 md:py-28'}`}>
       <div className="wrap">
         <div className="mb-7 flex flex-col gap-6 md:mb-10 md:flex-row md:items-end md:justify-between">
           <div className="max-w-[620px]">

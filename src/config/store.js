@@ -28,7 +28,7 @@ export const CACHE_TTL_MS = 5 * 60 * 1000
 
 // 5) Showroom 3D
 export const SHOWROOM = {
-  maxPieces: 18,         // piezas en la espiral de fondo (destacados primero)
+  maxPieces: 40,         // piezas en el rollo de la sala de proyección
   envPreset: null,       // null = luces de estudio locales (sin descargas). O 'studio' | 'apartment' (HDR desde CDN)
 }
 

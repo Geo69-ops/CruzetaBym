@@ -11,6 +11,9 @@ export const ArrowRight = (p) => <Svg size={16} {...p}><path d="M9 5l7 7-7 7" />
 export const ArrowUpRight = (p) => <Svg size={16} {...p}><path d="M7 17 17 7M8 7h9v9" /></Svg>
 export const CubeIcon = (p) => <Svg size={16} {...p}><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z" /><path d="M4 7.5 12 12l8-4.5M12 12v9" /></Svg>
 export const GridIcon = (p) => <Svg size={16} {...p}><rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" /><rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" /></Svg>
+export const PlayIcon = (p) => <Svg size={16} {...p}><path d="M8 5.5v13l10.5-6.5L8 5.5Z" /></Svg>
+export const PauseIcon = (p) => <Svg size={16} {...p}><path d="M9 6v12M15 6v12" /></Svg>
+export const ProjectIcon = (p) => <Svg size={16} {...p}><circle cx="6" cy="12" r="2.2" /><path d="M10 10.5 20 6v12l-10-4.5" /></Svg>
 export const PlusIcon = (p) => <Svg size={14} {...p}><path d="M12 5v14M5 12h14" /></Svg>
 export const MinusIcon = (p) => <Svg size={14} {...p}><path d="M5 12h14" /></Svg>
 export const TrashIcon = (p) => <Svg size={15} {...p}><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13" /></Svg>

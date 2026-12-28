@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { lenis, scrollToEl } from './ScrollFx'
+import { scrollToEl, scrollToTop } from './ScrollFx'
 import { CATEGORIES } from '../config/store'
 import { useUI } from '../store/ui'
 import { useCart, selectCount } from '../store/cart'
@@ -65,8 +65,7 @@ export default function Navbar({ canShowroom = true }) {
 
   const switchView = (v) => {
     setView(v)
-    if (lenis) lenis.scrollTo(0, { duration: 1.4 })
-    else window.scrollTo({ top: 0, behavior: 'smooth' })
+    scrollToTop()
   }
 
   const seg = (active) =>
@@ -74,18 +73,18 @@ export default function Navbar({ canShowroom = true }) {
 
   const viewToggle = (
               <div className="flex rounded-full border border-line p-0.5" role="group" aria-label="Vista">
-                <button onClick={() => switchView('showroom')} aria-label="Ver con la espiral 3D de fondo" aria-pressed={view === 'showroom'} className={seg(view === 'showroom')}>
-                  <CubeIcon /><span className="hidden lg:inline">Con espiral</span>
+                <button onClick={() => switchView('showroom')} aria-label="Ver con la sala de proyección 3D" aria-pressed={view === 'showroom'} className={seg(view === 'showroom')}>
+                  <CubeIcon /><span className="hidden lg:inline">Proyección</span>
                 </button>
-                <button onClick={() => switchView('grid')} aria-label="Ver con fondo liso" aria-pressed={view === 'grid'} className={seg(view === 'grid')}>
-                  <GridIcon /><span className="hidden lg:inline">Fondo liso</span>
+                <button onClick={() => switchView('grid')} aria-label="Ver con portada simple" aria-pressed={view === 'grid'} className={seg(view === 'grid')}>
+                  <GridIcon /><span className="hidden lg:inline">Portada simple</span>
                 </button>
               </div>
   )
 
   return (
     <header id="top" className="pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-3 md:px-6 md:pt-4">
-      <nav className={`glass !bg-surface/80 pointer-events-auto mx-auto flex max-w-site flex-col rounded-panel transition-[row-gap] duration-300 ${chipsHidden ? 'gap-0' : 'gap-1.5'} px-3 py-2 md:grid md:h-[64px] md:grid-cols-[1fr_auto_1fr] md:items-center md:gap-4 md:py-0 md:pl-3 md:pr-2.5`}>
+      <nav className={`glass ${view === 'showroom' ? '!bg-surface/95' : '!bg-surface/80'} pointer-events-auto mx-auto flex max-w-site flex-col rounded-panel transition-[row-gap] duration-300 ${chipsHidden ? 'gap-0' : 'gap-1.5'} px-3 py-2 md:grid md:h-[64px] md:grid-cols-[1fr_auto_1fr] md:items-center md:gap-4 md:py-0 md:pl-3 md:pr-2.5`}>
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 md:contents">
           <div className="justify-self-start md:hidden">{canShowroom && viewToggle}</div>
           <CategoryChips className="hidden min-w-0 justify-start md:flex" />

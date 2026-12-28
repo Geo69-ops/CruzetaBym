@@ -1,82 +1,26 @@
-import { Suspense, useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { PerformanceMonitor, useProgress } from '@react-three/drei'
-import { AnimatePresence, motion } from 'framer-motion'
-import Scene from './Scene'
-import { scrollState } from './journey'
-import { useIsMobile, useReducedMotion } from '../../hooks/useMedia'
-import { useShowroomPieces, pickHeroProduct } from '../../hooks/useShowroomPieces'
+import { PerformanceMonitor } from '@react-three/drei'
+import Projection from './Projection'
+import { useIsMobile } from '../../hooks/useMedia'
 
-function Loader() {
-  const { active, progress } = useProgress()
-  const [timedOut, setTimedOut] = useState(false)
-  useEffect(() => { const t = setTimeout(() => setTimedOut(true), 4500); return () => clearTimeout(t) }, [])
-  const show = active && !timedOut
-  return (
-    <AnimatePresence>
-      {show && (
-        <motion.div
-          initial={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease: [0.23, 1, 0.32, 1] }}
-          className="pointer-events-none fixed inset-0 z-[5] bg-ivory"
-        >
-          <div className="absolute bottom-6 left-1/2 flex -translate-x-1/2 flex-col items-center gap-3 md:left-auto md:right-6 md:translate-x-0 md:items-end">
-            <p className="font-mono text-[10.5px] uppercase tracking-[.2em] text-ink-50">
-              Abriendo el showroom <span className="num text-ink-70">{String(Math.round(progress)).padStart(3, '0')}%</span>
-            </p>
-            <div className="h-px w-40 overflow-hidden bg-line">
-              <div className="h-px origin-left bg-gold transition-transform duration-300" style={{ transform: `scaleX(${progress / 100})` }} />
-            </div>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  )
-}
-
-/**
- * Lienzo WebGL persistente (fixed, detrás del documento).
- * Se pausa cuando el recorrido sale de pantalla o la pestaña se oculta.
- */
-export default function Showroom({ products }) {
-  const reduced = useReducedMotion()
+// Lienzo de la sala de proyección. Se detiene cuando no está a la vista.
+export default function Showroom({ running, ...props }) {
   const mobile = useIsMobile()
-  const pieces = useShowroomPieces(products)
-  const hero = useMemo(() => pickHeroProduct(products), [products])
-  const [maxDpr, setMaxDpr] = useState(mobile ? 1.5 : 2)
-  const [running, setRunning] = useState(true)
-
-  useEffect(() => setMaxDpr(mobile ? 1.5 : 2), [mobile])
-
-  useEffect(() => {
-    let inView = true
-    let hidden = document.hidden
-    const update = () => setRunning(inView && !hidden)
-    const onVis = () => { hidden = document.hidden; update() }
-    document.addEventListener('visibilitychange', onVis)
-    let io
-    if (scrollState.stageEl && 'IntersectionObserver' in window) {
-      io = new IntersectionObserver(([e]) => { inView = e.isIntersecting; update() })
-      io.observe(scrollState.stageEl)
-    }
-    return () => { document.removeEventListener('visibilitychange', onVis); io?.disconnect() }
-  }, [])
-
+  const top = mobile ? 1.75 : 2
+  const [dpr, setDpr] = useState(top)
+  useEffect(() => setDpr(top), [top])
   return (
-    <>
-      <Canvas
-        dpr={[1, maxDpr]}
-        frameloop={running ? 'always' : 'never'}
-        camera={{ position: [0, 0.35, 7.2], fov: 34, near: 0.1, far: 60 }}
-        gl={{ antialias: true, powerPreference: 'high-performance', alpha: false }}
-        style={{ position: 'fixed', inset: 0, zIndex: 0, touchAction: 'pan-y', visibility: running ? 'visible' : 'hidden' }}
-        aria-hidden="true"
-      >
-        <PerformanceMonitor onDecline={() => setMaxDpr(1)} onIncline={() => setMaxDpr(mobile ? 1.5 : 2)} />
-        <Suspense fallback={null}>
-          <Scene pieces={pieces} hero={hero} reduced={reduced} />
-        </Suspense>
-      </Canvas>
-      <Loader />
-    </>
+    <Canvas
+      dpr={[1, dpr]}
+      frameloop={running ? 'always' : 'never'}
+      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+      camera={{ position: [0, 0, 11.2], fov: 30, near: 0.1, far: 40 }}
+      style={{ position: 'absolute', inset: 0, touchAction: 'pan-y' }}
+      aria-hidden="true"
+    >
+      <PerformanceMonitor onDecline={() => setDpr(1.25)} />
+      <Projection {...props} />
+    </Canvas>
   )
 }

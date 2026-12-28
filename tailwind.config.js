@@ -29,6 +29,8 @@ export default {
       },
       // Sistema único de radios: ui (miniaturas, campos) · panel (drawers, modales, HUD) · full (botones, chips)
       borderRadius: { ui: '10px', panel: '18px' },
+      // Desde aquí la sala de proyección pone la ficha al lado (ver utils/stageLayout.js)
+      screens: { wide: '900px' },
       maxWidth: { site: '1240px' },
       transitionTimingFunction: {
         'out-quart': 'cubic-bezier(0.23, 1, 0.32, 1)',

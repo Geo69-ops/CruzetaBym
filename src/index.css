@@ -6,7 +6,6 @@
   --ease-out-quart: cubic-bezier(0.23, 1, 0.32, 1); /* entradas de UI, < 250ms */
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);    /* CartDrawer / ProductSheet */
   --press: 140ms;
-  --p: 0; /* progreso del viaje 3D (lo escribe el Canvas, nunca React) */
   /* Bisel dorado: luz arriba-izquierda, sombra metálica abajo-derecha */
   --gold-bevel: linear-gradient(135deg, #F6E7B8 0%, #C9A23A 28%, #8A6A1E 52%, #E9D08A 74%, #9C7A26 100%);
   color-scheme: light;
@@ -93,12 +92,11 @@
   .no-scrollbar::-webkit-scrollbar { display: none; }
 
   /* Fondo de las secciones: marfil con resplandores dorados muy suaves */
-  /* Catálogo sobre la espiral 3D: velo marfil, más denso donde hay texto suelto */
-  .spiral-veil {
-    background: linear-gradient(180deg,
-      transparent 0, rgba(250, 247, 240, .72) 110px, rgba(250, 247, 240, .72) 380px,
-      rgba(250, 247, 240, .44) 620px, rgba(250, 247, 240, .44) calc(100% - 420px), #FAF7F0 100%);
+  /* Sala de proyección: penumbra cálida, no negro puro */
+  .projection-room {
+    background: radial-gradient(70% 60% at 50% 48%, #2A231A 0%, #1A1611 55%, #120F0B 100%);
   }
+  .projection-room :focus-visible { outline-color: #D9BC6E; }
   .luxe-bg {
     background:
       radial-gradient(60% 50% at 12% 0%, rgba(233, 208, 138, .22), transparent 70%),
@@ -121,13 +119,6 @@ button:not(:disabled):active, a.btn:active, .chip:active, [data-press]:active {
   .chip:hover { @apply text-ink; }
   .icon-btn:hover { @apply bg-gold-pale/60; }
   .link-hover:hover { @apply text-ink; }
-}
-
-/* Overlay del viaje 3D: animado por --p (solo transform/opacity) */
-.hero-fade {
-  opacity: clamp(0, calc(1 - var(--p, 0) * 4.6), 1);
-  transform: translate3d(0, calc(var(--p, 0) * -120px), 0);
-  will-change: transform, opacity;
 }
 
 /* Brillantina CSS para secciones sin WebGL */
@@ -168,15 +159,7 @@ button:not(:disabled):active, a.btn:active, .chip:active, [data-press]:active {
     animation-iteration-count: 1 !important;
     transition-duration: .001ms !important;
   }
-  .hero-fade { transform: none; }
 }
-
-/* Tarjeta destino al venir desde el showroom */
-@keyframes card-flash {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(201, 162, 74, 0); }
-  20%, 60% { box-shadow: 0 0 0 3px rgba(201, 162, 74, .85), 0 18px 50px -12px rgba(201, 162, 74, .55); }
-}
-.card-flash { animation: card-flash 3s ease-in-out 1; }
 
 /* Embebida en Google Sites: scroll nativo suave para las anclas */
 html.is-embedded { scroll-behavior: smooth; }

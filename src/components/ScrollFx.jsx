@@ -21,6 +21,11 @@ export function scrollToEl(el, { extra = 0, duration = 1.3 } = {}) {
   else window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - scrollPad() - extra, behavior: 'smooth' })
 }
 
+export function scrollToTop() {
+  if (lenis) lenis.scrollTo(0, { duration: 1.4 })
+  else window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
 export function useSmoothScroll() {
   const reduced = useReducedMotion()
   useEffect(() => {

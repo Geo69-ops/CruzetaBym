@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useProducts } from './hooks/useProducts'
 import { useUI } from './store/ui'
 import { useCart } from './store/cart'
@@ -24,9 +24,6 @@ import ProductDetail from './components/ProductDetail'
 import Toast from './components/Toast'
 import WhatsAppFab from './components/WhatsAppFab'
 import SafeBoundary from './components/three/SafeBoundary'
-
-// Lienzo 3D persistente (chunk aparte: three.js no bloquea el primer pintado)
-const Showroom = lazy(() => import('./components/three/Showroom'))
 
 // Si WebGL falla en tiempo de ejecución, cae a la vista Catálogo sin romper la tienda.
 function WebGLFailed() {
@@ -61,18 +58,12 @@ export default function App() {
       <Intro />
       <ScrollProgress />
       <Navbar canShowroom={webgl} />
-      {immersive && (
-        <SafeBoundary fallback={<WebGLFailed />}>
-          <Suspense fallback={null}>
-            <Showroom products={products} />
-          </Suspense>
-        </SafeBoundary>
-      )}
       <main>
-        {/* El catálogo es la pieza central: portada corta y la espiral 3D gira detrás de las piezas */}
+        {/* Sala de proyección (una pantalla) y, debajo, el catálogo limpio */}
         {immersive
-          ? <Stage products={products}><Catalog products={products} status={status} immersive /></Stage>
-          : <><EditorialHero products={products} /><Catalog products={products} status={status} /></>}
+          ? <SafeBoundary fallback={<WebGLFailed />}><Stage products={products} /></SafeBoundary>
+          : <EditorialHero products={products} />}
+        <Catalog products={products} status={status} immersive={immersive} />
         <Ticker />
         <Reels products={products} />
         <Collections products={products} />

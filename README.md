@@ -16,7 +16,7 @@ npm run build    # genera /dist
 | `WHATSAPP_NUMBER` | `57` + celular, sin `+` ni espacios. Ej: `573001234567` |
 | `INSTAGRAM_URL` / `INSTAGRAM_HANDLE` | Perfil real |
 | `ELFSIGHT_APP_ID` | ID del widget Elfsight (vacío = solo botón) |
-| `SHOWROOM.maxPieces` | Piezas en la espiral de fondo |
+| `SHOWROOM.maxPieces` | Piezas en el rollo de la sala de proyección |
 | `SHOWROOM.envPreset` | `null` = luces de estudio locales · `'studio'`/`'apartment'` = HDR por CDN |
 
 ## 2. Conectar el Google Sheet
@@ -76,7 +76,7 @@ src/
     CartDrawer, Instagram, Footer, EditorialHero
     three/
       Showroom.jsx           ← Canvas, pausa fuera de pantalla
-      Scene.jsx              ← pieza de portada, espiral, cámara (damping)
+      Projection.jsx         ← rollo en espiral, haz de luz y pantalla
       pieces.jsx             ← GLB Draco / placeholders / marco con foto
       ModelViewer.jsx        ← visor 3D del modal
 ```
@@ -89,14 +89,14 @@ src/
 - Sin WebGL → vista Catálogo automática. `prefers-reduced-motion` desactiva flotación, autogiro y transiciones.
 - Teclado: Esc cierra las ventanas.
 
-## Espiral 3D de fondo
+## Sala de proyección 3D
 
-- **Lienzo único y fijo** (`src/components/three/Showroom.jsx`) detrás de la portada y del catálogo. Se pausa al pasar el catálogo o si la pestaña se oculta.
-- **Recorrido**: `src/components/Stage.jsx` envuelve la portada corta y `Catalog`. La espiral no agrega scroll: avanza mientras se mira el catálogo y se vuelve a medir al filtrar.
-- **Scroll sin re-renders**: `Scene.jsx` lee `window.scrollY` dentro de `useFrame`, lo amortigua y escribe la variable CSS `--p` en la portada.
-- **Tramos** (`src/components/three/journey.js`): `0–0.26` portada · `0.26–1` espiral detrás del catálogo.
-- **Legibilidad**: el velo `.spiral-veil` (`src/index.css`) regula cuánto se ve la espiral.
-- **Piezas**: las mismas del catálogo (categoría activa, destacados primero, máx. `SHOWROOM.maxPieces`). Son decorativas: no reciben clics.
+- **Idea**: la espiral es el rollo de película; el haz de luz proyecta una pieza a la vez, con su precio y botones. El catálogo va debajo, sobre fondo limpio.
+- `src/components/Stage.jsx`: sección de una pantalla, ficha en HTML, reproducción automática (se detiene al elegir a mano), deslizamiento lateral y flechas.
+- `src/components/three/Projection.jsx`: rollo, haz, pantalla (transición de enfoque en el shader), reflejo y polvo. Solo la primera pieza destacada con relieve sale de la pantalla en 3D.
+- `src/utils/stageLayout.js`: medidas en píxeles. Desde 900 px la ficha va al lado (`wide` en `tailwind.config.js`).
+- `src/components/three/photos.js`: miniaturas de 256×320 para el rollo y las últimas 6 fotos grandes en memoria.
+- El lienzo se detiene fuera de pantalla o con la pestaña oculta.
 
 ## Fotos de producto
 

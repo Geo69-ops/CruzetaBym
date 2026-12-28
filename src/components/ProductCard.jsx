@@ -1,6 +1,8 @@
 import { motion } from 'framer-motion'
 import { useUI } from '../store/ui'
-import { useCart } from '../store/cart'
+import { addLabel, useAddToCart } from '../hooks/useAddToCart'
+import { scrollToTop } from './ScrollFx'
+import { ProjectIcon } from './icons'
 import { priceLabel } from '../utils/format'
 import { toDirectImageUrl } from '../utils/drive'
 import SafeImg from './SafeImg'
@@ -25,16 +27,10 @@ export const thumb = (url, w = 700) => toDirectImageUrl(url, w)
 
 export default function ProductCard({ product, index = 0 }) {
   const openDetail = useUI((s) => s.openDetail)
-  const showToast = useUI((s) => s.showToast)
-  const add = useCart((s) => s.add)
+  const askProject = useUI((s) => s.askProject)
+  const canProject = useUI((s) => s.view === 'showroom')
+  const onAdd = useAddToCart(product)
   const second = product.imagenes?.[1]
-
-  const onAdd = () => {
-    // Con colores: se elige en la ficha antes de agregar
-    if (product.colores?.length) return openDetail(product.id)
-    const ok = add(product)
-    showToast(!ok ? 'Sin más unidades disponibles' : product.letras ? 'Agregado · escribe tus letras en el carrito' : `${product.nombre} agregado al carrito`)
-  }
 
   return (
     <motion.article
@@ -43,7 +39,7 @@ export default function ProductCard({ product, index = 0 }) {
       viewport={{ once: true, margin: '-40px' }}
       transition={{ duration: 0.55, delay: (index % 4) * 0.05, ease: [0.23, 1, 0.32, 1] }}
       data-product={product.id}
-      className="group flex flex-col rounded-panel border border-gold/20 bg-surface p-2 shadow-[0_18px_40px_-28px_rgba(90,68,24,.45)] md:p-2.5"
+      className="group relative flex flex-col rounded-panel border border-gold/20 bg-surface p-2 shadow-[0_18px_40px_-28px_rgba(90,68,24,.45)] md:p-2.5"
     >
       <button
         onClick={() => openDetail(product.id)}
@@ -69,6 +65,16 @@ export default function ProductCard({ product, index = 0 }) {
           )}
         </span>
       </button>
+      {canProject && (
+        <button
+          onClick={() => { askProject(product.id); scrollToTop() }}
+          aria-label={`Proyectar ${product.nombre} en grande`}
+          title="Proyectar en grande"
+          className="absolute right-3 top-3 z-[1] flex h-11 w-11 items-center justify-center md:right-3.5 md:top-3.5"
+        >
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ink/70 text-gold-light"><ProjectIcon /></span>
+        </button>
+      )}
       <div className="mt-3.5 min-w-0 px-0.5">
         <p className="truncate font-mono text-[10px] uppercase tracking-[.16em] text-ink-50">{product.categoria}{product.material ? ` · ${product.material}` : ''}</p>
         <h3 className="mt-1 text-[19px] leading-tight md:text-[21px]">{product.nombre}</h3>
@@ -85,7 +91,7 @@ export default function ProductCard({ product, index = 0 }) {
         )}
       </div>
       <div className="mt-auto grid grid-cols-1 gap-2 pt-3 sm:grid-cols-2">
-        <button onClick={onAdd} disabled={product.agotado} className="btn btn-solid btn-sm">{product.agotado ? 'Agotado' : product.colores?.length ? 'Elegir color' : 'Agregar'}</button>
+        <button onClick={onAdd} disabled={product.agotado} className="btn btn-solid btn-sm">{addLabel(product)}</button>
         <button onClick={() => openDetail(product.id)} className="btn btn-ghost btn-sm hidden sm:inline-flex">Ver detalle</button>
       </div>
     </motion.article>
