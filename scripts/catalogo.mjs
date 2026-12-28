@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import Papa from 'papaparse'
 import { FALLBACK_PRODUCTS } from '../src/config/store.js'
+import { LOCAL_PHOTOS } from '../src/config/localPhotos.js'
 import { cleanRows, fotosDe } from '../src/services/catalogRules.js'
 import { extractDriveId } from '../src/utils/drive.js'
 
@@ -26,7 +27,8 @@ export function fotoDe(p, base = '/') {
   const lista = `f/img/${p.id}.jpg`, id = extractDriveId(url), original = FALLBACK_PRODUCTS.find((x) => x.id === p.id)
   // La miniatura preparada solo sirve mientras la pieza conserve su foto original
   if (id && original && extractDriveId(original.imagen_url) === id && fs.existsSync(path.join('public', lista))) return base + lista
-  if (id && fs.existsSync(path.join('public', `products/${id}-1200.webp`))) return `${base}products/${id}-1200.webp`
+  // Las subidas desde AppSheet van en JPEG de Google: WhatsApp lo muestra mejor que webp
+  if (LOCAL_PHOTOS.has(id)) return `${base}products/${id}-1200.webp`
   const u = url.replace(/^\//, '')
   if (!/^https:/.test(u)) return fs.existsSync(path.join('public', u)) ? base + u : null
   return id ? `https://lh3.googleusercontent.com/d/${id}=w1200` : u

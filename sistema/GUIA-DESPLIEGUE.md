@@ -16,7 +16,7 @@ En `SI_Publico` y en `SI_Privado`: **Compartir → Acceso general → Restringid
 | `SI_PUBLICO_ID` | lo que va entre `/d/` y `/edit` en la dirección de la hoja |
 | `SI_PRIVADO_ID` | lo mismo, de la hoja privada. Nunca lo pongas en la web ni en GitHub |
 | `CORREO_CEO` | correo que recibe el aviso de cada solicitud |
-| `CARPETA_FOTOS_ID` | carpeta de fotos del catálogo (paso 6) |
+| `CARPETA_FOTOS_ID` | opcional: otra carpeta de fotos. Las de AppSheet se encuentran solas |
 | `CUENTAS_AUTORIZADAS` | correos con acceso permitido a las hojas, separados por coma, incluida la cuenta dueña |
 | `CORREO_SENUELO` | un alias tuyo que no uses en ningún otro lado (cliente ficticio). Agrégalo antes de `instalar` |
 | `TELEGRAM_TOKEN`, `TELEGRAM_CHAT` | opcional: aviso inmediato de lo crítico |
