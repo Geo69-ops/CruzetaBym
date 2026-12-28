@@ -57,7 +57,7 @@ export const TICKER_PHRASES = [
   'Cristal de Murano y alta bisutería',
   'Personaliza tu pieza en tus colores',
   'Tejido a mano, sin prisa',
-  'Envíos a toda Colombia',
+  'Envíos a toda Colombia y otros países',
 ]
 
 // Marca (textos de www.cruzetabym.com/conocenos)
@@ -92,7 +92,7 @@ export const PURCHASE_STEPS = [
 // Franja de confianza (debajo del catálogo)
 export const TRUST = [
   { title: 'Asesoría personalizada', text: 'Te ayudamos a elegir o diseñar tu pieza por WhatsApp.' },
-  { title: 'Envíos a toda Colombia', text: 'Llega en 3 a 5 días hábiles según ciudad y transportadora. Coordinamos pago y envío contigo.' },
+  { title: 'Envíos a toda Colombia y otros países', text: 'En Colombia llega en 3 a 5 días hábiles según ciudad y transportadora. A otros países lo cotizamos por WhatsApp.' },
 ]
 
 // "Hecho a mano, en cifras": solo datos reales. La cifra grande se cuenta sola desde el catálogo.
@@ -155,6 +155,7 @@ export const POLICIES = [
     body: [
       'La elaboración toma alrededor de 5 días hábiles, según la fecha del pedido y la disponibilidad del taller. Cada pieza se teje a mano: su valor está en el tiempo que toma hacerla. Al terminarla, se realiza el envío.',
       'Los envíos nacionales tardan de 3 a 5 días hábiles, según la ciudad de destino y la transportadora.',
+      'También enviamos a otros países. El costo y el tiempo dependen del destino: los cotizamos por WhatsApp antes de confirmar el pedido.',
       'Cruzeta no se hace responsable por retrasos de la transportadora, pero te acompañamos durante todo el envío.',
     ],
   },

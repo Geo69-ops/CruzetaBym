@@ -12,6 +12,8 @@ Los términos de prioridad 2 y 3 son hipótesis: no hay volúmenes de búsqueda 
 | bolsos de murano | Comparar y comprar | `/bolsos-de-murano/` | 2 |
 | bolsos de perlas | Comparar y comprar | `/bolsos-de-perlas/` | 2 |
 | mochilas de murano | Comparar y comprar | `/mochilas/` | 2 |
+| bisutería en murano, joyería artesanal en murano | Comparar y comprar | `/bisuteria-en-murano/` | 2 |
+| regalos para mujer (hechos a mano) | Elegir un regalo | `/regalos-para-mujer/` | 3 |
 | casquette | Comparar y comprar | `/casquettes/` | 3 |
 | strap para celular | Comprar una pieza | `/straps/strap-para-celular` | 3 |
 | rosarios hechos a mano | Comprar una pieza | `/accesorios/rosarios` | 3 |
@@ -23,13 +25,18 @@ Cada búsqueda tiene una sola página. No crees otra para la misma: competirían
 Straps, collares y pulseras tienen una sola pieza. Su página de categoría existe, pero no se ofrece a Google hasta que haya dos o más.
 
 ## Cómo está conectado hoy (28 de diciembre de 2026)
-- `www.cruzetabym.com` abre Google Sites, que muestra dentro de un marco la tienda de GitHub Pages.
+- `www.cruzetabym.com` abre la tienda directamente desde Cloudflare, y `cruzetabym.com` redirige a ella.
 - El DNS está en Cloudflare. El correo del dominio pasa por Cloudflare Email Routing (tres registros MX).
-- **`cruzetabym.com` sin www no abre:** no tiene registro de dirección.
-- Mientras la tienda viva dentro de un marco, Google atribuye las páginas de cada pieza a `geo69-ops.github.io`, no a tu dominio.
+- Search Console está verificado y leyó el mapa del sitio con 40 páginas.
+
+## Punto de partida (Search Console, 27 de septiembre a 28 de diciembre de 2026)
+2 clics, 100 impresiones, posición media 17,1. De las 100 impresiones, 50 fueron por "cruzeta", una palabra con otros significados. Ninguna de las 10 búsquedas registradas nombraba un producto.
+
+## Palabras que no se usan hasta tener respaldo
+Oro, plata, acero inoxidable, set de collar y aretes, empaque de lujo y "murano auténtico" u "original": el catálogo no los respalda hoy. Publicarlos sin poder demostrarlo sería publicidad engañosa.
 
 ## Pasar el dominio a la web nueva
-Los pasos y cómo volver atrás están en [GUIA-DOMINIO.md](GUIA-DOMINIO.md). La única versión será `https://www.cruzetabym.com`; `cruzetabym.com`, `/home`, `/tienda` y `/conocenos` redirigen con 301. Deja las redirecciones activas al menos un año.
+Los pasos y cómo volver atrás están en [GUIA-DOMINIO.md](GUIA-DOMINIO.md). La única versión será `https://www.cruzetabym.com`; `cruzetabym.com`, `/home`, `/tienda`, `/cruzeta-by-m` y `/conocenos` redirigen con 301. Deja las redirecciones activas al menos un año.
 
 ## Precios al día
 GitHub revisa la hoja cada hora y solo rehace las páginas si algo cambió. El enlace CSV está en `.github/workflows/deploy.yml`; la variable `VITE_SHEET_CSV_URL` de GitHub, si la creas, lo reemplaza. GitHub puede retrasar esa tarea, y la apaga tras 60 días sin actividad en un repositorio público: se reactiva en la pestaña Actions.

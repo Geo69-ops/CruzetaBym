@@ -11,7 +11,7 @@ import { conRutas, rutaCategoria } from '../src/utils/rutas.js'
 const TIPOS = { Bolsos: ['bolso', 'o'], Mochilas: ['mochila', 'a'], Collares: ['collar', 'o'], Pulseras: ['pulsera', 'a'], Straps: ['strap', 'o'], Casquettes: ['casquette', 'a'], Accesorios: ['accesorio', 'o'] }
 const tipoDe = (c) => TIPOS[c] ?? ['pieza', 'a']
 const bajo = (s) => stripAccents(String(s ?? '').toLowerCase())
-export const materialTexto = (m) => String(m ?? '').trim().toLowerCase().replace(/\s*\/\s*/g, ' o ')
+export const materialTexto = (m) => String(m ?? '').trim().toLowerCase().replace(/\s*\/\s*/g, ' o ').replace(/\s+-\s+/g, ' y ')
 
 // Piezas cuyo nombre ya es lo que la gente busca
 const TITULOS = { 'CBM-ROS': 'Rosarios hechos a mano con cristales', 'CBM-STR': 'Strap para celular en murano, hecho a mano', 'CBM-LLL': 'Llaveros de letras tejidos a mano' }
@@ -65,14 +65,15 @@ export function preparar(productos, base) {
 }
 
 const lista = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} y ${xs.at(-1)}`)
+const TOPE_REGALO = 100000
 const INTRO = {
-  Bolsos: ['Bolsos hechos a mano en Colombia', 'Bolsos tejidos a mano, cuenta por cuenta, en Valledupar. Todos se pueden personalizar: acordamos color, tamaño, material y tipo de asa según la disponibilidad.'],
-  Mochilas: ['Mochilas de murano hechas a mano', 'Mochilas tejidas a mano con cristales de murano. Escríbenos para acordar los colores según la disponibilidad.'],
+  Bolsos: ['Bolsos hechos a mano en Colombia', 'Bolsos en murano, perlas y acrílico, tejidos a mano, cuenta por cuenta, en Valledupar. Todos se pueden personalizar: acordamos color, tamaño, material y tipo de asa según la disponibilidad.'],
+  Mochilas: ['Mochilas de murano hechas a mano', 'Mochilas en bisutería de murano, tejidas a mano cristal por cristal en Valledupar. Escríbenos para acordar los colores según la disponibilidad.'],
   Casquettes: ['Casquettes hechas a mano', 'Casquettes tejidas a mano en murano, perlas o plastimetal, para coronar tu look.'],
-  Accesorios: ['Accesorios hechos a mano', 'Rosarios, llaveros, porta celular y otras piezas pequeñas tejidas a mano.'],
+  Accesorios: ['Accesorios hechos a mano', 'Accesorios artesanales en murano, cristal y perlas: rosarios, llaveros, porta celular y tarjetero, tejidos a mano en Valledupar.'],
 }
 
-/** Páginas de listado: una por categoría y dos por material, cada una con su propia búsqueda objetivo. */
+/** Páginas de listado: una por categoría, dos por material, una de bisutería y una de regalos, cada una con su propia búsqueda objetivo. */
 export function listados(ps) {
   const cats = [...new Set(ps.map((p) => p.categoria))].map((c) => {
     const items = ps.filter((p) => p.categoria === c), soloMurano = items.every((p) => p.mat === 'murano')
@@ -81,15 +82,19 @@ export function listados(ps) {
   })
   const bolsos = ps.filter((p) => p.categoria === 'Bolsos')
   const mats = [
-    ['bolsos-de-murano/', 'Bolsos de murano', 'Bolsos tejidos a mano con cristales de murano, cuenta por cuenta. Las ligeras variaciones entre uno y otro hacen parte del proceso artesanal.', (p) => p.mat === 'murano'],
+    ['bolsos-de-murano/', 'Bolsos de murano hechos a mano', 'Bolsos en bisutería de murano, tejidos a mano cuenta por cuenta en Valledupar. Las ligeras variaciones entre uno y otro hacen parte del proceso artesanal.', (p) => p.mat === 'murano'],
     ['bolsos-de-perlas/', 'Bolsos de perlas', 'Bolsos tejidos a mano con perlas, de brillo suave, para ocasiones especiales y looks clásicos.', (p) => /^perlas?\b/.test(p.mat)],
   ].map(([ruta, h1, intro, f]) => ({ ruta, h1, intro, items: bolsos.filter(f), padre: 'Bolsos' }))
-  return [...cats, ...mats].filter((l) => l.items.length && (l.categoria || l.items.length > 1)).map((l) => {
+  const otras = [
+    ['bisuteria-en-murano/', 'Bisutería en murano hecha a mano', 'Joyería artesanal y bisutería en murano, hecha a mano en Valledupar: collares, pulseras, rosarios y casquettes para usar todos los días o regalar.', (p) => /murano/.test(p.mat) && (['Collares', 'Pulseras', 'Casquettes'].includes(p.categoria) || /rosario/i.test(p.nombre))],
+    ['regalos-para-mujer/', 'Regalos para mujer hechos a mano', `Desde un llavero con su inicial hasta un bolso: piezas de hasta ${priceLabel(TOPE_REGALO)} para un cumpleaños, un aniversario o porque sí. La elaboración toma alrededor de 5 días hábiles, más el envío: escríbenos con tiempo.`, (p) => p.precio && p.precio <= TOPE_REGALO && !p.agotado],
+  ].map(([ruta, h1, intro, f]) => ({ ruta, h1, intro, items: ps.filter(f) }))
+  return [...cats, ...mats, ...otras].filter((l) => l.items.length && (l.categoria || l.items.length > 1)).map((l) => {
     const precios = l.items.map((p) => p.precio).filter(Boolean)
     const mats = [...new Set(l.items.flatMap((p) => p.mat.split(/ o | y /)).filter(Boolean))]
     return {
-      ...l, indexar: l.items.length > 1, titulo: `${l.h1} | ${STORE_NAME}`,
-      meta: cortar(`${l.h1}: ${l.items.length > 3 ? l.items.slice(0, 3).map((p) => p.nombre).join(', ') + ' y más' : lista(l.items.map((p) => p.nombre))}. ${precios.length ? `Desde ${priceLabel(Math.min(...precios))}. ` : ''}${mats.length > 1 ? `En ${lista(mats.slice(0, 3))}. ` : ''}Envíos a toda Colombia.`, 155),
+      ...l, corto: l.h1.replace(/ hech[oa]s? a mano$/, ''), indexar: l.items.length > 1, titulo: `${l.h1} | ${STORE_NAME}`,
+      meta: cortar(`${l.h1}: ${l.items.length > 3 ? l.items.slice(0, 3).map((p) => p.nombre).join(', ') + ' y más' : lista(l.items.map((p) => p.nombre))}. ${precios.length ? `Desde ${priceLabel(Math.min(...precios))}. ` : ''}${mats.length > 1 ? `En ${lista(mats.slice(0, 3))}. ` : ''}Envíos a toda Colombia y otros países.`, 155),
     }
   })
 }

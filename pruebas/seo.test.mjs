@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { FALLBACK_PRODUCTS } from '../src/config/store.js'
 import { cleanRows } from '../src/services/catalogRules.js'
-import { crearPaginas, redirecciones } from '../scripts/paginas.js'
+import { crearPaginas, redirecciones, VIEJAS } from '../scripts/paginas.js'
 import { cortar } from '../scripts/seo.mjs'
 import { revisarTexto } from '../scripts/verificar-oficial.mjs'
 
@@ -52,4 +52,15 @@ test('una pieza sin foto no toma prestada la de otra', () => {
   const t = crear({ 'CBM-CLE': { imagen_url: '', imagenes: '' } }), p = una(t.ps.find((x) => x.id === 'CBM-CLE').ruta, t)
   assert.ok(!p.imagen); assert.ok(!p.html.includes('og:image')); assert.ok(p.html.includes('content="summary"')); assert.ok(una(p.ruta).html.includes('og:image'))
   for (const l of t.paginas.filter((x) => x.indexar && x.ruta !== p.ruta)) assert.ok(l.html.includes('og:image'), l.ruta)
+})
+
+test('las direcciones de Google Sites que Google ya conocía llevan a una página que existe', () => {
+  const hay = new Set(['/', ...T.paginas.map((p) => `/${p.ruta}`)])
+  for (const v of ['/cruzeta-by-m', '/conocenos', '/home', '/tienda']) assert.ok(hay.has(VIEJAS[v]), v)
+})
+test('regalos y bisutería solo muestran lo que prometen', () => {
+  const de = (r, t = T) => t.ls.find((l) => l.ruta === r)
+  assert.ok(de('regalos-para-mujer/').items.length > 1); for (const p of de('regalos-para-mujer/').items) assert.ok(p.precio && p.precio <= 100000, p.id)
+  for (const p of de('bisuteria-en-murano/')?.items ?? []) assert.match(p.mat, /murano/)
+  assert.ok(!de('regalos-para-mujer/', crear({ 'CBM-LLC': { stock: '0' } })).items.some((p) => p.id === 'CBM-LLC'))
 })

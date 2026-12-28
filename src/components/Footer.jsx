@@ -53,7 +53,7 @@ export default function Footer() {
           <span>{CITY}</span>
         </div>
         <nav aria-label="Páginas" className="flex flex-wrap justify-center gap-x-5 text-[13.5px] text-ink-60">
-          {[['bolsos/', 'Bolsos'], ['mochilas/', 'Mochilas'], ['accesorios/', 'Accesorios'], ['casquettes/', 'Casquettes'], ['nosotros', 'Nosotros'], ['envios-y-cambios', 'Envíos y cambios'], ['contacto', 'Contacto']].map(([r, t]) => (
+          {[['bolsos/', 'Bolsos'], ['mochilas/', 'Mochilas'], ['accesorios/', 'Accesorios'], ['casquettes/', 'Casquettes'], ['bolsos-de-murano/', 'Bolsos de murano'], ['bisuteria-en-murano/', 'Bisutería en murano'], ['regalos-para-mujer/', 'Regalos para mujer'], ['nosotros', 'Nosotros'], ['envios-y-cambios', 'Envíos y cambios'], ['contacto', 'Contacto']].map(([r, t]) => (
             <a key={r} href={`${import.meta.env.BASE_URL}${r}`} className="link-hover inline-block py-2.5">{t}</a>
           ))}
         </nav>

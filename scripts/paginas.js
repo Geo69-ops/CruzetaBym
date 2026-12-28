@@ -12,7 +12,7 @@ import { CSP } from './seguridad-html.js'
 export const esc = (s = '') => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 export const huellaCatalogo = (productos) => createHash('sha256').update(JSON.stringify(productos)).digest('hex').slice(0, 16)
 const FUENTES = 'https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;1,9..144,400&family=Inter:wght@400;500&family=JetBrains+Mono:wght@500&display=swap'
-const VIEJAS = { '/home': '/', '/tienda': '/', '/conocenos': '/nosotros' } // Google Sites
+export const VIEJAS = { '/home': '/', '/tienda': '/', '/cruzeta-by-m': '/', '/conocenos': '/nosotros' } // Google Sites
 
 export function crearPaginas({ productos, site, base }) {
   const home = site + base
@@ -20,6 +20,7 @@ export function crearPaginas({ productos, site, base }) {
   const ps = preparar(productos, base), ls = listados(ps)
   const portada = `${base}f/img/CBM-ART.jpg`
   const nav = ls.filter((l) => l.indexar && l.categoria)
+  const temas = ls.filter((l) => l.indexar && !l.categoria) // murano, perlas, bisutería y regalos
   const paginas = []
 
   const img = (f, alt, sizes, extra = 'loading="lazy"') => `<img src="${esc(f.src)}"${f.srcset ? ` srcset="${esc(f.srcset)}" sizes="${sizes}" width="${f.w}" height="${f.h}"` : ''} alt="${esc(alt)}" ${extra} decoding="async">`
@@ -41,7 +42,7 @@ ${pasos.length || nodos.length ? ld(...nodos, pasos.length ? migas([['Inicio', h
 <main class="w">${pasos.length ? `<nav class="migas" aria-label="Ruta"><a href="${base}">Inicio</a>${pasos.map(([n, r], i) => ` / ${i === pasos.length - 1 ? `<span aria-current="page">${esc(n)}</span>` : `<a href="${base}${r}">${esc(n)}</a>`}`).join('')}</nav>` : ''}
 ${cuerpo}
 </main>
-<footer class="pie"><div class="w"><a href="${base}nosotros">Nosotros</a><a href="${base}envios-y-cambios">Envíos y cambios</a><a href="${base}contacto">Contacto</a><a href="${base}politica-de-datos">Política de datos</a><a href="${INSTAGRAM_URL}" rel="noopener">Instagram</a>
+<footer class="pie"><div class="w">${temas.map((l) => `<a href="${base}${l.ruta}">${esc(l.corto)}</a>`).join('')}<a href="${base}nosotros">Nosotros</a><a href="${base}envios-y-cambios">Envíos y cambios</a><a href="${base}contacto">Contacto</a><a href="${base}politica-de-datos">Política de datos</a><a href="${INSTAGRAM_URL}" rel="noopener">Instagram</a>
 <p>Único WhatsApp de venta: <a href="${esc(waUrl())}" rel="noopener">${PHONE_DISPLAY}</a>. ${STORE_NAME}, ${CITY}.</p></div></footer>
 <script src="${base}guardia.js" defer></script></body></html>
 `,
@@ -66,22 +67,22 @@ ${otros.length ? `<h2>Más ${esc(p.categoria.toLowerCase())}</h2>${tarjetas(otro
     const enlaces = l.categoria === 'Bolsos' ? ls.filter((x) => x.padre === 'Bolsos') : []
     marco({
       ruta: l.ruta, titulo: l.titulo, meta: l.meta, indexar: l.indexar, imagen: l.items.find((p) => p.fotos[0])?.fotos[0].grande ?? portada,
-      pasos: l.padre ? [[l.padre, 'bolsos/'], [l.h1, l.ruta]] : [[l.categoria, l.ruta]],
+      pasos: l.padre ? [[l.padre, 'bolsos/'], [l.h1, l.ruta]] : [[l.categoria ?? l.corto, l.ruta]],
       cuerpo: `<h1>${esc(l.h1)}</h1><p class="intro">${esc(l.intro)}</p>${enlaces.length ? `<div class="acc">${enlaces.map((x) => `<a class="btn" href="${base}${x.ruta}">${esc(x.h1)}</a>`).join('')}</div>` : ''}${tarjetas(l.items, 'h2')}`,
     })
   }
   const pol = (t) => POLICIES.find((x) => x.title === t)?.body.map((x) => `<p>${esc(x)}</p>`).join('') ?? ''
   marco({
-    ruta: 'nosotros', titulo: `Nosotros: quién teje cada pieza | ${STORE_NAME}`, meta: cortar(`${STORE_NAME} es la marca de ${BRAND.founder}, en ${CITY}: bolsos, mochilas y straps hechos a mano, cuenta por cuenta.`, 155), pasos: [['Nosotros', 'nosotros']],
+    ruta: 'nosotros', titulo: `Nosotros: hecho a mano en Valledupar | ${STORE_NAME}`, meta: cortar(`${STORE_NAME} es la marca de ${BRAND.founder}, en ${CITY}: bolsos, mochilas y straps hechos a mano, cuenta por cuenta.`, 155), pasos: [['Nosotros', 'nosotros']],
     cuerpo: `<div class="texto"><h1>Hola, soy ${esc(BRAND.founder)}</h1>${[BRAND.intro, ...BRAND.story].map((x) => `<p>${esc(x)}</p>`).join('')}<h2>Misión</h2><p>${esc(BRAND.mission)}</p><h2>Visión</h2><p>${esc(BRAND.vision)}</p><div class="acc"><a class="btn s" href="${base}#catalogo">Ver las piezas</a></div></div>`,
   })
   marco({
-    ruta: 'envios-y-cambios', titulo: `Envíos, cambios y cómo comprar | ${STORE_NAME}`, meta: 'Reserva con el 50%, elaboración de unos 5 días hábiles y envío nacional de 3 a 5. Conoce cuándo aplican los cambios por fallas de elaboración.', pasos: [['Envíos y cambios', 'envios-y-cambios']],
+    ruta: 'envios-y-cambios', titulo: `Envíos, cambios y cómo comprar | ${STORE_NAME}`, meta: 'Reserva con el 50%, elaboración de unos 5 días hábiles y envío nacional de 3 a 5. También enviamos a otros países. Conoce cuándo aplican los cambios.', pasos: [['Envíos y cambios', 'envios-y-cambios']],
     cuerpo: `<div class="texto"><h1>Envíos y cambios</h1><h2>Cómo comprar</h2><ol>${PURCHASE_STEPS.map((s) => `<li>${esc(s.title)}: ${esc(s.text)}</li>`).join('')}</ol><h2>Envíos</h2>${pol('Envíos')}<h2>Cambios y devoluciones</h2>${pol('Cambios y devoluciones')}<h2>Personalización</h2>${pol('Personalización')}${FAQ.slice(2).map((f) => `<h2>${esc(f.title)}</h2>${f.body.map((x) => `<p>${esc(x)}</p>`).join('')}`).join('')}</div>`,
   })
   marco({
-    ruta: 'contacto', titulo: `Contacto y WhatsApp oficial | ${STORE_NAME}`, meta: `Escríbenos al ${PHONE_DISPLAY}, el único WhatsApp de venta de ${STORE_NAME}, o a ${EMAIL}. Estamos en ${CITY}.`, pasos: [['Contacto', 'contacto']], nodos: [organizacion(home, abs(portada))],
-    cuerpo: `<div class="texto"><h1>Contacto</h1><p>Vendemos por un solo WhatsApp: <strong>${PHONE_DISPLAY}</strong>. Si alguien te escribe desde otro número en nombre de ${STORE_NAME}, no pagues y avísanos.</p><ul class="datos"><li>WhatsApp: <a href="${esc(waUrl())}" rel="noopener">${PHONE_DISPLAY}</a></li><li>Instagram: <a href="${INSTAGRAM_URL}" rel="noopener">${INSTAGRAM_HANDLE}</a></li><li>Correo: <a href="mailto:${EMAIL}">${EMAIL}</a></li><li>Ciudad: ${CITY}. Enviamos a toda Colombia.</li></ul><div class="acc"><a class="btn s" href="${esc(waUrl())}" rel="noopener">Escribir por WhatsApp</a></div></div>`,
+    ruta: 'contacto', titulo: `Contacto en Valledupar y WhatsApp oficial | ${STORE_NAME}`, meta: `Escríbenos al ${PHONE_DISPLAY}, el único WhatsApp de venta de ${STORE_NAME}, o a ${EMAIL}. Estamos en ${CITY}.`, pasos: [['Contacto', 'contacto']], nodos: [organizacion(home, abs(portada))],
+    cuerpo: `<div class="texto"><h1>Contacto</h1><p>Vendemos por un solo WhatsApp: <strong>${PHONE_DISPLAY}</strong>. Si alguien te escribe desde otro número en nombre de ${STORE_NAME}, no pagues y avísanos.</p><ul class="datos"><li>WhatsApp: <a href="${esc(waUrl())}" rel="noopener">${PHONE_DISPLAY}</a></li><li>Instagram: <a href="${INSTAGRAM_URL}" rel="noopener">${INSTAGRAM_HANDLE}</a></li><li>Correo: <a href="mailto:${EMAIL}">${EMAIL}</a></li><li>Ciudad: ${CITY}. Enviamos a toda Colombia y a otros países.</li></ul><div class="acc"><a class="btn s" href="${esc(waUrl())}" rel="noopener">Escribir por WhatsApp</a></div></div>`,
   })
   marco({
     ruta: '404', titulo: `Página no encontrada | ${STORE_NAME}`, meta: 'Esta página no existe o cambió de lugar.', indexar: false,
@@ -89,7 +90,7 @@ ${otros.length ? `<h2>Más ${esc(p.categoria.toLowerCase())}</h2>${tarjetas(otro
   })
 
   // Contenido de la portada mientras carga la tienda: el mismo catálogo, con enlaces reales. React lo reemplaza.
-  const inicio = `<div class="ini"><div class="ini-p"><p class="ini-m">CRUZETA <em>by M</em></p><h1>Accesorios con alma, hechos a mano en Colombia</h1></div><p>${esc(BRAND.story[1])}</p>${ls.filter((l) => l.categoria).map((l) => `<h2><a href="${base}${l.ruta}">${esc(l.categoria)}</a></h2><ul>${l.items.map((p) => `<li><a href="${base}${p.ruta}">${esc(p.nombre)}</a>${p.material ? `, ${esc(p.material.toLowerCase())}` : ''}. ${esc(p.etiquetaPrecio)}</li>`).join('')}</ul>`).join('')}<p><a href="${base}nosotros">Nosotros</a> · <a href="${base}envios-y-cambios">Envíos y cambios</a> · <a href="${base}contacto">Contacto</a> · <a href="${base}politica-de-datos">Política de datos</a></p></div>`
+  const inicio = `<div class="ini"><div class="ini-p"><p class="ini-m">CRUZETA <em>by M</em></p><h1>Accesorios con alma, hechos a mano en Colombia</h1></div><p>${esc(BRAND.story[1])}</p>${ls.filter((l) => l.categoria).map((l) => `<h2><a href="${base}${l.ruta}">${esc(l.categoria)}</a></h2><ul>${l.items.map((p) => `<li><a href="${base}${p.ruta}">${esc(p.nombre)}</a>${p.material ? `, ${esc(p.material.toLowerCase())}` : ''}. ${esc(p.etiquetaPrecio)}</li>`).join('')}</ul>`).join('')}<p>${temas.map((l) => `<a href="${base}${l.ruta}">${esc(l.corto)}</a>`).join(' · ')}</p><p><a href="${base}nosotros">Nosotros</a> · <a href="${base}envios-y-cambios">Envíos y cambios</a> · <a href="${base}contacto">Contacto</a> · <a href="${base}politica-de-datos">Política de datos</a></p></div>`
   const cabeza = `<link rel="canonical" href="${home}"><style>.ini{padding:0 24px 80px;max-width:720px;margin:0 auto;font:16px/1.7 Inter,system-ui,sans-serif;color:#5F574B}.ini-p{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.ini-m{font:400 clamp(40px,11vw,64px)/1.1 Fraunces,Georgia,serif;letter-spacing:.1em;color:#1E1B16;margin:0 0 14px}.ini-m em{color:#866619;letter-spacing:0}.ini h1{font:400 16px/1.5 Inter,system-ui,sans-serif;margin:0}.ini ul{padding:0;list-style:none}</style>${ld(organizacion(home, abs(portada)), sitioWeb(home))}`
   return { paginas, inicio, cabeza, ps, ls, home }
 }
