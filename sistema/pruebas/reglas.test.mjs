@@ -12,7 +12,7 @@ test('instalar crea todas las tablas, carga 27 productos y se puede repetir', ()
   assert.deepEqual(s.pub.h.map((h) => h.n), ['Catalogo', 'Categorias', 'Solicitudes', 'Solicitud_Detalle'])
   assert.equal(s.pri.h.length, 13)
   assert.equal(s.pri.getSheetByName('Hoja 1'), null)
-  assert.equal(s.disparadores.length, 1)
+  assert.equal(s.disparadores.length, 3)
   assert.equal(s.pub.locale, 'es_CO'); assert.equal(s.pri.tz, 'America/Bogota')
 })
 
@@ -25,7 +25,7 @@ test('un envío crea cliente, oportunidad y solicitud con el mismo código', () 
   assert.equal(o.codigo, x.codigo); assert.equal(p.codigo, x.codigo); assert.equal(o.estado, 'Potencial cliente')
   assert.equal(o.total, 515000); assert.equal(p.total, 515000); assert.equal(p.num_items, 3)
   assert.equal(s.pub.filas('Solicitud_Detalle').length, 2)
-  assert.equal(s.correos.length, 1); assert.ok(!JSON.stringify(s.correos).includes('Ana'))
+  assert.equal(s.correos.length, 1, JSON.stringify(s.correos)); assert.ok(!JSON.stringify(s.correos).includes('Ana'))
 })
 
 test('SI_Publico no contiene nombre ni celular', () => {

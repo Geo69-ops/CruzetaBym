@@ -5,22 +5,58 @@
 var CAMPOS = ['id_solicitud', 'codigo', 'nombre', 'celular', 'autoriza_datos', 'version_politica', 'items', 'sitio_web'];
 var LIMITES = { bytes: 8000, items: 30, cantidad: 50, nombre: 80 };
 
-function doGet() { return responder_({ ok: true }); }
+/** Sin parámetros solo confirma que existe. `?estado=1` sirve para un monitor externo. Lo demás es un cebo. */
+function doGet(e) {
+  try {
+    var p = (e && e.parameter) || {}, claves = Object.keys(p);
+    if (!claves.length) return responder_({ ok: true });
+    if (claves.length === 1 && claves[0] === 'estado') return responder_({ ok: vigilanciaAlDia_() });
+    if (claves.some(function (k) { return esClaveSenuelo_(p[k]); })) evento_('clave_senuelo', 'Web App', '', { accion: 'Rechazado' });
+    else if (claves.some(function (k) { return CEBO_DATOS.test(k + '=' + String(p[k]).slice(0, 60)); })) evento_('busqueda_datos', 'Web App', '', { accion: 'Rechazado' });
+  } catch (err) { console.error('doGet'); }
+  return responder_({ ok: false, error: 'no_autorizado' });
+}
+
+var CEBO_DATOS = /admin|export|dump|backup|clientes?\b|pedidos?\b|usuarios?\b|users?\b|tabla|sheet|sql|token|clave|key/i;
+var CAMPOS_DINERO = /^(precio|precio_unitario|subtotal|total|descuento|price|amount|discount|costo_envio)$/i;
+
+function esClaveSenuelo_(v) {
+  var c = prop_('CLAVE_SENUELO', '');
+  return !!c && typeof v === 'string' && iguales_(c, v);
+}
 
 function doPost(e) {
+  var origen = {};
   try {
+    if (prop_('PAUSA', '') === 'si') return responder_({ ok: false, error: 'reintentar' });
     var texto = e && e.postData ? String(e.postData.contents || '') : '';
-    var entrada = validar_(texto);
-    if (entrada.trampa) return responder_({ ok: true }); // bot: se le dice que sí y no se guarda nada
+    if (!texto || texto.length > LIMITES.bytes) throw fallo_('solicitud_invalida', 'peticion_invalida');
+    var sobre = abrirSobre_(texto);
+    origen = sobre.origen;
+    if (bloqueado_(origen)) return responder_({ ok: false, error: 'reintentar' });
+    var entrada = validar_(sobre.cuerpo);
+    if (entrada.trampa) { // robot: se le dice que sí y no se guarda nada
+      bloquear_(origen);
+      origen.accion = 'Descartado';
+      evento_('campo_trampa', 'Formulario', '', origen);
+      return responder_({ ok: true });
+    }
+    if (entrada.formula) evento_('formula_en_texto', 'Formulario', '', origen);
     var nueva = conCandado_(function () {
-      if (excedeLimite_()) throw fallo_('reintentar');
+      gastarNonce_(sobre.nonce);
+      revisarLimites_(entrada, origen);
       return registrar_(entrada);
     });
-    if (nueva) avisar_('Nueva solicitud ' + entrada.codigo, 'Hay un potencial cliente nuevo. Ábrelo en la app: ' + entrada.codigo + '.');
+    if (nueva && cupoCorreo_('SOLICITUDES', 40)) avisar_('Nueva solicitud ' + entrada.codigo, 'Hay un potencial cliente nuevo. Ábrelo en la app: ' + entrada.codigo + '.');
     return responder_({ ok: true });
   } catch (err) {
     // Sin datos personales en el registro
     if (!err.publico) console.error('captura: ' + (err && err.message));
+    if (err.evento) {
+      if (TIPOS_EVENTO[err.evento][0] !== 'Bajo' && err.publico === 'solicitud_invalida') bloquear_(origen);
+      origen.accion = 'Rechazado';
+      evento_(err.evento, 'Formulario', err.detalle, origen);
+    }
     return responder_({ ok: false, error: err.publico || 'reintentar' });
   }
 }
@@ -29,7 +65,12 @@ function responder_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
 
-function fallo_(codigo) { var e = new Error(codigo); e.publico = codigo; return e; }
+/** `codigo` es lo único que ve el visitante; `evento` y `detalle` quedan en la bitácora */
+function fallo_(codigo, evento, detalle) {
+  var e = new Error(codigo);
+  e.publico = codigo; e.evento = evento || ''; e.detalle = detalle || '';
+  return e;
+}
 
 /** Quita controles y los signos iniciales que una hoja leería como fórmula */
 function limpiarTexto_(v) {
@@ -39,12 +80,17 @@ function limpiarTexto_(v) {
 function codigoDe_(id) { return 'SOL-' + id.replace(/-/g, '').slice(0, 6).toUpperCase(); }
 
 function validar_(texto) {
-  var mal = function () { return fallo_('solicitud_invalida'); };
-  if (!texto || texto.length > LIMITES.bytes) throw mal();
+  var mal = function () { return fallo_('solicitud_invalida', 'peticion_invalida'); };
   var d;
   try { d = JSON.parse(texto); } catch (x) { throw mal(); }
   if (!d || typeof d !== 'object' || Array.isArray(d)) throw mal();
-  Object.keys(d).forEach(function (k) { if (CAMPOS.indexOf(k) < 0) throw mal(); });
+  var ajeno = function (k, v) {
+    if (esClaveSenuelo_(v)) return fallo_('solicitud_invalida', 'clave_senuelo');
+    if (CAMPOS_DINERO.test(k)) return fallo_('solicitud_invalida', 'precio_alterado');
+    if (CEBO_DATOS.test(k)) return fallo_('solicitud_invalida', 'busqueda_datos');
+    return mal();
+  };
+  Object.keys(d).forEach(function (k) { if (CAMPOS.indexOf(k) < 0) throw ajeno(k, d[k]); });
   if (d.sitio_web) return { trampa: true };
 
   if (d.autoriza_datos !== true) throw mal();
@@ -56,14 +102,16 @@ function validar_(texto) {
   if (nombre.length < 2) throw mal();
   if (typeof d.celular !== 'string' || !/^\d{8,15}$/.test(d.celular)) throw mal();
   if (d.celular.indexOf('57') === 0 && !/^573\d{9}$/.test(d.celular)) throw mal();
+  var trampaCel = prop_('CELULAR_SENUELO', '');
+  if (trampaCel && celular_(trampaCel) === d.celular) throw fallo_('solicitud_invalida', 'celular_senuelo');
   // Hasta confirmar que SI_Privado es restringido, solo entran datos ficticios
-  if (prop_('MODO', 'DEMO') !== 'REAL' && !/^DEMO\b/.test(nombre)) throw mal();
+  if (prop_('MODO', 'DEMO') !== 'REAL' && !/^DEMO\b/.test(nombre)) throw fallo_('solicitud_invalida');
 
   if (!Array.isArray(d.items) || !d.items.length || d.items.length > LIMITES.items) throw mal();
   var suma = {}, orden = [];
   d.items.forEach(function (it) {
     if (!it || typeof it !== 'object') throw mal();
-    Object.keys(it).forEach(function (k) { if (k !== 'id_producto' && k !== 'cantidad') throw mal(); });
+    Object.keys(it).forEach(function (k) { if (k !== 'id_producto' && k !== 'cantidad') throw ajeno(k, it[k]); });
     if (typeof it.id_producto !== 'string' || !/^[A-Za-z0-9-]{3,40}$/.test(it.id_producto)) throw mal();
     if (typeof it.cantidad !== 'number' || Math.floor(it.cantidad) !== it.cantidad || it.cantidad < 1) throw mal();
     if (!Object.prototype.hasOwnProperty.call(suma, it.id_producto)) { suma[it.id_producto] = 0; orden.push(it.id_producto); }
@@ -71,18 +119,9 @@ function validar_(texto) {
     if (suma[it.id_producto] > LIMITES.cantidad) throw mal();
   });
   return {
-    id: d.id_solicitud, codigo: d.codigo, nombre: nombre, celular: d.celular, version: d.version_politica,
+    id: d.id_solicitud, codigo: d.codigo, nombre: nombre, formula: /^[\s]*[=+\-@]/.test(d.nombre), celular: d.celular, version: d.version_politica,
     items: orden.map(function (id) { return { id_producto: id, cantidad: suma[id] }; })
   };
-}
-
-/** Tope global por minuto (propiedad LIMITE_MINUTO, 20 por defecto) */
-function excedeLimite_() {
-  var cache = CacheService.getScriptCache();
-  var k = 'min-' + Math.floor(Date.now() / 60000);
-  var n = Number(cache.get(k) || 0) + 1;
-  cache.put(k, String(n), 120);
-  return n > Number(prop_('LIMITE_MINUTO', '20'));
 }
 
 /** Guarda la solicitud. Si ya existe no la duplica; si quedó a medias, completa lo que falte. */
@@ -99,7 +138,8 @@ function registrar_(x) {
     var catalogo = tabla_(pub, 'Catalogo');
     lineas = x.items.map(function (it, i) {
       var p = buscar_(catalogo, 'id', it.id_producto);
-      if (!p || !esSi_(p.activo)) throw fallo_('solicitud_invalida');
+      if (!p) throw fallo_('solicitud_invalida', 'producto_inexistente', 'ID: ' + it.id_producto + '.');
+      if (!esSi_(p.activo)) throw fallo_('solicitud_invalida');
       var precio = precio_(p.precio);
       return {
         id_detalle: x.id + '-' + (i + 1), id_solicitud: x.id, id_producto: it.id_producto, cantidad: it.cantidad,
@@ -112,6 +152,7 @@ function registrar_(x) {
   // 1) SI_Privado
   if (nueva) {
     precios();
+    revisarCupo_(x);
     var cliente = cliente_(pri, x, ahora);
     op = {
       id_solicitud: x.id, codigo: x.codigo, fecha: ahora, id_cliente: cliente.id_cliente, nombre_ingresado: x.nombre,
@@ -167,9 +208,5 @@ function cliente_(pri, x, ahora) {
   return c;
 }
 
-/** Correo al CEO (propiedad CORREO_CEO). Solo lleva el código: los datos se ven en la app. */
-function avisar_(asunto, cuerpo) {
-  var para = prop_('CORREO_CEO', '');
-  if (!para) return;
-  try { MailApp.sendEmail(para, 'Cruzeta by M · ' + asunto, cuerpo); } catch (err) { console.error('aviso: no se pudo enviar'); }
-}
+/** Correo al CEO. Solo lleva el código: los datos se ven en la app. */
+function avisar_(asunto, cuerpo) { correo_(asunto, cuerpo); }

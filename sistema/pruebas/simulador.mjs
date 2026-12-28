@@ -6,7 +6,8 @@ import crypto from 'node:crypto'
 const encadenable = () => new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => '' : () => encadenable()), apply: () => encadenable() })
 
 class Hoja {
-  constructor(n) { this.n = n; this.d = []; this.f = {}; this.max = 1000 }
+  constructor(n) { this.n = n; this.d = []; this.f = {}; this.p = []; this.max = 1000 }
+  getProtections() { return this.p } deleteRow(n) { this.d.splice(n - 1, 1) }
   getName() { return this.n } setName(n) { this.n = n }
   getLastRow() { return this.d.length } getLastColumn() { return Math.max(0, ...this.d.map((r) => r.length)) }
   getMaxRows() { return this.max } insertRowsAfter(_, n) { this.max += n } setFrozenRows() {}
@@ -28,6 +29,8 @@ class Hoja {
       })); return rango },
       setValue: (x) => rango.setValues([[x]]),
       setNumberFormats: (v) => { v.forEach((fila, i) => fila.forEach((x, j) => { h.f[`${r - 1 + i},${c - 1 + j}`] = x })); return rango },
+      getFormulas: () => rango.getValues().map((f) => f.map((x) => (x === '#FORMULA' ? '=X' : ''))),
+      protect: () => { const p = { desc: '', setDescription(d) { p.desc = d; return p }, getDescription: () => p.desc, getEditors: () => [], removeEditors() {}, canDomainEdit: () => false }; h.p.push(p); return p },
       setNumberFormat: () => rango, setFontWeight: () => rango, setBackground: () => rango, setDataValidation: () => rango,
     }
     return rango
@@ -42,26 +45,52 @@ class Libro {
   poner(n, clave, id, campo, valor) { const h = this.getSheetByName(n), c = h.d[0]; const f = h.d.find((x) => x[c.indexOf(clave)] === id); f[c.indexOf(campo)] = valor }
 }
 
-export function montar({ modo = 'REAL', limite = '1000', acceso = 'PRIVATE' } = {}) {
+class Archivo {
+  constructor(id, nombre, acceso) { Object.assign(this, { id, nombre, acceso, editores: [], papelera: false }) }
+  getId() { return this.id } getName() { return this.nombre } getSharingAccess() { return this.acceso } setSharing(a) { this.acceso = a }
+  getEditors() { return this.editores.map((e) => ({ getEmail: () => e })) } getViewers() { return [] } setTrashed(v) { this.papelera = v }
+}
+const iterar = (l) => { let i = 0; return { hasNext: () => i < l.length, next: () => l[i++] } }
+
+export function montar({ modo = 'REAL', limite = '1000', acceso = 'PRIVATE', extra = {} } = {}) {
   const libros = { pub: new Libro('Catalogo'), pri: new Libro('Hoja 1') }
-  const props = { SI_PUBLICO_ID: 'pub', SI_PRIVADO_ID: 'pri', MODO: modo, LIMITE_MINUTO: limite, CORREO_CEO: 'ceo@prueba.test' }
-  const correos = [], registro = [], cache = {}, disparadores = []
+  const props = { SI_PUBLICO_ID: 'pub', SI_PRIVADO_ID: 'pri', MODO: modo, LIMITE_MINUTO: limite, CORREO_CEO: 'ceo@prueba.test', ...extra }
+  const correos = [], registro = [], cache = {}, disparadores = [], telegramas = [], reloj = { extra: 0 }, ahora = () => Date.now() + reloj.extra
+  const archivos = { pub: new Archivo('pub', 'SI_Publico', acceso), pri: new Archivo('pri', 'SI_Privado', acceso) }, copias = []
+  const carpeta = { getId: () => 'copias', getSharingAccess: () => 'PRIVATE', getFiles: () => iterar(copias.filter((c) => !c.papelera)), getFilesByName: (n) => iterar(copias.filter((c) => !c.papelera && c.nombre === n)) }
+  for (const a of Object.values(archivos)) a.makeCopy = (nombre) => {
+    const id = 'copia' + copias.length, l = new Libro('x'); l.h = libros[a.id].h.map((h) => Object.assign(new Hoja(h.n), { d: h.d.map((r) => [...r]) })); libros[id] = l
+    const c = new Archivo(id, nombre, 'PRIVATE'); copias.push(c); return c
+  }
   const ctx = vm.createContext({
     console: { log: (m) => registro.push(m), error: (m) => registro.push('ERR ' + m) },
-    SpreadsheetApp: { openById: (i) => libros[i], flush() {}, newDataValidation: encadenable },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props[k] ?? null, setProperty: (k, v) => { props[k] = v } }) },
+    SpreadsheetApp: { openById: (i) => libros[i], flush() {}, ProtectionType: { RANGE: 'r' }, create: () => { libros.seg = new Libro('Hoja 1'); return { getId: () => 'seg' } }, newDataValidation: encadenable },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props[k] ?? null, setProperty: (k, v) => { props[k] = v }, deleteProperty: (k) => { delete props[k] } }) },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
-    CacheService: { getScriptCache: () => ({ get: (k) => cache[k] ?? null, put: (k, v) => { cache[k] = v } }) },
+    CacheService: { getScriptCache: () => ({ get: (k) => (cache[k] && cache[k][1] > ahora() ? cache[k][0] : null), put: (k, v, s) => { if (s > 21600 || k.length > 250 || typeof v !== 'string') throw new Error('caché'); cache[k] = [v, ahora() + s * 1000] } }) },
     ContentService: { createTextOutput: (t) => ({ t, setMimeType() { return this } }), MimeType: { JSON: 'json' } },
     MailApp: { sendEmail: (...a) => correos.push(a) },
-    Utilities: { getUuid: () => crypto.randomUUID() },
-    DriveApp: { Access: { PRIVATE: 'PRIVATE' }, getFileById: () => ({ getSharingAccess: () => acceso }) },
-    ScriptApp: { getProjectTriggers: () => disparadores, newTrigger: (f) => ({ timeBased: () => ({ everyMinutes: () => ({ create: () => disparadores.push({ getHandlerFunction: () => f }) }) }) }) },
+    Utilities: {
+      getUuid: () => crypto.randomUUID(), Charset: { UTF_8: 'u' },
+      computeHmacSha256Signature: (t, k) => [...crypto.createHmac('sha256', k).update(t, 'utf8').digest()].map((b) => (b > 127 ? b - 256 : b)), // con signo, como Google
+      formatDate: (d, _, f) => { const x = new Date(d.getTime() - 5 * 3600e3).toISOString(); return f === 'yyyy-MM-dd' ? x.slice(0, 10) : x.slice(0, 19).replace('T', ' ') },
+    },
+    UrlFetchApp: { fetch: (u, o) => { telegramas.push(JSON.parse(o.payload)) } },
+    DriveApp: { Access: { PRIVATE: 'PRIVATE' }, Permission: { NONE: 'NONE' }, getFileById: (i) => archivos[i], createFolder: () => carpeta, getFolderById: () => carpeta },
+    ScriptApp: { getProjectTriggers: () => disparadores, newTrigger: (f) => { const c = { create: () => disparadores.push({ getHandlerFunction: () => f }) }; for (const k of ['timeBased', 'everyMinutes', 'everyHours', 'everyDays', 'atHour', 'inTimezone']) c[k] = () => c; return c } },
+    __ahora: ahora,
   })
+  vm.runInContext('{ const R = Date; Date = class extends R { constructor(...a) { if (a.length) super(...a); else super(__ahora()) } static now() { return __ahora() } } }', ctx)
   const dir = new URL('../apps-script/', import.meta.url)
   for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.gs'))) vm.runInContext(fs.readFileSync(new URL(f, dir), 'utf8'), ctx, { filename: f })
   const enviar = (o) => JSON.parse(ctx.doPost({ postData: { contents: typeof o === 'string' ? o : JSON.stringify(o) } }).t)
-  return { ...libros, ctx, props, correos, registro, disparadores, enviar }
+  const eventos = () => libros.seg.filas('Eventos')
+  const firmar = (cuerpo, { secreto = props.FIRMA_SECRETO, ts = String(ahora()), nonce = crypto.randomBytes(16).toString('hex'), ip = '203.0.113.7', pais = 'CO' } = {}) => {
+    const c = typeof cuerpo === 'string' ? cuerpo : JSON.stringify(cuerpo)
+    return { ts, nonce, ip, pais, cuerpo: c, firma: crypto.createHmac('sha256', secreto).update([ts, nonce, ip, pais, c].join('.')).digest('hex') }
+  }
+  const pedir = (parameter = {}) => JSON.parse(ctx.doGet({ parameter }).t)
+  return { ...libros, ctx, props, correos, registro, disparadores, enviar, telegramas, archivos, copias, reloj, eventos, firmar, pedir }
 }
 
 export function solicitud(cambios = {}) {

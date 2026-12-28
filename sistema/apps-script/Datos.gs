@@ -6,12 +6,14 @@ function prop_(nombre, porDefecto) {
 }
 
 function abrir_(cual) {
-  var id = prop_(cual === 'SI_Privado' ? 'SI_PRIVADO_ID' : 'SI_PUBLICO_ID');
+  var id = prop_(PROP_BASE[cual]);
   if (!id) throw new Error('Falta la propiedad del ID de ' + cual);
   return SpreadsheetApp.openById(id);
 }
 
-function baseDe_(tabla) { return ESQUEMA.SI_Publico[tabla] ? 'SI_Publico' : 'SI_Privado'; }
+function baseDe_(tabla) {
+  return Object.keys(ESQUEMA).filter(function (b) { return ESQUEMA[b][tabla]; })[0];
+}
 
 var leidas_ = {}; // cada tabla se lee una sola vez por ejecución
 
@@ -96,5 +98,6 @@ function conCandado_(fn) {
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   leidas_ = {};
-  try { return fn(); } finally { SpreadsheetApp.flush(); lock.releaseLock(); }
+  conCandado_.activo = true;
+  try { return fn(); } finally { SpreadsheetApp.flush(); conCandado_.activo = false; lock.releaseLock(); }
 }

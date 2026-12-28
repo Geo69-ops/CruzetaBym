@@ -11,7 +11,7 @@ Consultado el 28 de diciembre de 2026 en la [página de precios](https://about.a
 | Bot que llama a Apps Script (["Call a script"](https://support.google.com/appsheet/answer/11997142)) | Core (USD 10) o superior |
 | [Filtros de seguridad](https://support.google.com/appsheet/answer/10104488) y bots programados | Core o superior |
 
-**Sin Core también funciona:** el script revisa los estados cada 5 minutos. Con Core, el pedido se crea al instante.
+**Sin Core también funciona:** el script revisa los estados cada 10 minutos. Con Core, el pedido se crea al instante.
 
 **Aviso de solicitud nueva:** lo envía Apps Script por correo. AppSheet [no reacciona](https://support.google.com/appsheet/answer/11520310) a filas escritas por un script.
 

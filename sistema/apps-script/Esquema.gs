@@ -50,5 +50,16 @@ var ESQUEMA = {
     Compras: { id_compra: 'id', fecha: 'fecha', id_proveedor: 'ref', id_insumo: 'ref', cantidad: 'entero', valor_total: 'dinero' },
     Gastos: { id_gasto: 'id', fecha: 'fecha', categoria: 'texto', descripcion: 'texto', valor: 'dinero', soporte: 'texto' },
     Listas: { lista: 'texto', valor: 'texto', orden: 'entero' }
+  },
+  // Archivo aparte, creado por el instalador: quien dañe las otras hojas no puede borrar el rastro
+  SI_Seguridad: {
+    Eventos: {
+      id_evento: 'id', fecha: 'fechahora', nivel: 'texto', tipo: 'texto', activo: 'texto', descripcion: 'texto', ip: 'texto', pais: 'texto',
+      accion: 'texto', que_hacer: 'texto', veces: 'entero', ultima_vez: 'fechahora'
+    },
+    Conteos: { tabla: 'id', filas: 'entero' },
+    Precios_Validos: { id: 'id', precio: 'dinero' }
   }
 };
+
+var PROP_BASE = { SI_Publico: 'SI_PUBLICO_ID', SI_Privado: 'SI_PRIVADO_ID', SI_Seguridad: 'SI_SEGURIDAD_ID' };

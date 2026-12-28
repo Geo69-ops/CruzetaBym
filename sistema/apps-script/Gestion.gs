@@ -1,6 +1,6 @@
 /**
  * Reglas del negocio. El CEO solo cambia el estado en AppSheet; esto hace el resto.
- * Se ejecuta cada 5 minutos (disparador) y, con plan AppSheet Core, al instante desde un bot.
+ * Se ejecuta cada 10 minutos (disparador) y, con plan AppSheet Core, al instante desde un bot.
  * Cada paso revisa si ya se hizo: repetirlo no duplica pedidos ni movimientos.
  */
 function procesarTodo() {
@@ -188,6 +188,8 @@ function publicarFotos() {
 
 /** Disparador periódico de respaldo */
 function tareaPeriodica() {
+  // Vigilancia cruzada, y primero: debe avisar aunque lo demás falle
+  if (prop_('LATIDO_VIGILANCIA', '') && !vigilanciaAlDia_()) evento_('vigilancia_detenida', 'Apps Script', '');
   procesarTodo();
   publicarFotos();
 }
