@@ -23,7 +23,8 @@ jobs:
     env:
       # Pestaña Catalogo publicada como CSV: es pública y de solo lectura. La variable, si existe, la reemplaza.
       VITE_SHEET_CSV_URL: ${{ vars.VITE_SHEET_CSV_URL || 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSMi_OJ8fuvZWLjr6DALJ52PkeCsLNBgzHE_BslgDixkNX0eDlqS1nOTvOX8-9zzAmNgk-8tc3VIRL3/pub?gid=0&single=true&output=csv' }}
-      VITE_SITE_URL: ${{ vars.VITE_SITE_URL }}
+      # Cuando el dominio ya muestre la tienda: https://www.cruzetabym.com. Google sabrá que esta es la copia
+      VITE_CANONICO: ${{ vars.VITE_CANONICO }}
       VITE_ALERTAS_URL: ${{ vars.VITE_ALERTAS_URL }}
       EXIGIR_HOJA: 'si'
     steps:

@@ -29,18 +29,7 @@ Straps, collares y pulseras tienen una sola pieza. Su página de categoría exis
 - Mientras la tienda viva dentro de un marco, Google atribuye las páginas de cada pieza a `geo69-ops.github.io`, no a tu dominio.
 
 ## Pasar el dominio a la web nueva
-No se ha tocado el dominio. Este es el orden cuando des la aprobación:
-
-1. Publica el Worker en tu cuenta de Cloudflare y revisa todo en la dirección `workers.dev`. El dominio sigue igual.
-2. La única versión será **`https://www.cruzetabym.com`**, la que ya usan tus clientes. `cruzetabym.com` redirige a ella con 301.
-3. Compila con `VITE_SITE_URL=https://www.cruzetabym.com/`. Con eso cambian los enlaces canónicos y el sitemap.
-4. En Cloudflare → DNS anota todos los registros. Cambia solo `www` (hoy apunta a `ghs.googlehosted.com`) y crea el de la raíz. **No toques los MX ni los TXT:** son el correo.
-5. Comprueba las redirecciones, que ya están en `_redirects`: `/home` y `/tienda` van a `/`, y `/conocenos` va a `/nosotros`.
-6. En GitHub crea la variable `VITE_SITE_URL` con el mismo valor. La copia de GitHub Pages dirá a Google que la buena es la del dominio.
-7. En Apps Script pon `WEB_URL` = `https://www.cruzetabym.com/` y ejecuta `aprobarWeb`.
-8. Deja las redirecciones activas al menos un año.
-
-Para volver atrás, devuelve `www` a `ghs.googlehosted.com`. No borres el Google Sites hasta que la web nueva lleve un mes estable.
+Los pasos y cómo volver atrás están en [GUIA-DOMINIO.md](GUIA-DOMINIO.md). La única versión será `https://www.cruzetabym.com`; `cruzetabym.com`, `/home`, `/tienda` y `/conocenos` redirigen con 301. Deja las redirecciones activas al menos un año.
 
 ## Precios al día
 GitHub revisa la hoja cada hora y solo rehace las páginas si algo cambió. El enlace CSV está en `.github/workflows/deploy.yml`; la variable `VITE_SHEET_CSV_URL` de GitHub, si la creas, lo reemplaza. GitHub puede retrasar esa tarea, y la apaga tras 60 días sin actividad en un repositorio público: se reactiva en la pestaña Actions.

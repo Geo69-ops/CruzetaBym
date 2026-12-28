@@ -1,0 +1,87 @@
+name: Publicar en Cloudflare
+
+# Publica la tienda en cruzetabym.com. No hace nada hasta que exista la variable CLOUDFLARE_ACCOUNT_ID.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  # Cada hora: si la hoja cambió (precio, pieza o foto), rehace las páginas
+  schedule:
+    - cron: '43 * * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
+
+jobs:
+  # Aquí se ejecutan las dependencias: este trabajo no ve la clave de Cloudflare
+  build:
+    if: vars.CLOUDFLARE_ACCOUNT_ID != ''
+    runs-on: ubuntu-latest
+    outputs:
+      cambio: ${{ steps.catalogo.outputs.cambio }}
+    env:
+      VITE_SHEET_CSV_URL: ${{ vars.VITE_SHEET_CSV_URL || 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSMi_OJ8fuvZWLjr6DALJ52PkeCsLNBgzHE_BslgDixkNX0eDlqS1nOTvOX8-9zzAmNgk-8tc3VIRL3/pub?gid=0&single=true&output=csv' }}
+      VITE_SITE_URL: https://www.cruzetabym.com
+      VITE_ALERTAS_URL: ${{ vars.VITE_ALERTAS_URL }}
+      EXIGIR_HOJA: 'si'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - id: catalogo
+        if: github.event_name == 'schedule'
+        run: node scripts/catalogo-cambio.mjs
+        env:
+          WEB_ACTUAL: https://www.cruzetabym.com/
+      - if: steps.catalogo.outputs.cambio != 'false'
+        run: npm audit --audit-level=high
+      - if: steps.catalogo.outputs.cambio != 'false'
+        run: npm test
+      - if: steps.catalogo.outputs.cambio != 'false'
+        run: node scripts/fotos-drive.mjs
+      - if: steps.catalogo.outputs.cambio != 'false'
+        run: npx vite build
+      # Se detiene si aparece un WhatsApp, celular o correo que no es el oficial
+      - if: steps.catalogo.outputs.cambio != 'false'
+        run: node scripts/verificar-oficial.mjs
+        env:
+          WHATSAPP_OFICIAL: ${{ vars.WHATSAPP_OFICIAL }}
+      - if: steps.catalogo.outputs.cambio != 'false'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: tienda
+          path: dist
+          retention-days: 3
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.cambio != 'false'
+    runs-on: ubuntu-latest
+    environment:
+      name: cloudflare
+      url: https://www.cruzetabym.com/
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: tienda
+          path: dist
+      - run: npx --yes wrangler@4.177.0 deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
