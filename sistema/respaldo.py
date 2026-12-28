@@ -1,4 +1,4 @@
-"""Respaldo .xlsx de las dos bases:  python sistema/respaldo.py salida.xlsx"""
+"""Respaldo .xlsx de las dos bases:  python sistema/respaldo.py salida.xlsx [publico|privado]"""
 import json, subprocess, sys
 from pathlib import Path
 from openpyxl import Workbook
@@ -10,6 +10,7 @@ d = json.loads(subprocess.run(['node', str(Path(__file__).with_name('exportar-es
 wb = Workbook(); wb.remove(wb.active)
 FMT = {'entero': '0', 'dinero': '0', 'signo': '0', 'fecha': 'yyyy-mm-dd', 'fechahora': 'yyyy-mm-dd hh:mm:ss'}
 for grupo, color in (('publico', 'B8912F'), ('privado', '1E1B16')):
+    if len(sys.argv) > 2 and sys.argv[2] != grupo: continue
     for h in d[grupo]:
         ws = wb.create_sheet(h['nombre']); ws.sheet_properties.tabColor = color; ws.freeze_panes = 'A2'
         for fila in h['filas']: ws.append([None if v == '' else v for v in fila])
@@ -22,4 +23,4 @@ for grupo, color in (('publico', 'B8912F'), ('privado', '1E1B16')):
             elif tipo in ('entero', 'dinero'): dv = DataValidation(type='whole', operator='greaterThanOrEqual', formula1='0', allow_blank=True)
             if h['nombre'] == 'Catalogo' and campo == 'categoria': dv = DataValidation(type='list', formula1='Categorias!$A$2:$A$100', allow_blank=True)
             if dv: dv.showErrorMessage = True; ws.add_data_validation(dv); dv.add(f'{c}2:{c}1000')
-wb.save(sys.argv[1]); print(len(wb.sheetnames), wb.sheetnames, 'productos:', wb['Catalogo'].max_row)
+wb.save(sys.argv[1]); print(len(wb.sheetnames), wb.sheetnames)
