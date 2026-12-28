@@ -3,8 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { CITY, EMAIL, INSTAGRAM_URL, STORE_NAME } from '../src/config/store.js'
 import { NUMERO } from '../src/config/oficial.js'
-import { LOCAL_PHOTOS } from '../src/config/localPhotos.js'
-import { normalizeCategory, parsePrice, safeUrl } from '../src/services/catalogRules.js'
+import { fotosDe, normalizeCategory, parsePrice, safeUrl } from '../src/services/catalogRules.js'
 import { extractDriveId } from '../src/utils/drive.js'
 import { priceLabel, stripAccents } from '../src/utils/format.js'
 import { conRutas, rutaCategoria } from '../src/utils/rutas.js'
@@ -35,7 +34,7 @@ export function dimensiones(archivo) {
 /** Foto con sus tamaños reales. Las que no están en public/products salen de Google, sin dimensiones. */
 export function foto(url, base) {
   const id = extractDriveId(safeUrl(url))
-  if (id && LOCAL_PHOTOS.has(id)) {
+  if (id && fs.existsSync(path.join('public', `products/${id}-1200.webp`))) {
     const f = (w) => `products/${id}-${w}.webp`
     const [w, h] = dimensiones(path.join('public', f(1200)))
     const ancho = (k) => dimensiones(path.join('public', f(k)))[0]
@@ -51,7 +50,7 @@ export function preparar(productos, base) {
     const conMat = !mat || mat.split(/ o | y /).some((m) => bajo(nombre).includes(bajo(m)))
     const que = [conTipo ? '' : tipo, conMat ? '' : `${conTipo ? 'en' : 'de'} ${mat}`].filter(Boolean).join(' ')
     const precio = parsePrice(p.precio), stock = String(p.stock ?? '').trim()
-    const urls = [...new Set([p.imagen_url, ...String(p.imagenes ?? '').split(/\s*[|\n]\s*/)].map((u) => extractDriveId(safeUrl(u)) ? safeUrl(u) : '').filter(Boolean))]
+    const urls = fotosDe(p).filter(extractDriveId)
     const vistas = new Set()
     const fotos = urls.filter((u) => { const i = extractDriveId(u); return !vistas.has(i) && vistas.add(i) }).map((u) => foto(u, base)).filter(Boolean)
     const alt = `${nombre}${que ? `, ${que}` : ''}${conTipo ? '' : ` hech${g} a mano`}`

@@ -5,9 +5,9 @@ import { toDirectImageUrl } from '../utils/drive'
 import { RELIEFS } from '../config/reliefs'
 import { stripAccents } from '../utils/format'
 import { conRutas } from '../utils/rutas'
-import { cleanRows, normalizeCategory, parsePrice, safeUrl, truthy } from './catalogRules'
+import { cleanRows, fotosDe, normalizeCategory, parsePrice, safeUrl, truthy } from './catalogRules'
 
-const CACHE_KEY = 'cbm_products_v9'
+const CACHE_KEY = 'cbm_products_v10'
 const PLACEHOLDER_KINDS = ['bolso', 'mochila', 'collar', 'pulsera', 'strap']
 
 // Relieve 3D generado desde la foto (scripts/reliefs.py)
@@ -54,12 +54,7 @@ export function normalizeProduct(row, i = 0) {
   const agotado = stock === 0
   const etiqueta = agotado ? 'Agotado' : String(r.etiqueta ?? '').trim()
   const categoria = normalizeCategory(r.categoria)
-  const imagen = toDirectImageUrl(safeUrl(r.imagen_url))
-  const extras = String(r.imagenes ?? '')
-    .split(/\s*[|\n]\s*/)
-    .map((u) => toDirectImageUrl(safeUrl(u)))
-    .filter(Boolean)
-  const imagenes = [...new Set([imagen, ...extras].filter(Boolean))]
+  const imagenes = [...new Set(fotosDe(r).map((u) => toDirectImageUrl(u)))]
   return {
     id: String(r.id ?? '').trim() || `item-${i + 1}`,
     nombre: String(r.nombre ?? '').trim() || 'Pieza sin nombre',

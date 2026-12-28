@@ -81,9 +81,9 @@ function revisarWeb_(aprobar) {
   var alterada = principal.indexOf(oficial) < 0 || (conSello && principal.indexOf(Number(oficial).toString(36)) < 0) || numerosAjenos_(todo, oficial) > 0;
   if (alterada) evento_('whatsapp_alterado', 'Web', '');
   if (alterada && aprobar) return false;
-  // Código y permisos de todas las páginas, sin los textos: un precio nuevo no cuenta como versión nueva
+  // Código y permisos de todas las páginas, sin los textos ni los datos: un precio, un producto o una foto nueva no cuenta como versión nueva
   var permisos = {};
-  (html + paginas.join('\n')).replace(/<script(?![^>]*ld\+json)[^>]*>[\s\S]*?<\/script>|<meta http-equiv="Content-Security-Policy"[^>]*>/gi, function (x) { permisos[x] = 1; return x; });
+  (html + paginas.join('\n')).replace(/<script(?![^>]*(?:ld\+json|application\/json))[^>]*>[\s\S]*?<\/script>|<meta http-equiv="Content-Security-Policy"[^>]*>/gi, function (x) { permisos[x] = 1; return x; });
   var huella = huella_(codigo.concat(partes, Object.keys(permisos).sort()).join('\n')), aprobada = prop_('WEB_HUELLA', '');
   if (aprobar || !aprobada) { P.setProperty('WEB_HUELLA', huella); aprobada = huella; }
   if (aprobada === huella) P.deleteProperty('WEB_SIN_APROBAR');

@@ -166,24 +166,49 @@ function stock_(pri) {
 }
 
 /**
- * Fotos subidas desde AppSheet: la celda guarda una ruta (Carpeta/archivo.jpg), no una dirección web.
- * Busca el archivo en la carpeta compartida (propiedad CARPETA_FOTOS_ID) y deja la dirección pública.
+ * Fotos subidas o cambiadas en AppSheet. La celda guarda una ruta (Catalogo_Images/archivo.jpg), no una dirección web.
+ * Busca el archivo, lo deja visible para cualquiera con el enlace y escribe la dirección pública.
+ * Solo publica imágenes de la carpeta de fotos del catálogo: nunca un comprobante ni otro archivo del Drive.
  */
+var COLUMNAS_FOTO = ['imagen_url', 'foto_2', 'foto_3', 'foto_4'];
 function publicarFotos() {
-  var carpeta = prop_('CARPETA_FOTOS_ID', '');
-  if (!carpeta) return 'Falta CARPETA_FOTOS_ID';
   return conCandado_(function () {
-    var cat = tabla_(abrir_('SI_Publico'), 'Catalogo'), dir = DriveApp.getFolderById(carpeta), n = 0;
+    var cat = tabla_(abrir_('SI_Publico'), 'Catalogo'), n = 0, faltan = [];
     cat.filas.forEach(function (p) {
-      var ruta = String(p.imagen_url).trim();
-      if (!ruta || /^https?:/i.test(ruta) || ruta.indexOf('products/') === 0) return;
-      var archivos = dir.getFilesByName(ruta.split('/').pop());
-      if (!archivos.hasNext()) return;
-      poner_(cat, p, { imagen_url: 'https://lh3.googleusercontent.com/d/' + archivos.next().getId() });
-      n++;
+      var cambios = {};
+      COLUMNAS_FOTO.forEach(function (c) {
+        var ruta = String(p[c] || '').trim();
+        if (!ruta || /^https?:/i.test(ruta) || /^\/?products\//.test(ruta)) return;
+        try {
+          var f = buscarFoto_(ruta);
+          if (!f) throw new Error('no encontrada');
+          f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+          cambios[c] = 'https://lh3.googleusercontent.com/d/' + f.getId();
+          n++;
+        } catch (err) { faltan.push(p.nombre + ' (' + c + ')'); } // se reintenta en 10 minutos
+      });
+      poner_(cat, p, cambios);
     });
-    return n + ' fotos publicadas';
+    PropertiesService.getScriptProperties().setProperty('FOTOS_PENDIENTES', String(faltan.length));
+    var res = n + ' fotos publicadas' + (faltan.length ? '. Sin encontrar: ' + faltan.join(', ') : '');
+    if (n || faltan.length) console.log(res);
+    return res;
   });
+}
+
+/** AppSheet guarda las fotos en Catalogo_Images, junto a SI_Publico. CARPETA_FOTOS_ID (opcional) agrega otra carpeta. */
+function buscarFoto_(ruta) {
+  var partes = ruta.replace(/^\.?\//, '').split('/'), nombre = partes.pop(), dirs = [], extra = prop_('CARPETA_FOTOS_ID', '');
+  if (partes.length === 1 && /^Catalogo(_|$)/i.test(partes[0])) {
+    var padres = DriveApp.getFileById(prop_(PROP_BASE.SI_Publico)).getParents();
+    while (padres.hasNext()) { var d = padres.next().getFoldersByName(partes[0]); while (d.hasNext()) dirs.push(d.next()); }
+  }
+  if (extra) dirs.push(DriveApp.getFolderById(extra));
+  for (var i = 0; i < dirs.length; i++) {
+    var a = dirs[i].getFilesByName(nombre);
+    while (a.hasNext()) { var f = a.next(); if (/^image\/(jpeg|png|webp|heic|heif)$/.test(f.getMimeType())) return f; }
+  }
+  return null;
 }
 
 /** Disparador periódico de respaldo */

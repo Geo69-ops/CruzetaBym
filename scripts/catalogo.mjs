@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import Papa from 'papaparse'
 import { FALLBACK_PRODUCTS } from '../src/config/store.js'
-import { cleanRows, safeUrl } from '../src/services/catalogRules.js'
+import { cleanRows, fotosDe } from '../src/services/catalogRules.js'
 import { extractDriveId } from '../src/utils/drive.js'
 
 export async function leerCatalogo(url, { pedir = fetch, avisar = console.warn, exigir = false } = {}) {
@@ -21,11 +21,13 @@ export async function leerCatalogo(url, { pedir = fetch, avisar = console.warn, 
 
 /** Foto para la miniatura: la preparada en public/f/img o, si el producto es nuevo, la de la hoja */
 export function fotoDe(p, base = '/') {
-  const lista = `f/img/${p.id}.jpg`
-  if (fs.existsSync(path.join('public', lista))) return base + lista
-  const u = safeUrl(p.imagen_url).replace(/^\//, '')
-  if (!u) return null
+  const url = fotosDe(p)[0]
+  if (!url) return null
+  const lista = `f/img/${p.id}.jpg`, id = extractDriveId(url), original = FALLBACK_PRODUCTS.find((x) => x.id === p.id)
+  // La miniatura preparada solo sirve mientras la pieza conserve su foto original
+  if (id && original && extractDriveId(original.imagen_url) === id && fs.existsSync(path.join('public', lista))) return base + lista
+  if (id && fs.existsSync(path.join('public', `products/${id}-1200.webp`))) return `${base}products/${id}-1200.webp`
+  const u = url.replace(/^\//, '')
   if (!/^https:/.test(u)) return fs.existsSync(path.join('public', u)) ? base + u : null
-  const id = extractDriveId(u)
   return id ? `https://lh3.googleusercontent.com/d/${id}=w1200` : u
 }

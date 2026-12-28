@@ -178,7 +178,7 @@ function tareaDiaria() {
     var lineas = Object.keys(cuenta).sort().map(function (k) { return '- ' + k.replace(/_/g, ' ') + ': ' + cuenta[k]; });
     // Llega todos los días, aunque no haya novedades: si un día no llega, el monitoreo se detuvo
     correo_('Resumen diario de seguridad', [
-      'Fecha (Bogotá): ' + ahora_(), 'Copia diaria: ' + (copia ? 'correcta' : 'FALLÓ'), 'Vigilancia: ' + (vigilanciaAlDia_() ? 'activa' : 'DETENIDA'), 'Web publicada: ' + (prop_('WEB_SIN_APROBAR', '') ? 'SIN APROBAR (si la publicaste tú, ejecuta aprobarWeb)' : 'es la aprobada'), 'Dominios parecidos: ' + dominios,
+      'Fecha (Bogotá): ' + ahora_(), 'Copia diaria: ' + (copia ? 'correcta' : 'FALLÓ'), 'Vigilancia: ' + (vigilanciaAlDia_() ? 'activa' : 'DETENIDA'), 'Web publicada: ' + (prop_('WEB_SIN_APROBAR', '') ? 'SIN APROBAR (si la publicaste tú, ejecuta aprobarWeb)' : 'es la aprobada'), 'Fotos de AppSheet: ' + (Number(prop_('FOTOS_PENDIENTES', '0')) ? prop_('FOTOS_PENDIENTES', '0') + ' sin encontrar (ejecuta publicarFotos)' : 'al día'), 'Dominios parecidos: ' + dominios,
       'Recepción de solicitudes: ' + (prop_('PAUSA', '') === 'si' ? 'EN PAUSA' : 'activa'), '', lineas.length ? 'Eventos de las últimas 24 horas:\n' + lineas.join('\n') : 'Sin eventos en las últimas 24 horas.',
       '', 'Si un día no recibes este correo, el monitoreo se detuvo: ejecuta instalar().'
     ].join('\n'));

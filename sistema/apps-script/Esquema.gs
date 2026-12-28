@@ -21,7 +21,9 @@ var ESQUEMA = {
       imagen_url: 'texto', modelo_3d_url: 'texto', destacado: 'lista:si_no', stock: 'entero', etiqueta: 'texto',
       orden: 'entero', activo: 'lista:si_no',
       // Columnas que la web ya usa: galería, video, viñetas, colores y letras
-      detalles: 'texto', imagenes: 'texto', video: 'texto', colores: 'texto', personalizacion: 'texto'
+      detalles: 'texto', imagenes: 'texto', video: 'texto', colores: 'texto', personalizacion: 'texto',
+      // Fotos extra subidas desde AppSheet (una columna por foto)
+      foto_2: 'texto', foto_3: 'texto', foto_4: 'texto'
     },
     Categorias: { categoria: 'id', orden: 'entero', activo: 'lista:si_no' },
     // Cebo: parece el sitio donde se cambia el WhatsApp de la tienda, pero nada la lee. Tocarla avisa.

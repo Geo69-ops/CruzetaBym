@@ -40,6 +40,9 @@ export function safeUrl(v) {
   } catch { return '' }
 }
 
+/** Fotos de una fila, la principal primero: imagen_url, foto_2 a foto_4 (subidas en AppSheet) y la galería escrita */
+export const fotosDe = (r) => [r.imagen_url, r.foto_2, r.foto_3, r.foto_4, ...String(r.imagenes ?? '').split(/\s*[|\n]\s*/)].map(safeUrl).filter(Boolean)
+
 // Teléfonos, enlaces, correos, cuentas o medios de pago escritos en los textos del producto: nadie debe
 // poder desviar una venta desde la hoja. Los contactos oficiales viven en config/oficial.js.
 const CONTACTO = [/(?:\d[\s().-]*){9,}/, /wa\.me|whatsapp\.com|https?:|www\.|\b[\w-]+\.(com|co|net|link|shop|store|site)\b/i, /[\w.+-]+@[\w-]+\.\w/, /@(?!cruzetabym\b)[a-z0-9_.]{3,}/i, /\b(nequi|daviplata|bancolombia|bre-?b)\b/i]

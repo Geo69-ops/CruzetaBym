@@ -44,6 +44,9 @@ jobs:
         run: npm audit --audit-level=high
       - if: steps.catalogo.outputs.cambio != 'false'
         run: npm test
+      # Fotos subidas desde AppSheet: se guardan en la tienda, livianas
+      - if: steps.catalogo.outputs.cambio != 'false'
+        run: node scripts/fotos-drive.mjs
       - if: steps.catalogo.outputs.cambio != 'false'
         run: npx vite build "--base=/$REPO/"
         env:

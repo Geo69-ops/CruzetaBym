@@ -2,6 +2,10 @@
 // Si la foto tiene copia optimizada en /public/products (ver localPhotos.js) se sirve desde el
 // propio sitio: Google limita (HTTP 429) las imágenes de Drive enlazadas desde webs públicas.
 import { LOCAL_PHOTOS } from '../config/localPhotos.js'
+import { DATOS } from './datosPagina.js'
+
+const PROPIAS = new Set([...LOCAL_PHOTOS, ...(DATOS.fotos ?? [])])
+const ANCHOS = [400, 640, 800, 1200]
 
 const LOCAL_RE = /products\/([\w-]{10,})-\d+\.webp$/i
 const PATTERNS = [
@@ -24,7 +28,8 @@ export function extractDriveId(url = '') {
 /** Tamaños de una foto propia para que el celular baje la más liviana que se vea nítida */
 export function srcSet(url = '') {
   const id = extractDriveId(url)
-  return id && LOCAL_PHOTOS.has(id) ? [400, 640, 800, 1200].map((w) => `${import.meta.env.BASE_URL}products/${id}-${w}.webp ${w}w`).join(', ') : undefined
+  if (!id) return undefined
+  return ANCHOS.map((w) => `${PROPIAS.has(id) ? `${import.meta.env.BASE_URL}products/${id}-${w}.webp` : `https://lh3.googleusercontent.com/d/${id}=w${w}-rw`} ${w}w`).join(', ')
 }
 
 export function toDirectImageUrl(url = '', width) {
@@ -32,6 +37,6 @@ export function toDirectImageUrl(url = '', width) {
   if (!clean) return ''
   const id = extractDriveId(clean)
   if (!id) return clean
-  if (LOCAL_PHOTOS.has(id)) return `${import.meta.env.BASE_URL}products/${id}-${width && width <= 700 ? 640 : 1200}.webp`
-  return `https://lh3.googleusercontent.com/d/${id}${width ? `=w${width}` : ''}`
+  if (PROPIAS.has(id)) return `${import.meta.env.BASE_URL}products/${id}-${width && width <= 700 ? 640 : 1200}.webp`
+  return `https://lh3.googleusercontent.com/d/${id}=w${width ?? 1200}-rw`
 }

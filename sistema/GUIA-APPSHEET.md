@@ -24,7 +24,7 @@ Consultado el 28 de diciembre de 2026 en la [página de precios](https://about.a
 - **Clave (Key):** la primera columna de cada tabla. Valor inicial `UNIQUEID()`, salvo `Catalogo[id]` y `Oportunidades[id_solicitud]`. En `Listas` usa la clave que propone AppSheet.
 - **Ref:** `id_cliente` → Clientes · `id_producto` → Catalogo · `id_solicitud` → Oportunidades · `id_pedido` → Pedidos · `id_proveedor` → Proveedores · `id_insumo` → Insumos. En los detalles marca **Is a part of**.
 - **Enum:** estados, tipos, canal y método, con los valores de la tabla `Listas`.
-- **Price, 0 decimales:** precios y totales. **Phone:** `celular`. **Image:** `imagen_url`.
+- **Price, 0 decimales:** precios y totales. **Phone:** `celular`. **Image:** `imagen_url`, `foto_2`, `foto_3` y `foto_4`.
 - **Solo lectura:** `Catalogo[stock]`, `Pedidos[total]`, `Oportunidades[total]`, `[id_pedido]` y `[fecha_cierre]`.
 - `subtotal`, App formula: `[cantidad] * [precio_unitario]`
 - `motivo_declinacion`, Show_If y Required_If: `[estado] = "Declinado"`
@@ -63,9 +63,12 @@ Activa **Needs confirmation** en Aceptar. Si el stock no alcanza, el botón no a
 | Oportunidades, Updates | `AND([estado] = "Aceptado", ISBLANK([id_pedido]))` | Call a script → `procesarOportunidad([id_solicitud])` |
 | Pedidos, Updates | `[estado] = "Cancelado"` | Call a script → `sincronizarStock()` |
 | Mov_Inventario, Adds | — | Call a script → `sincronizarStock()` |
+| Catalogo, Adds and updates | — | Call a script → `publicarFotos()` |
 
 ## 6. Uso diario
 - **Inventario:** registra una *Entrada* por producto. Un producto sin movimientos no lleva stock: se vende por encargo y nunca sale agotado.
 - **Venta por fuera de la web:** crea el pedido y registra tú la *Salida*, con su `id_pedido`. Si luego lo cancelas, el stock vuelve solo.
 - **Cancelar es definitivo:** para retomar la venta crea un pedido nuevo.
-- **Fotos:** AppSheet guarda una ruta y el script la vuelve pública. El archivo debe quedar en la carpeta de fotos compartida.
+- **Fotos:** súbelas o cámbialas en el formulario de Catálogo: `imagen_url` es la principal y `foto_2` a `foto_4` van a la galería. El script las publica en máximo 10 minutos (al instante con el bot) y la tienda las muestra unos 10 minutos después.
+- **Dónde quedan:** AppSheet las guarda en `Catalogo_Images`, junto a `SI_Publico`. No muevas ni renombres esa carpeta. El script deja visible con el enlace **cada foto del catálogo**, nada más.
+- Toma las fotos verticales y sin datos personales a la vista. Apaga la ubicación de la cámara: podría quedar guardada en el archivo.

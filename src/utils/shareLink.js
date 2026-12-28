@@ -1,9 +1,10 @@
 // Enlace corto a la foto de un producto: <sitio>/f/<slug>  (página con miniatura para WhatsApp)
 import { FALLBACK_PRODUCTS } from '../config/store.js'
+import { DATOS } from './datosPagina.js'
 
 export const shareSlug = (id = '') => String(id).toLowerCase().replace(/^cbm-/, '')
-// La compilación pone aquí los productos de la hoja que sí tienen página (ver vite.config.js)
-const HAS_PAGE = new Set(typeof __PAGINAS__ !== 'undefined' ? __PAGINAS__ : FALLBACK_PRODUCTS.map((p) => p.id))
+// La compilación anota en index.html los productos de la hoja que sí tienen página (ver vite.config.js)
+const HAS_PAGE = new Set(DATOS.paginas ?? FALLBACK_PRODUCTS.map((p) => p.id))
 
 export function shareLink(item, origin = typeof window !== 'undefined' ? window.location.origin : '', base = import.meta.env?.BASE_URL ?? '/') {
   if (!HAS_PAGE.has(item.id)) return null
