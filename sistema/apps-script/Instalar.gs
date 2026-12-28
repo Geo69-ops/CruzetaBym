@@ -39,6 +39,7 @@ function instalar() {
   var hay = ScriptApp.getProjectTriggers().map(function (t) { return t.getHandlerFunction(); });
   // Google da 90 minutos diarios de activadores a una cuenta gratuita: cada 10 minutos deja margen
   if (hay.indexOf('tareaPeriodica') < 0) ScriptApp.newTrigger('tareaPeriodica').timeBased().everyMinutes(10).create();
+  if (hay.indexOf('publicarFotos') < 0) ScriptApp.newTrigger('publicarFotos').timeBased().everyMinutes(5).create();
   if (hay.indexOf('vigilar') < 0) ScriptApp.newTrigger('vigilar').timeBased().everyHours(1).create();
   if (hay.indexOf('tareaDiaria') < 0) ScriptApp.newTrigger('tareaDiaria').timeBased().everyDays(1).atHour(6).inTimezone('America/Bogota').create();
   vigilar();

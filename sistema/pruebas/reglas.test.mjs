@@ -12,7 +12,7 @@ test('instalar crea todas las tablas, carga 27 productos y se puede repetir', ()
   assert.deepEqual(s.pub.h.map((h) => h.n), ['Catalogo', 'Categorias', 'Configuracion', 'Solicitudes', 'Solicitud_Detalle'])
   assert.equal(s.pri.h.length, 13)
   assert.equal(s.pri.getSheetByName('Hoja 1'), null)
-  assert.equal(s.disparadores.length, 3)
+  assert.equal(s.disparadores.length, 4)
   assert.equal(s.pub.locale, 'es_CO'); assert.equal(s.pri.tz, 'America/Bogota')
 })
 

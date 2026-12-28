@@ -258,6 +258,7 @@ function buscarFoto_(ruta) {
 function tareaPeriodica() {
   // Vigilancia cruzada, y primero: debe avisar aunque lo demás falle
   if (prop_('LATIDO_VIGILANCIA', '') && !vigilanciaAlDia_()) evento_('vigilancia_detenida', 'Apps Script', '');
+  // Las fotos primero y aparte: un problema en los pedidos no debe frenarlas
+  try { publicarFotos(); } catch (err) { console.error('Fotos: ' + err.message); }
   procesarTodo();
-  publicarFotos();
 }

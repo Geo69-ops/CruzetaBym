@@ -11,7 +11,7 @@ import { fotoDe } from '../scripts/catalogo.mjs'
 import { guardarFotos } from '../scripts/fotos-drive.mjs'
 
 const ID = '1AbCdEfGhIjKlMnOpQrStUvWxYz012345', URL_ = 'https://lh3.googleusercontent.com/d/' + ID
-const lista = () => { const s = montar(); s.ctx.instalar(); s.correos.length = 0; return s }
+const lista = () => { const s = montar({ modo: 'DEMO' }); s.ctx.instalar(); s.correos.length = 0; return s }
 const celda = (s, id, col, v) => { const h = s.pub.getSheetByName('Catalogo'), c = h.d[0].indexOf(col), f = h.d.find((r) => r[0] === id); if (v !== undefined) f[c] = v; return f[c] }
 
 test('la foto subida en AppSheet se publica sola, y al cambiarla también', () => {
@@ -20,6 +20,11 @@ test('la foto subida en AppSheet se publica sola, y al cambiarla también', () =
   assert.equal(celda(s, 'CBM-CLE', 'imagen_url'), 'https://lh3.googleusercontent.com/d/ID_CLE.imagen_url.1.jpg'); assert.match(celda(s, 'CBM-CLE', 'foto_2'), /ID_CLE\.foto_2/); assert.equal(s.fotos['Catalogo_Images/CLE.imagen_url.1.jpg'].acceso, 'ANYONE_WITH_LINK')
   celda(s, 'CBM-CLE', 'imagen_url', 'Catalogo_Images/CLE.imagen_url.2.png'); s.ctx.publicarFotos(); assert.match(celda(s, 'CBM-CLE', 'imagen_url'), /ID_CLE\.imagen_url\.2\.png$/)
   s.ctx.vigilar(); assert.deepEqual(s.eventos(), [])
+})
+test('las fotos se publican solas cada 5 minutos, en modo DEMO y aunque falle la parte de pedidos', () => {
+  const s = lista(); assert.equal(s.props.MODO, 'DEMO'); assert.ok(s.disparadores.some((d) => d.getHandlerFunction() === 'publicarFotos')); const n = s.disparadores.length; s.ctx.instalar(); assert.equal(s.disparadores.length, n)
+  s.drive.Catalogo_Images = { 'n.jpg': 'image/jpeg' }; celda(s, 'CBM-CLE', 'imagen_url', 'Catalogo_Images/n.jpg'); s.pri.getSheetByName('Oportunidades').d[0][0] = 'otra'
+  assert.throws(() => s.ctx.tareaPeriodica()); assert.match(celda(s, 'CBM-CLE', 'imagen_url'), /ID_n\.jpg$/)
 })
 test('nunca publica un comprobante ni un archivo que no sea foto del catálogo', () => {
   const s = lista(); s.drive.Pagos_Images = { 'pago.jpg': 'image/jpeg' }; s.drive.Catalogo_Images = { 'x.pdf': 'application/pdf', 'x.svg': 'image/svg+xml' }
