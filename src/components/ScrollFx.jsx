@@ -15,10 +15,10 @@ export let lenis = null
 export const scrollPad = () => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0
 
 // Lleva un elemento bajo el navbar, con o sin Lenis. `extra` = espacio adicional arriba.
-export function scrollToEl(el, { extra = 0, duration = 1.3 } = {}) {
+export function scrollToEl(el, { extra = 0, duration = 1.3, immediate = false } = {}) {
   if (!el) return
-  if (lenis) lenis.scrollTo(el, { offset: -extra, duration })
-  else window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - scrollPad() - extra, behavior: 'smooth' })
+  if (lenis) lenis.scrollTo(el, { offset: -extra, duration, immediate })
+  else window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - scrollPad() - extra, behavior: immediate ? 'auto' : 'smooth' })
 }
 
 export function scrollToTop() {

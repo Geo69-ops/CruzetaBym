@@ -52,6 +52,11 @@ export default function Footer() {
           <a href={`mailto:${EMAIL}`} className="link-hover inline-block py-2.5 transition-colors sm:py-0">{EMAIL}</a>
           <span>{CITY}</span>
         </div>
+        <nav aria-label="Páginas" className="flex flex-wrap justify-center gap-x-5 text-[13.5px] text-ink-60">
+          {[['bolsos/', 'Bolsos'], ['mochilas/', 'Mochilas'], ['accesorios/', 'Accesorios'], ['casquettes/', 'Casquettes'], ['nosotros', 'Nosotros'], ['envios-y-cambios', 'Envíos y cambios'], ['contacto', 'Contacto']].map(([r, t]) => (
+            <a key={r} href={`${import.meta.env.BASE_URL}${r}`} className="link-hover inline-block py-2.5">{t}</a>
+          ))}
+        </nav>
         <a href={`${import.meta.env.BASE_URL}politica-de-datos.html`} target="_blank" rel="noopener" className="link-hover inline-block py-2.5 text-[13.5px] text-ink-60 underline underline-offset-4">Política de tratamiento de datos</a>
         <p className="font-mono text-[10.5px] uppercase tracking-[.16em] text-ink-50">
           © {new Date().getFullYear()} {STORE_NAME} · Hecho a mano en Colombia

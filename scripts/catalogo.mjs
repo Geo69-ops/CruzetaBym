@@ -6,7 +6,7 @@ import { FALLBACK_PRODUCTS } from '../src/config/store.js'
 import { cleanRows, safeUrl } from '../src/services/catalogRules.js'
 import { extractDriveId } from '../src/utils/drive.js'
 
-export async function leerCatalogo(url, { pedir = fetch, avisar = console.warn } = {}) {
+export async function leerCatalogo(url, { pedir = fetch, avisar = console.warn, exigir = false } = {}) {
   if (url) {
     try {
       const r = await pedir(url, { signal: AbortSignal.timeout(15000) })
@@ -14,7 +14,7 @@ export async function leerCatalogo(url, { pedir = fetch, avisar = console.warn }
       const filas = cleanRows(Papa.parse(await r.text(), { header: true, skipEmptyLines: true }).data)
       if (!filas.length) throw new Error('sin productos válidos')
       return filas
-    } catch (e) { avisar(`[catálogo] La hoja no respondió bien (${e.message}); se usan los productos fijos.`) }
+    } catch (e) { if (exigir) throw e; avisar(`[catálogo] La hoja no respondió bien (${e.message}); se usan los productos fijos.`) }
   }
   return cleanRows(FALLBACK_PRODUCTS)
 }

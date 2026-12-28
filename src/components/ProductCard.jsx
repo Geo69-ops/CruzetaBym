@@ -4,7 +4,7 @@ import { addLabel, useAddToCart } from '../hooks/useAddToCart'
 import { scrollToTop } from './ScrollFx'
 import { ProjectIcon } from './icons'
 import { priceLabel } from '../utils/format'
-import { toDirectImageUrl } from '../utils/drive'
+import { srcSet, toDirectImageUrl } from '../utils/drive'
 import SafeImg from './SafeImg'
 import { swatchFor } from './ColorChips'
 
@@ -25,6 +25,8 @@ export function Badge({ product, className = '' }) {
 // Miniatura ligera desde Drive (lh3 acepta =wNNN)
 export const thumb = (url, w = 700) => toDirectImageUrl(url, w)
 
+const SIZES = '(min-width: 1024px) 290px, (min-width: 640px) 31vw, 45vw'
+
 export default function ProductCard({ product, index = 0 }) {
   const openDetail = useUI((s) => s.openDetail)
   const askProject = useUI((s) => s.askProject)
@@ -41,19 +43,22 @@ export default function ProductCard({ product, index = 0 }) {
       data-product={product.id}
       className="group relative flex flex-col rounded-panel border border-gold/20 bg-surface p-2 shadow-[0_18px_40px_-28px_rgba(90,68,24,.45)] md:p-2.5"
     >
-      <button
-        onClick={() => openDetail(product.id)}
+      {/* Enlace real a la página de la pieza (Google y "abrir en otra pestaña"); el toque normal abre la ficha */}
+      <a
+        href={`${import.meta.env.BASE_URL}${product.ruta}`}
+        onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); openDetail(product.id) }}
+        draggable={false}
         className="bevel relative block aspect-[4/5] overflow-hidden rounded-panel p-[3px] text-left"
         aria-label={`Ver ${product.nombre}`}
       >
         <span className="relative block h-full w-full overflow-hidden rounded-[15px] bg-raised">
           <SafeImg
-            src={thumb(product.imagen)} alt={product.nombre} label={product.categoria} loading="lazy" decoding="async"
+            src={thumb(product.imagen)} srcSet={srcSet(product.imagen)} sizes={SIZES} width="640" height="800" alt={product.material ? `${product.nombre}, ${product.categoria.toLowerCase()} en ${product.material.toLowerCase()}` : product.nombre} label={product.categoria} loading="lazy" decoding="async"
             className={`absolute inset-0 h-full w-full object-cover transition-[transform,opacity] duration-700 ease-out-quart [@media(hover:hover)]:group-hover:scale-[1.04] ${second ? '[@media(hover:hover)]:group-hover:opacity-0' : ''} ${product.agotado ? 'grayscale-[.6]' : ''}`}
           />
           {second && (
             <SafeImg
-              src={thumb(second)} alt="" loading="lazy" decoding="async"
+              src={thumb(second)} srcSet={srcSet(second)} sizes={SIZES} width="640" height="800" alt="" loading="lazy" decoding="async"
               className="absolute inset-0 h-full w-full scale-[1.04] object-cover opacity-0 transition-[transform,opacity] duration-700 ease-out-quart [@media(hover:hover)]:group-hover:scale-100 [@media(hover:hover)]:group-hover:opacity-100"
             />
           )}
@@ -64,7 +69,7 @@ export default function ProductCard({ product, index = 0 }) {
             </span>
           )}
         </span>
-      </button>
+      </a>
       {canProject && (
         <button
           onClick={() => { askProject(product.id); scrollToTop() }}

@@ -1,7 +1,7 @@
 // Guardia contra suplantación en el navegador: copias de la tienda, marcos ajenos y enlaces cambiados.
 // Solo avisa qué pasó y en qué sitio. Nunca envía datos del visitante.
-import { ALERTAS_URL } from '../config/store'
-import { NUMERO, enlaceAjeno, marcoOficial, salidaPermitida, sitioOficial, waUrl } from '../config/oficial'
+import { ALERTAS_URL } from '../config/store.js'
+import { NUMERO, enlaceAjeno, marcoOficial, salidaPermitida, sitioOficial, waUrl } from '../config/oficial.js'
 
 const enviadas = new Set()
 function senal(tipo, sitio) {

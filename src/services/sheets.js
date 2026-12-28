@@ -4,9 +4,10 @@ import { GOOGLE_SHEET_CSV_URL, FALLBACK_PRODUCTS, CACHE_TTL_MS } from '../config
 import { toDirectImageUrl } from '../utils/drive'
 import { RELIEFS } from '../config/reliefs'
 import { stripAccents } from '../utils/format'
+import { conRutas } from '../utils/rutas'
 import { cleanRows, normalizeCategory, parsePrice, safeUrl, truthy } from './catalogRules'
 
-const CACHE_KEY = 'cbm_products_v8'
+const CACHE_KEY = 'cbm_products_v9'
 const PLACEHOLDER_KINDS = ['bolso', 'mochila', 'collar', 'pulsera', 'strap']
 
 // Relieve 3D generado desde la foto (scripts/reliefs.py)
@@ -87,7 +88,7 @@ export function normalizeProduct(row, i = 0) {
   }
 }
 
-export const normalizeAll = (rows) => cleanRows(rows).map(normalizeProduct)
+export const normalizeAll = (rows) => conRutas(cleanRows(rows).map(normalizeProduct))
 
 export const getFallbackProducts = () => normalizeAll(FALLBACK_PRODUCTS)
 

@@ -4,17 +4,28 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Cada hora: si la hoja cambió, vuelve a crear las páginas con el precio nuevo
+  schedule:
+    - cron: '23 * * * *'
 
 permissions:
   contents: read
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
 
 jobs:
   build:
+    if: github.event_name != 'schedule' || vars.VITE_SHEET_CSV_URL != ''
     runs-on: ubuntu-latest
+    outputs:
+      cambio: ${{ steps.catalogo.outputs.cambio }}
+    env:
+      VITE_SHEET_CSV_URL: ${{ vars.VITE_SHEET_CSV_URL }}
+      VITE_SITE_URL: ${{ vars.VITE_SITE_URL }}
+      VITE_ALERTAS_URL: ${{ vars.VITE_ALERTAS_URL }}
+      EXIGIR_HOJA: ${{ vars.VITE_SHEET_CSV_URL }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -24,22 +35,32 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm audit --audit-level=high
-      - run: npm test
-      - run: npx vite build "--base=/$REPO/"
+      - id: catalogo
+        if: github.event_name == 'schedule'
+        run: node scripts/catalogo-cambio.mjs
+        env:
+          WEB_ACTUAL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+      - if: steps.catalogo.outputs.cambio != 'false'
+        run: npm audit --audit-level=high
+      - if: steps.catalogo.outputs.cambio != 'false'
+        run: npm test
+      - if: steps.catalogo.outputs.cambio != 'false'
+        run: npx vite build "--base=/$REPO/"
         env:
           REPO: ${{ github.event.repository.name }}
       # Se detiene si aparece un WhatsApp, celular o correo que no es el oficial
-      - run: node scripts/verificar-oficial.mjs
+      - if: steps.catalogo.outputs.cambio != 'false'
+        run: node scripts/verificar-oficial.mjs
         env:
           WHATSAPP_OFICIAL: ${{ vars.WHATSAPP_OFICIAL }}
-      - run: cp dist/index.html dist/404.html
-      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+      - if: steps.catalogo.outputs.cambio != 'false'
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: dist
 
   deploy:
     needs: build
+    if: needs.build.outputs.cambio != 'false'
     runs-on: ubuntu-latest
     permissions:
       pages: write

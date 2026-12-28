@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { useProducts } from './hooks/useProducts'
+import { useEtapas } from './hooks/useEtapas'
 import { useUI } from './store/ui'
 import { useCart } from './store/cart'
 import { hasWebGL } from './utils/webgl'
@@ -18,7 +19,7 @@ import Closing from './components/Closing'
 import Footer from './components/Footer'
 import Muse from './components/Muse'
 import Reels from './components/Reels'
-import { ScrollProgress, useSmoothScroll } from './components/ScrollFx'
+import { ScrollProgress, scrollToEl, useSmoothScroll } from './components/ScrollFx'
 import CartDrawer from './components/CartDrawer'
 import ProductDetail from './components/ProductDetail'
 import Toast from './components/Toast'
@@ -42,6 +43,7 @@ export default function App() {
   const sync = useCart((s) => s.sync)
   const webgl = useMemo(hasWebGL, [])
   const immersive = view === 'showroom' && webgl
+  const etapa = useEtapas(7)
   useSmoothScroll()
 
   useEffect(() => { if (!webgl) setView('grid') }, [webgl, setView])
@@ -53,6 +55,12 @@ export default function App() {
     return () => document.removeEventListener('visibilitychange', retry)
   }, [])
   useEffect(() => { if (status === 'ready') sync(products) }, [status, products, sync])
+  // Llegar con #catalogo (menú de las páginas de cada pieza): la sección aún no existía cuando el navegador la buscó
+  useEffect(() => {
+    if (etapa < 7 || status !== 'ready' || !/^#[\w-]+$/.test(window.location.hash)) return
+    const t = setTimeout(() => { const el = document.getElementById(window.location.hash.slice(1)); if (el) scrollToEl(el, { immediate: true }) }, 80)
+    return () => clearTimeout(t)
+  }, [etapa, status])
   // Enlace directo a una pieza (?p=CBM-XXX, usado por las fotos del pedido)
   const openDetail = useUI((s) => s.openDetail)
   useEffect(() => {
@@ -71,23 +79,18 @@ export default function App() {
         {immersive
           ? <SafeBoundary fallback={<WebGLFailed />}><Stage products={products} /></SafeBoundary>
           : <EditorialHero products={products} />}
-        <Reels products={products} />
-        <Collections products={products} />
-        <Instagram />
-        <Catalog products={products} status={status} />
-        <Ticker />
-        <Muse />
-        <HowToBuy />
-        <Figures products={products} />
-        <Seals />
-        <About />
-        <Closing />
+        {etapa > 0 && <Reels products={products} />}
+        {etapa > 1 && <><Collections products={products} /><Instagram /></>}
+        {etapa > 2 && <Catalog products={products} status={status} />}
+        {etapa > 3 && <><Ticker /><Muse /></>}
+        {etapa > 4 && <><HowToBuy /><Figures products={products} /></>}
+        {etapa > 5 && <><Seals /><About /><Closing /></>}
       </main>
-      <Footer />
+      {etapa > 6 && <Footer />}
       <CartDrawer />
       <ProductDetail products={products} />
       <Toast />
-      <WhatsAppFab />
+      {etapa > 5 && <WhatsAppFab />}
     </>
   )
 }

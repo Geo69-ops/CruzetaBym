@@ -21,6 +21,12 @@ export function extractDriveId(url = '') {
   return null
 }
 
+/** Tamaños de una foto propia para que el celular baje la más liviana que se vea nítida */
+export function srcSet(url = '') {
+  const id = extractDriveId(url)
+  return id && LOCAL_PHOTOS.has(id) ? [400, 640, 800, 1200].map((w) => `${import.meta.env.BASE_URL}products/${id}-${w}.webp ${w}w`).join(', ') : undefined
+}
+
 export function toDirectImageUrl(url = '', width) {
   const clean = String(url || '').trim()
   if (!clean) return ''
