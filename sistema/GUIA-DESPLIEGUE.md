@@ -86,6 +86,7 @@ Hazlo en este orden. La tienda actual y el dominio no cambian hasta el último p
 - **Settings → Rules → Rulesets**: protege `main` (sin borrado ni *force push*, y con la compilación aprobada).
 - **Settings → Advanced Security**: activa Dependabot alerts, Secret scanning y Push protection.
 - **Settings → Secrets and variables → Actions → Variables**: crea `WHATSAPP_OFICIAL` con `573006949627`. La publicación se detiene si el código dice otro.
+- En el mismo sitio, `VITE_SHEET_CSV_URL` (el CSV de `Catalogo`) activa la revisión horaria de precios, y `VITE_SITE_URL` fija el dominio oficial cuando se haga el cambio. Detalles en [GUIA-SEO.md](GUIA-SEO.md).
 - **Settings → Actions → General → Workflow permissions**: solo lectura.
 
 ## Límites conocidos

@@ -84,7 +84,8 @@ export function ScrollWords({ text, className = '', as: Tag = 'p', offset = ['st
   const words = text.split(' ')
   if (reduced) return <Tag className={className}>{text}</Tag>
   return (
-    <Tag ref={ref} className={className} aria-label={text}>
+    <Tag ref={ref} className={className}>
+      <span className="sr-only">{text}</span>
       <span aria-hidden="true">
         {words.map((w, i) => (
           <Word key={i} progress={scrollYProgress} range={[i / words.length, Math.min(1, (i + 1.6) / words.length)]}>{w}</Word>

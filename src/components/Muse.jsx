@@ -87,7 +87,8 @@ export default function Muse() {
           <motion.h2 style={reduced ? undefined : { scale }} className="mt-1 font-script text-[clamp(54px,15vw,128px)] font-normal leading-[1] tracking-normal">
             <span className="accent not-italic">Cruzeta muse</span>
           </motion.h2>
-          <p className="mt-4 font-display text-[16px] leading-[1.55] text-ink-70 md:mt-6 md:text-[20px] md:leading-[1.6]" aria-label={lines.join(' ')}>
+          <p className="mt-4 font-display text-[16px] leading-[1.55] text-ink-70 md:mt-6 md:text-[20px] md:leading-[1.6]">
+            <span className="sr-only">{lines.join(' ')}</span>
             <span aria-hidden="true">
               {lines.map((t, i) => (
                 reduced ? <span key={i} className="block">{t}</span>

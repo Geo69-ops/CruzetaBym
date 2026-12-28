@@ -103,6 +103,9 @@ porque Google limita (HTTP 429) las imágenes de Drive enlazadas desde sitios p�
 Cada push a `main` ejecuta `.github/workflows/deploy.yml`. Activa una vez:
 Settings → Pages → Source: **GitHub Actions**.
 
+La compilación crea una página por pieza y por categoría (`scripts/paginas.js`), el sitemap y las redirecciones. Guía: [sistema/GUIA-SEO.md](sistema/GUIA-SEO.md).
+Si agregas fotos, corre `python scripts/fotos-400.py` para crear las versiones de celular.
+
 ## Relieves 3D y videos
 
 - `scripts/reliefs.py` genera los relieves 3D giratorios a partir de fotos sin fondo
