@@ -46,9 +46,9 @@ function numerosAjenos_(texto, oficial) {
   return malos;
 }
 
-function revisarWeb_() {
+function revisarWeb_(aprobar) {
   var P = PropertiesService.getScriptProperties(), web = prop_('WEB_URL', WEB), oficial = prop_('WHATSAPP_OFICIAL', '');
-  var html = null, codigo = [], paginas = [];
+  var html = null, codigo = [], partes = [], paginas = [];
   try {
     var raiz = web.split('/').slice(0, 3).join('/'), dos = traer_([web, web + 'sitemap.xml']);
     html = dos[0];
@@ -59,7 +59,13 @@ function revisarWeb_() {
       urls = urls.map(function (x) { return x.slice(5); }).filter(function (u) { return u !== web && u.indexOf(raiz + '/') === 0; }).slice(0, 60);
       codigo = js.length ? traer_(js.slice(0, 10)) : [];
       paginas = urls.length ? traer_(urls) : [];
-      if (codigo.indexOf(null) >= 0) html = null;
+      // Las partes que se cargan después (la sala 3D, por ejemplo)
+      var nombres = {};
+      codigo.join('\n').replace(/[\w.-]+-[\w-]{8}\.js/g, function (n) { nombres[n] = 1; return n; });
+      js.forEach(function (u) { delete nombres[u.split('/').pop()]; });
+      partes = Object.keys(nombres).sort().slice(0, 20);
+      if (partes.length) partes = traer_(partes.map(function (n) { return web + 'assets/' + n; }));
+      if (codigo.concat(partes).indexOf(null) >= 0) html = null;
     }
   } catch (err) { html = null; }
   if (html === null) {
@@ -69,12 +75,28 @@ function revisarWeb_() {
     return;
   }
   P.setProperty('WEB_FALLOS', '0');
-  var principal = html + '\n' + codigo.join('\n'), todo = principal + '\n' + paginas.join('\n');
-  // Debe estar el número en claro y el sellado; y ningún otro en ninguna página
-  if (principal.indexOf(oficial) < 0 || principal.indexOf(Number(oficial).toString(36)) < 0 || numerosAjenos_(todo, oficial)) evento_('whatsapp_alterado', 'Web', '');
-  var huella = huella_(codigo.join('\n')), antes = prop_('WEB_HUELLA', '');
-  if (antes && antes !== huella) evento_('web_cambiada', 'Web', '');
-  P.setProperty('WEB_HUELLA', huella);
+  var principal = html + '\n' + codigo.concat(partes).join('\n'), todo = principal + '\n' + paginas.join('\n');
+  // Debe estar el número oficial y ningún otro. El sellado solo existe desde la versión que trae la etiqueta "whatsapp".
+  var conSello = /<meta name="whatsapp"/.test(html);
+  var alterada = principal.indexOf(oficial) < 0 || (conSello && principal.indexOf(Number(oficial).toString(36)) < 0) || numerosAjenos_(todo, oficial) > 0;
+  if (alterada) evento_('whatsapp_alterado', 'Web', '');
+  if (alterada && aprobar) return false;
+  // Código y permisos de todas las páginas, sin los textos: un precio nuevo no cuenta como versión nueva
+  var permisos = {};
+  (html + paginas.join('\n')).replace(/<script(?![^>]*ld\+json)[^>]*>[\s\S]*?<\/script>|<meta http-equiv="Content-Security-Policy"[^>]*>/gi, function (x) { permisos[x] = 1; return x; });
+  var huella = huella_(codigo.concat(partes, Object.keys(permisos).sort()).join('\n')), aprobada = prop_('WEB_HUELLA', '');
+  if (aprobar || !aprobada) { P.setProperty('WEB_HUELLA', huella); aprobada = huella; }
+  if (aprobada === huella) P.deleteProperty('WEB_SIN_APROBAR');
+  else if (prop_('WEB_SIN_APROBAR', '') !== huella) { // una vez por versión; el resumen diario lo recuerda
+    P.setProperty('WEB_SIN_APROBAR', huella);
+    evento_('web_cambiada', 'Web', '');
+  }
+  return true;
+}
+
+/** Ejecútala después de publicar, cuando hayas revisado la web en tu celular: esa versión queda como la buena. */
+function aprobarWeb() {
+  console.log(revisarWeb_(true) ? 'Versión aprobada. Te avisaré si cambia.' : 'NO aprobada: la web no respondió o tiene un WhatsApp que no es el oficial.');
 }
 
 /* ---------- Señales que manda la tienda (o una copia de ella) ---------- */

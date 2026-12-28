@@ -68,7 +68,7 @@ El código está en `cloudflare/` y la configuración en `wrangler.jsonc`. Se us
 Hazlo en este orden. La tienda actual y el dominio no cambian hasta el último paso, que se aprueba aparte.
 1. En Cloudflare → **Turnstile**, crea un widget en modo *Managed* con los dominios de la tienda. Da una clave pública y una secreta.
 2. Crea un secreto de firma largo y al azar con tu gestor de contraseñas.
-3. Desde la carpeta del proyecto, `npx wrangler login` y luego `npx wrangler secret put` para `FIRMA_SECRETO`, `TURNSTILE_SECRETO` y `APPS_SCRIPT_URL` (la dirección `/exec`). Los pide por teclado: no los pegues en archivos ni en el chat.
+3. Desde la carpeta del proyecto, `npx wrangler login` y luego `npx wrangler secret put` para `FIRMA_SECRETO`, `TURNSTILE_SECRETO`, `APPS_SCRIPT_URL` (la dirección `/exec`) y `CLAVE_SENUELO` (cópiala de las propiedades de Apps Script, donde la creó el instalador). Los pide por teclado: no los pegues en archivos ni en el chat.
 4. En `src/config/store.js`: `LEADS_URL = '/api/solicitud'` y `TURNSTILE_SITE_KEY` con la clave **pública**.
 5. `npm run build` y `npx wrangler deploy`. Da una dirección `workers.dev`: agrégala a `ORIGENES` en `wrangler.jsonc` y al widget de Turnstile, y despliega otra vez.
 6. Solo ahora crea `FIRMA_SECRETO`, con el mismo valor, en las propiedades de Apps Script. Desde ese momento se rechaza todo lo que llegue sin firma.
@@ -79,6 +79,8 @@ Hazlo en este orden. La tienda actual y el dominio no cambian hasta el último p
 **Antes de activarla con clientes:** la IP de los eventos sospechosos se guarda 30 días y Cloudflare pasa a tratar datos. Decláralo en la política de datos.
 
 **Cabeceras:** `public/_headers` solo funciona en Cloudflare. La CSP que bloquea scripts ajenos ya va dentro del HTML, así que protege también en GitHub Pages.
+
+**Después de cada publicación tuya:** revisa la web en el celular y ejecuta `aprobarWeb` en Apps Script. Cómo leer las alertas: [GUIA-ALERTAS.md](GUIA-ALERTAS.md).
 
 **Alertas de suplantación:** pon la dirección `/exec` completa en `ALERTAS_URL`. Detalles en [GUIA-SUPLANTACION.md](GUIA-SUPLANTACION.md).
 
@@ -91,7 +93,7 @@ Hazlo en este orden. La tienda actual y el dominio no cambian hasta el último p
 
 ## Límites conocidos
 - Apps Script no entrega la IP de quien llama: sin Cloudflare no hay bloqueo por IP ni país en las alertas.
-- Los cebos `/admin`, `/.env`, `/wp-login.php` y `/backup.zip` necesitan Cloudflare; GitHub Pages no avisa de visitas.
+- Los cebos `/admin`, `/.env`, `/wp-login.php` y `/backup.zip` necesitan Cloudflare; GitHub Pages no avisa de visitas. Hay un tope de 5 avisos por minuto y visitante, así que el conteo de un ataque es aproximado.
 - Google no informa quién *leyó* una hoja. El cliente ficticio avisa si lo modifican, o si alguien escribe a su correo.
 - La protección de columnas no aplica a la cuenta dueña. AppSheet trabaja con esa cuenta, así que ahí los permisos se controlan con roles.
 - Google puede vaciar la memoria temporal antes de tiempo: los topes por minuto e IP son aproximados. El tope diario no depende de ella.

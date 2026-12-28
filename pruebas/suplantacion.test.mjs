@@ -40,7 +40,7 @@ test('botón: solo sale a destinos de la marca', () => {
 })
 
 const web = (n = NUMERO, extra = '') => ({
-  'https://geo69-ops.github.io/CruzetaBym/': `<script type="module" src="/CruzetaBym/assets/index-A.js"></script>${extra}`,
+  'https://geo69-ops.github.io/CruzetaBym/': `<script type="module" src="/CruzetaBym/assets/index-A.js"></script><meta name="whatsapp" content="${n}">${extra}`,
   'https://geo69-ops.github.io/CruzetaBym/assets/index-A.js': `var w="${n}",s=parseInt("7b8hjjzv",36)`,
 })
 const lista = (paginas = web()) => { const s = montar(); s.web.paginas = paginas; s.ctx.instalar(); s.correos.length = 0; return s }
@@ -57,6 +57,19 @@ test('cambian el número publicado, en claro, sellado o en una página', () => {
 test('una publicación nueva se avisa una vez; web caída avisa a la segunda', () => {
   const s = lista(); s.web.paginas = Object.fromEntries(Object.entries(web()).map(([k, v]) => [k.replace('-A', '-B'), v.replace('-A', '-B') + ' nuevo'])); s.ctx.vigilar(); s.reloj.extra = 2 * 3600e3; s.ctx.vigilar(); uno(s, 'web_cambiada', 'Alto')
   const c = lista(); c.web.paginas = {}; c.ctx.vigilar(); assert.equal(c.eventos().length, 0); c.ctx.vigilar(); uno(c, 'web_caida', 'Alto')
+})
+test('la versión anterior, sin número sellado, no da falsa alarma', () => {
+  const W = 'https://geo69-ops.github.io/CruzetaBym/', s = lista({ [W]: '<script src="/CruzetaBym/assets/index-A.js"></script>', [W + 'assets/index-A.js']: `"${NUMERO}"` }); s.ctx.vigilar(); assert.deepEqual(s.eventos(), [])
+})
+test('lo publicado se compara con lo aprobado: avisa, no se acostumbra, y aprobarWeb lo cierra', () => {
+  const W = 'https://geo69-ops.github.io/CruzetaBym/', s = lista(), ok = s.web.paginas; s.ctx.vigilar(); const ap = s.props.WEB_HUELLA
+  s.web.paginas = { ...ok, [W]: ok[W] + '<script>robar()</script>' }; s.ctx.vigilar(); s.reloj.extra = 3 * 3600e3; s.ctx.vigilar(); uno(s, 'web_cambiada', 'Alto'); assert.equal(s.props.WEB_HUELLA, ap); s.ctx.tareaDiaria(); assert.match(JSON.stringify(s.correos), /SIN APROBAR/)
+  s.ctx.aprobarWeb(); assert.notEqual(s.props.WEB_HUELLA, ap); assert.ok(!s.props.WEB_SIN_APROBAR)
+  s.web.paginas = { ...s.web.paginas, [W]: s.web.paginas[W] + '<p>$ 90.000</p><script type="application/ld+json">{"price":1}</script>' }; s.ctx.vigilar(); assert.ok(!s.props.WEB_SIN_APROBAR)
+})
+test('aprobarWeb se niega si hay un WhatsApp ajeno', () => { const s = lista(), ap = s.props.WEB_HUELLA; s.web.paginas = web(MALO); s.ctx.aprobarWeb(); assert.equal(s.props.WEB_HUELLA, ap); assert.ok(s.registro.some((x) => /NO aprobada/.test(x))) })
+test('una parte que se carga después también se vigila', () => {
+  const W = 'https://geo69-ops.github.io/CruzetaBym/', s = lista(), js = Object.keys(s.web.paginas).find((k) => k.endsWith('.js')); s.web.paginas[js] += ' "assets/Showroom-C6zFCYAn.js"'; s.web.paginas[W + 'assets/Showroom-C6zFCYAn.js'] = 'a'; s.ctx.aprobarWeb(); s.web.paginas[W + 'assets/Showroom-C6zFCYAn.js'] = 'b'; s.ctx.vigilar(); uno(s, 'web_cambiada', 'Alto')
 })
 test('cebo: tocar el WhatsApp falso de la pestaña Configuracion avisa y no cambia la tienda', () => {
   const s = lista(); s.pub.poner('Configuracion', 'clave', 'whatsapp_ventas', 'valor', MALO); s.ctx.vigilar(); uno(s, 'cebo_contacto', 'Crítico'); assert.ok(!JSON.stringify(s.correos).includes(MALO))

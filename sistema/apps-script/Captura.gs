@@ -18,6 +18,19 @@ function doGet(e) {
   return responder_({ ok: false, error: 'no_autorizado' });
 }
 
+/** Avisos de los cebos de Cloudflare. Solo firmados, y solo valores conocidos: nada de lo que escribe un atacante llega a la hoja. */
+var RUTAS_CEBO = ['/admin', '/.env', '/wp-login.php', '/backup.zip', '/.git', '/api/admin'];
+function recibirCebo_(sobre) {
+  var a = JSON.parse(sobre.cuerpo), origen = sobre.origen;
+  if (['exploracion', 'busqueda_datos', 'clave_senuelo'].indexOf(a.evento) < 0 || RUTAS_CEBO.indexOf(a.ruta) < 0) return false;
+  conCandado_(function () { gastarNonce_(sobre.nonce); });
+  var grave = TIPOS_EVENTO[a.evento][0] !== 'Bajo';
+  if (grave) bloquear_(origen);
+  origen.accion = grave ? 'Sin datos; no puede enviar solicitudes por una hora' : 'Se respondió sin datos reales';
+  evento_(a.evento, 'Web', 'Dirección: ' + a.ruta + '.', origen);
+  return true;
+}
+
 var CEBO_DATOS = /admin|export|dump|backup|clientes?\b|pedidos?\b|usuarios?\b|users?\b|tabla|sheet|sql|token|clave|key/i;
 var CAMPOS_DINERO = /^(precio|precio_unitario|subtotal|total|descuento|price|amount|discount|costo_envio)$/i;
 
@@ -34,6 +47,8 @@ function doPost(e) {
     if (!texto || texto.length > LIMITES.bytes) throw fallo_('solicitud_invalida', 'peticion_invalida');
     var sobre = abrirSobre_(texto);
     origen = sobre.origen;
+    // Antes del bloqueo: quien ya está suspendido también debe dejar rastro
+    if (sobre.nonce && /^\{"evento":/.test(sobre.cuerpo)) return responder_({ ok: recibirCebo_(sobre) });
     if (bloqueado_(origen)) return responder_({ ok: false, error: 'reintentar' });
     var entrada = validar_(sobre.cuerpo);
     if (entrada.trampa) { // robot: se le dice que sí y no se guarda nada

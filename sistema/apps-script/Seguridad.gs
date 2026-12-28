@@ -4,6 +4,7 @@
  */
 var TIPOS_EVENTO = {
   // tipo: [nivel, qué ocurrió, qué hacer]
+  exploracion: ['Bajo', 'Alguien buscó entradas típicas de administración o respaldos.', 'Nada: no existen. Es ruido normal de internet.'],
   campo_trampa: ['Bajo', 'Un robot llenó el campo oculto del formulario.', 'Nada. Si se repite mucho, activa Turnstile.'],
   peticion_invalida: ['Bajo', 'Llegó una petición mal formada.', 'Nada, salvo que aumente de golpe.'],
   formula_en_texto: ['Bajo', 'Un nombre venía con signos de fórmula y se limpió.', 'Nada.'],
@@ -30,7 +31,7 @@ var TIPOS_EVENTO = {
   clon_detectado: ['Crítico', 'Hay una copia de la tienda en otro sitio.', 'Compruébalo sin escribir datos y denúncialo con la guía de suplantación.'],
   cebo_contacto: ['Crítico', 'Alguien intentó cambiar el WhatsApp de ventas en la pestaña Configuracion.', 'La tienda no usa esa pestaña: no se desvió nada. Mira en el historial de versiones quién fue y quítale el acceso.'],
   contacto_ajeno: ['Crítico', 'Escribieron un teléfono, enlace o medio de pago en un producto.', 'La tienda lo oculta. Bórralo y mira en el historial de versiones quién fue.'],
-  web_cambiada: ['Alto', 'Se publicó una versión nueva de la web.', 'Si fuiste tú, nada. Si no, revisa GitHub de inmediato.'],
+  web_cambiada: ['Alto', 'La web publicada no coincide con la última que aprobaste.', 'Si fuiste tú, ejecuta aprobarWeb(). Si no, revisa GitHub de inmediato.'],
   web_caida: ['Alto', 'La web no respondió en dos revisiones seguidas.', 'Ábrela en tu celular y revisa GitHub o Cloudflare.'],
   dominio_parecido: ['Alto', 'Apareció un dominio nuevo con tu nombre.', 'Mira si imita tu tienda. Si es así, denúncialo con la guía de suplantación.'],
   vigilancia_detenida: ['Alto', 'La vigilancia lleva más de 3 horas sin correr.', 'Ejecuta instalar() de nuevo y revisa los activadores.']

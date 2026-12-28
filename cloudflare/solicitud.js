@@ -27,9 +27,7 @@ export async function recibir(req, env, pedir = fetch) {
   }
 
   const ip = req.headers.get('CF-Connecting-IP') || ''
-  // En IPv6 una misma conexión puede cambiar los últimos 64 bits: se cuenta por red
-  const clave = ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip
-  if (!(await env.LIMITE_IP.limit({ key: clave })).success) return reintentar(429)
+  if (!(await env.LIMITE_IP.limit({ key: redDe(ip) })).success) return reintentar(429)
 
   const texto = await leer(req, MAX_BYTES + MAX_TOKEN)
   if (texto === null) return invalida(413)
@@ -53,6 +51,9 @@ export async function recibir(req, env, pedir = fetch) {
     return reintentar(502)
   }
 }
+
+/** En IPv6 una misma conexión puede cambiar los últimos 64 bits: se cuenta por red */
+export const redDe = (ip) => (ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip)
 
 function formaValida(d) {
   return !!d && typeof d === 'object' && !Array.isArray(d) && Object.keys(d).length <= 20 &&
@@ -86,7 +87,7 @@ async function esHumano(token, ip, env, pedir) {
 }
 
 /** Mismo formato que verifica Seguridad.gs: HMAC-SHA256 de ts.nonce.ip.pais.cuerpo */
-async function firmar(cuerpo, ip, pais, secreto) {
+export async function firmar(cuerpo, ip, pais, secreto) {
   const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('')
   const utf8 = (s) => new TextEncoder().encode(s)
   const ts = String(Date.now()), nonce = hex(crypto.getRandomValues(new Uint8Array(16)))

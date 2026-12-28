@@ -1,11 +1,11 @@
 {
   // Workers con archivos estáticos: el límite por IP (ratelimits) no existe en Cloudflare Pages.
-  // Los secretos no van aquí: `wrangler secret put FIRMA_SECRETO`, TURNSTILE_SECRETO y APPS_SCRIPT_URL.
+  // Los secretos no van aquí: `wrangler secret put FIRMA_SECRETO`, TURNSTILE_SECRETO, APPS_SCRIPT_URL y CLAVE_SENUELO.
   "name": "cruzetabym",
   "main": "cloudflare/worker.js",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./dist", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": ["/api/*"] },
+  "assets": { "directory": "./dist", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": ["/api/*", "/admin", "/admin/*", "/wp-admin", "/wp-admin/*", "/.env*", "/.git/*", "/wp-login.php", "/backup.zip"] },
   "vars": { "ORIGENES": "https://www.cruzetabym.com,https://cruzetabym.com,https://geo69-ops.github.io" },
-  "ratelimits": [{ "name": "LIMITE_IP", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }],
+  "ratelimits": [{ "name": "LIMITE_IP", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }, { "name": "LIMITE_CEBOS", "namespace_id": "1002", "simple": { "limit": 5, "period": 60 } }],
   "observability": { "enabled": true }
 }
