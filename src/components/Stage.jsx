@@ -5,6 +5,7 @@ import { useShowroomPieces } from '../hooks/useShowroomPieces'
 import { useReducedMotion } from '../hooks/useMedia'
 import { addLabel, useAddToCart } from '../hooks/useAddToCart'
 import { priceLabel } from '../utils/format'
+import { stageLayout, WIDE } from '../utils/stageLayout'
 import { ArrowLeft, ArrowRight, PauseIcon, PlayIcon } from './icons'
 
 // three.js va en un archivo aparte: no bloquea el primer pintado
@@ -44,7 +45,8 @@ function PieceCard({ product, live }) {
 }
 
 /**
- * Sala de proyección: el rollo en espiral proyecta una pieza a la vez.
+ * Sala de proyección. Computador: el rollo en espiral proyecta una pieza a la vez.
+ * Celular: carrusel con una pieza protagonista que sigue al dedo.
  * Ocupa una sola pantalla y no atrapa el scroll. Se maneja con toque,
  * deslizamiento lateral, flechas del teclado o en reproducción automática.
  */
@@ -60,6 +62,7 @@ export default function Stage({ products }) {
   const [tab, setTab] = useState(!document.hidden)
   const root = useRef(null)
   const down = useRef(null)
+  const swipe = useRef({ active: false, drag: 0, from: null }) // lo lee el carrusel 3D en cada cuadro
 
   const n = pieces.length
   const found = pieces.findIndex((p) => p.id === projectedId)
@@ -94,10 +97,40 @@ export default function Stage({ products }) {
     if (e.key === 'ArrowRight') step(1)
     if (e.key === 'ArrowLeft') step(-1)
   }
-  const onUp = (e) => {
+  // Celular: la pieza sigue al dedo y al soltar sigue con inercia hasta encajar en una pieza.
+  // touch-action: pan-y deja el gesto vertical al navegador (llega como pointercancel).
+  const onDown = (e) => {
+    const { clientWidth: W, clientHeight: H } = root.current
+    const pitch = W < WIDE ? stageLayout(W, H).screen.h * 0.8 : 0
+    down.current = { x: e.clientX, y: e.clientY, pitch, lastX: e.clientX, lastT: e.timeStamp, v: 0 }
+  }
+  const onMove = (e) => {
+    const d = down.current
+    if (!d?.pitch || n < 2) return
+    const dx = e.clientX - d.x
+    if (!swipe.current.active) {
+      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - d.y)) return
+      swipe.current.active = true
+      setAuto(false)
+      e.currentTarget.setPointerCapture?.(e.pointerId)
+    }
+    const dt = e.timeStamp - d.lastT
+    if (dt > 0) d.v = d.v * 0.4 + ((e.clientX - d.lastX) / dt) * 0.6
+    d.lastX = e.clientX; d.lastT = e.timeStamp
+    swipe.current.drag = -dx / d.pitch
+  }
+  const release = (e, cancelled) => {
     const d = down.current
     down.current = null
     if (!d) return
+    if (swipe.current.active) {
+      swipe.current.active = false
+      const v = e.timeStamp - d.lastT > 90 ? 0 : d.v // si se detuvo antes de soltar, no hay impulso
+      const go = cancelled ? 0 : Math.max(-3, Math.min(3, Math.round(swipe.current.drag - (v * 220) / d.pitch)))
+      if (go) choose(pieces[(((index + go) % n) + n) % n].id)
+      return
+    }
+    if (d.pitch || cancelled) return
     const dx = e.clientX - d.x
     if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(e.clientY - d.y) * 1.4) step(dx < 0 ? 1 : -1)
   }
@@ -110,21 +143,22 @@ export default function Stage({ products }) {
       id="showroom"
       aria-label="Sala de proyección"
       onKeyDown={onKey}
-      className="projection-room relative h-[94svh] max-h-[780px] min-h-[600px] w-full overflow-hidden text-ivory wide:max-h-[900px]"
+      className="projection-room relative h-[100svh] max-h-[800px] min-h-[600px] w-full overflow-hidden text-ivory wide:h-[94svh] wide:max-h-[900px]"
     >
       <div
         className="absolute inset-0 cursor-default"
         style={{ touchAction: 'pan-y' }}
-        onPointerDown={(e) => { down.current = { x: e.clientX, y: e.clientY } }}
-        onPointerUp={onUp}
-        onPointerCancel={() => { down.current = null }}
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={(e) => release(e, false)}
+        onPointerCancel={(e) => release(e, true)}
       >
         <Suspense fallback={null}>
-          {n > 0 && <Showroom pieces={pieces} index={index} running={running} reduced={reduced} onSelect={choose} onOpen={() => openDetail(product.id)} />}
+          {n > 0 && <Showroom pieces={pieces} index={index} running={running} reduced={reduced} swipe={swipe} onSelect={choose} onOpen={() => openDetail(product.id)} />}
         </Suspense>
       </div>
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 pb-11 wide:inset-0 wide:pb-0">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 pb-3 wide:inset-0 wide:pb-0">
         <div className="wrap flex h-full wide:items-center wide:justify-end">
           <div className="pointer-events-auto w-full wide:w-[27%] wide:min-w-[250px]">
             <h1 className="sr-only wide:not-sr-only wide:!mb-9 wide:block wide:!text-[19px] wide:!leading-[1.4] wide:!tracking-normal wide:text-ivory/75">

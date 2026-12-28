@@ -1,15 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { PerformanceMonitor } from '@react-three/drei'
 import Projection from './Projection'
-import { useIsMobile } from '../../hooks/useMedia'
 
 // Lienzo de la sala de proyección. Se detiene cuando no está a la vista.
 export default function Showroom({ running, ...props }) {
-  const mobile = useIsMobile()
-  const top = mobile ? 1.75 : 2
-  const [dpr, setDpr] = useState(top)
-  useEffect(() => setDpr(top), [top])
+  const [dpr, setDpr] = useState(2)
   return (
     <Canvas
       dpr={[1, dpr]}

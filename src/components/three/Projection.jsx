@@ -5,6 +5,7 @@ import { Float, Sparkles, useCursor } from '@react-three/drei'
 import StudioEnvironment from './StudioEnvironment'
 import LogoModel from './LogoModel'
 import ReliefPiece from './ReliefPiece'
+import Carousel from './Carousel'
 import SafeBoundary from './SafeBoundary'
 import { loadFrame, loadSlide, RATIO } from './photos'
 import { toDirectImageUrl } from '../../utils/drive'
@@ -115,7 +116,8 @@ function useLayout() {
     return {
       wide: px.wide,
       screen: { x: X(px.screen.x), y: Y(px.screen.y), h: px.screen.h * u, w: px.screen.h * RATIO * u },
-      reel: { x: X(px.reel.x), y: Y(px.reel.y), r: px.reel.r * u, card: px.reel.card * u, span: px.reel.span * u },
+      reel: px.reel && { x: X(px.reel.x), y: Y(px.reel.y), r: px.reel.r * u, card: px.reel.card * u, span: px.reel.span * u },
+      cross: px.cross && { y: Y(px.cross.y), h: px.cross.h * u },
     }
   }, [size.width, size.height])
 }
@@ -246,7 +248,7 @@ function Screen({ L, product, has3d, reduced, onOpen }) {
     const small = product.imagen ? toDirectImageUrl(product.imagen, 640) : ''
     loadFrame(small, product.categoria).then((f) => { if (alive) goal.current.copy(f.tint) })
     const slide = small
-      ? loadSlide(toDirectImageUrl(product.imagen, L.wide ? 1200 : 640))
+      ? loadSlide(toDirectImageUrl(product.imagen, 1200))
       : Promise.reject(new Error('sin foto'))
     slide.catch(() => loadFrame(small, product.categoria).then((f) => ({ map: f.map, crop: new THREE.Vector4(1, 1, 0, 0) }))).then((s) => {
       if (!alive) return
@@ -256,7 +258,7 @@ function Screen({ L, product, has3d, reduced, onOpen }) {
       t.current.v = reduced ? 1 : 0
     })
     return () => { alive = false }
-  }, [id, L.wide]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useFrame((s, raw) => {
     const dt = Math.min(raw, 1 / 20)
@@ -286,7 +288,7 @@ function Screen({ L, product, has3d, reduced, onOpen }) {
         onClick={(e) => { e.stopPropagation(); if (e.delta <= 8) onOpen() }}
         onPointerOver={() => setHover(true)} onPointerOut={() => setHover(false)}
       ><planeGeometry /></mesh>
-      {L.wide && <mesh position={[x, floor - h / 2 - 0.02, 0]} scale={[w, -h, 1]} material={m.mirror} renderOrder={2}><planeGeometry /></mesh>}
+      <mesh position={[x, floor - h / 2 - 0.02, 0]} scale={[w, -h, 1]} material={m.mirror} renderOrder={2}><planeGeometry /></mesh>
       {has3d && (
         <group key={id} ref={holo} position={[x, y, 0.45]} scale={0.001}>
           <Float enabled={!reduced} speed={1.3} rotationIntensity={0.12} floatIntensity={0.3} floatingRange={[-0.05, 0.05]}>
@@ -298,7 +300,7 @@ function Screen({ L, product, has3d, reduced, onOpen }) {
   )
 }
 
-export default function Projection({ pieces, index, reduced, onSelect, onOpen }) {
+export default function Projection({ pieces, index, reduced, swipe, onSelect, onOpen }) {
   const L = useLayout()
   const camera = useThree((s) => s.camera)
   const room = useRef()
@@ -313,13 +315,23 @@ export default function Projection({ pieces, index, reduced, onSelect, onOpen })
   useFrame((s, raw) => {
     if (!room.current) return
     const dt = Math.min(raw, 1 / 20)
-    const on = L.wide && !reduced
+    const on = !reduced
     room.current.rotation.y = damp(room.current.rotation.y, on ? s.pointer.x * 0.05 : 0, 3, dt)
     room.current.rotation.x = damp(room.current.rotation.x, on ? -s.pointer.y * 0.03 : 0, 3, dt)
   })
 
   // Solo la pieza de portada sale de la pantalla en 3D; las demás muestran su foto real
   const star = pieces.findIndex((p) => p.destacado && p.model?.type === 'relief')
+  if (!L.wide) {
+    return (
+      <>
+        <ambientLight intensity={0.9} />
+        <directionalLight position={[3, 4, 6]} intensity={1.7} color="#FFF6E2" />
+        <StudioEnvironment />
+        <Carousel L={L} pieces={pieces} index={index} reduced={reduced} swipe={swipe} star={star} onSelect={onSelect} onOpen={onOpen} />
+      </>
+    )
+  }
   const mid = (L.reel.x + L.screen.x) / 2
   return (
     <>
@@ -330,7 +342,7 @@ export default function Projection({ pieces, index, reduced, onSelect, onOpen })
         <Reel L={L} pieces={pieces} index={index} reduced={reduced} onSelect={onSelect} />
         <Screen L={L} product={pieces[index]} has3d={index === star} reduced={reduced} onOpen={onOpen} />
         {/* Polvo dorado flotando en la luz */}
-        <Sparkles position={[mid, L.screen.y, 0.3]} count={L.wide ? 70 : 34} scale={[L.screen.x - L.reel.x, L.screen.h * 0.8, 1]} size={L.wide ? 2.2 : 1.8} speed={reduced ? 0 : 0.25} opacity={0.7} color="#F3DFA6" />
+        <Sparkles position={[mid, L.screen.y, 0.3]} count={70} scale={[L.screen.x - L.reel.x, L.screen.h * 0.8, 1]} size={2.2} speed={reduced ? 0 : 0.25} opacity={0.7} color="#F3DFA6" />
       </group>
     </>
   )

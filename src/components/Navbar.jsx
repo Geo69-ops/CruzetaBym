@@ -15,11 +15,12 @@ export function Logo({ className = '' }) {
   )
 }
 
-// Si se filtra estando ya dentro (o debajo) del catálogo, se vuelve al inicio de los resultados
+// Con la sala 3D a la vista el filtro cambia sus piezas; más abajo, lleva a los resultados
 function scrollToResults() {
   requestAnimationFrame(() => requestAnimationFrame(() => {
     const el = document.getElementById('catalogo')
-    if (!el || el.getBoundingClientRect().top > 0) return
+    const room = document.getElementById('showroom')
+    if (!el || (room && room.getBoundingClientRect().bottom > 200)) return
     scrollToEl(el, { duration: 1.1 })
   }))
 }

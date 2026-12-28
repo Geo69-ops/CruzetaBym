@@ -59,20 +59,20 @@ export default function App() {
       <ScrollProgress />
       <Navbar canShowroom={webgl} />
       <main>
-        {/* Sala de proyección (una pantalla) y, debajo, el catálogo limpio */}
+        {/* Orden pedido: 3D · videos · colecciones · Instagram · catálogo · lo demás */}
         {immersive
           ? <SafeBoundary fallback={<WebGLFailed />}><Stage products={products} /></SafeBoundary>
           : <EditorialHero products={products} />}
-        <Catalog products={products} status={status} immersive={immersive} />
-        <Ticker />
         <Reels products={products} />
         <Collections products={products} />
+        <Instagram />
+        <Catalog products={products} status={status} />
+        <Ticker />
         <Muse />
         <HowToBuy />
         <Figures products={products} />
         <Seals />
         <About />
-        <Instagram />
         <Closing />
       </main>
       <Footer />

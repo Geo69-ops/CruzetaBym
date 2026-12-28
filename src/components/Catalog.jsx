@@ -9,7 +9,7 @@ import TypeTitle from './TypeTitle'
 const norm = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 const SORTS = { destacados: 'Destacados', asc: 'Precio: menor a mayor', desc: 'Precio: mayor a menor' }
 
-export default function Catalog({ products, status, immersive = false }) {
+export default function Catalog({ products, status }) {
   const category = useUI((s) => s.category)
   const setCategory = useUI((s) => s.setCategory)
   const query = useUI((s) => s.query)
@@ -27,7 +27,7 @@ export default function Catalog({ products, status, immersive = false }) {
   }, [products, category, query, sort])
 
   return (
-    <section id="catalogo" className={`relative z-10 luxe-bg ${immersive ? '-mt-7 rounded-t-[28px] pb-20 pt-9 md:pb-28 md:pt-16' : 'py-20 md:py-28'}`}>
+    <section id="catalogo" className="relative z-10 luxe-bg py-20 md:py-28">
       <div className="wrap">
         <div className="mb-7 flex flex-col gap-6 md:mb-10 md:flex-row md:items-end md:justify-between">
           <div className="max-w-[620px]">
