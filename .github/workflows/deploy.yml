@@ -25,8 +25,8 @@ jobs:
     env:
       # Pestaña Catalogo publicada como CSV: es pública y de solo lectura. La variable, si existe, la reemplaza.
       VITE_SHEET_CSV_URL: ${{ vars.VITE_SHEET_CSV_URL || 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSMi_OJ8fuvZWLjr6DALJ52PkeCsLNBgzHE_BslgDixkNX0eDlqS1nOTvOX8-9zzAmNgk-8tc3VIRL3/pub?gid=0&single=true&output=csv' }}
-      # Cuando el dominio ya muestre la tienda: https://www.cruzetabym.com. Google sabrá que esta es la copia
-      VITE_CANONICO: ${{ vars.VITE_CANONICO }}
+      # El dominio es la tienda original: así Google sabe que esta es la copia
+      VITE_CANONICO: ${{ vars.VITE_CANONICO || 'https://www.cruzetabym.com' }}
       # Registro de pedidos en SI_Privado: dirección /exec de Apps Script. No es una clave. Para pausar el registro: propiedad PAUSA = si en Apps Script
       VITE_LEADS_URL: ${{ vars.VITE_LEADS_URL || 'https://script.google.com/macros/s/AKfycbwvw5qVKd_GQ93velbC690gXsdj2ZBrhwt3kfOl_KGaniw6n-EbUq7NrYB3kJD2PwZp/exec' }}
       VITE_ALERTAS_URL: ${{ vars.VITE_ALERTAS_URL || 'https://script.google.com/macros/s/AKfycbwvw5qVKd_GQ93velbC690gXsdj2ZBrhwt3kfOl_KGaniw6n-EbUq7NrYB3kJD2PwZp/exec' }}
