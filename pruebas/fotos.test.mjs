@@ -39,3 +39,19 @@ test('GitHub guarda las fotos nuevas; una respuesta rara no se guarda ni detiene
   assert.deepEqual(await guardarFotos([{ imagen_url: URL_, foto_2: URL_ }], { dir, pedir: ok }), { nuevas: 1, guardadas: 1 }); assert.equal(fs.readdirSync(dir).length, 4); assert.ok(pedidas.every((u) => u.startsWith(URL_ + '=w')))
   assert.equal((await guardarFotos([{ imagen_url: URL_ }], { dir, pedir: ok })).nuevas, 0)
 })
+test('al cambiar o quitar una foto, su archivo se cierra; las que siguen en uso no se tocan', () => {
+  const s = lista(); s.drive.Catalogo_Images = { 'a.jpg': 'image/jpeg', 'b.jpg': 'image/jpeg', 'c.jpg': 'image/jpeg' }; const f = (n) => s.fotos['Catalogo_Images/' + n].acceso
+  celda(s, 'CBM-CLE', 'imagen_url', 'Catalogo_Images/a.jpg'); celda(s, 'CBM-CLE', 'foto_2', 'Catalogo_Images/b.jpg'); s.ctx.publicarFotos(); assert.deepEqual([f('a.jpg'), f('b.jpg')], ['ANYONE_WITH_LINK', 'ANYONE_WITH_LINK'])
+  celda(s, 'CBM-VIP', 'imagenes', celda(s, 'CBM-CLE', 'foto_2')); celda(s, 'CBM-CLE', 'foto_2', ''); celda(s, 'CBM-CLE', 'imagen_url', 'Catalogo_Images/c.jpg')
+  assert.match(s.ctx.publicarFotos(), /^1 fotos publicadas\. 1 cerradas/); assert.deepEqual([f('a.jpg'), f('b.jpg'), f('c.jpg')], ['PRIVATE', 'ANYONE_WITH_LINK', 'ANYONE_WITH_LINK'])
+  celda(s, 'CBM-VIP', 'imagenes', ''); s.ctx.tareaPeriodica(); assert.equal(f('b.jpg'), 'PRIVATE')
+})
+test('si una foto no se puede cerrar, avisa y reintenta; un catálogo vacío no cierra todo', () => {
+  const s = lista(); s.drive.Catalogo_Images = { 'a.jpg': 'image/jpeg' }; celda(s, 'CBM-CLE', 'imagen_url', 'Catalogo_Images/a.jpg'); s.ctx.publicarFotos(); const a = s.fotos['Catalogo_Images/a.jpg']
+  const h = s.pub.getSheetByName('Catalogo'), filas = h.d.splice(1); s.ctx.publicarFotos(); assert.equal(a.acceso, 'ANYONE_WITH_LINK'); h.d.push(...filas)
+  celda(s, 'CBM-CLE', 'imagen_url', ''); a.falla = true; assert.match(s.ctx.publicarFotos(), /1 sin cerrar/); s.ctx.tareaDiaria(); assert.match(JSON.stringify(s.correos), /1 sin cerrar/)
+  a.falla = false; s.ctx.publicarFotos(); assert.equal(a.acceso, 'PRIVATE')
+})
+test('SI_Privado abierta: se cierra sola, y si no se puede el aviso llega igual', () => {
+  for (const falla of [false, true]) { const s = lista(); s.props.AUTO_CERRAR = 'si'; Object.assign(s.archivos.pri, { acceso: 'ANYONE_WITH_LINK', falla }); s.ctx.vigilar(); assert.equal(s.archivos.pri.acceso, falla ? 'ANYONE_WITH_LINK' : 'PRIVATE'); assert.match(JSON.stringify(s.eventos()), falla ? /No se pudo cerrar/ : /Se cerró el acceso/) }
+})

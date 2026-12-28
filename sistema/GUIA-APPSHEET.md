@@ -71,4 +71,6 @@ Activa **Needs confirmation** en Aceptar. Si el stock no alcanza, el botón no a
 - **Cancelar es definitivo:** para retomar la venta crea un pedido nuevo.
 - **Fotos:** súbelas o cámbialas en el formulario de Catálogo: `imagen_url` es la principal y `foto_2` a `foto_4` van a la galería. El script las publica en máximo 10 minutos (al instante con el bot) y la tienda las muestra unos 10 minutos después.
 - **Dónde quedan:** AppSheet las guarda en `Catalogo_Images`, junto a `SI_Publico`. No muevas ni renombres esa carpeta. El script deja visible con el enlace **cada foto del catálogo**, nada más.
+- **Al quitar o cambiar una foto,** el script cierra el archivo anterior en máximo 10 minutos. No lo borra. Google y la tienda pueden tardar unos minutos más en dejar de mostrarla, y la copia guardada en la web se va en la siguiente publicación (cada hora).
+- **Mira la foto antes de guardar:** todo lo que subas a esas columnas se publica solo.
 - Toma las fotos verticales y sin datos personales a la vista. Apaga la ubicación de la cámara: podría quedar guardada en el archivo.

@@ -47,7 +47,7 @@ class Libro {
 
 class Archivo {
   constructor(id, nombre, acceso) { Object.assign(this, { id, nombre, acceso, editores: [], papelera: false }) }
-  getId() { return this.id } getName() { return this.nombre } getSharingAccess() { return this.acceso } setSharing(a) { this.acceso = a }
+  getId() { return this.id } getName() { return this.nombre } getSharingAccess() { return this.acceso } setSharing(a, p) { if (this.falla || (p === 'NONE' && a !== 'ANYONE')) throw new Error('Argumento no válido'); this.acceso = a } // como Google
   getEditors() { return this.editores.map((e) => ({ getEmail: () => e })) } getViewers() { return [] } setTrashed(v) { this.papelera = v }
 }
 const iterar = (l) => { let i = 0; return { hasNext: () => i < l.length, next: () => l[i++] } }
@@ -64,7 +64,7 @@ export function montar({ modo = 'REAL', limite = '1000', acceso = 'PRIVATE', ext
   }
   // Carpetas junto a SI_Publico: { Catalogo_Images: { 'a.jpg': 'image/jpeg' } }
   const drive = {}, fotos = {}
-  archivos.pub.getParents = () => iterar([{ getFoldersByName: (d) => iterar(drive[d] ? [{ getFilesByName: (n) => iterar(drive[d][n] ? [(fotos[`${d}/${n}`] ??= Object.assign(new Archivo('ID_' + n, n, 'PRIVATE'), { getMimeType: () => drive[d][n] }))] : []) }] : []) }])
+  archivos.pub.getParents = () => iterar([{ getFoldersByName: (d) => iterar(drive[d] ? [{ getFiles: () => iterar(Object.keys(fotos).filter((k) => k.startsWith(d + '/')).map((k) => fotos[k])), getFilesByName: (n) => iterar(drive[d][n] ? [(fotos[`${d}/${n}`] ??= Object.assign(new Archivo('ID_' + n, n, 'PRIVATE'), { getMimeType: () => drive[d][n] }))] : []) }] : []) }])
   const W = 'https://geo69-ops.github.io/CruzetaBym/', web = { pedidas: [], paginas: { [W]: '<script src="/CruzetaBym/assets/index-0.js"></script>', [W + 'assets/index-0.js']: '"573006949627" "7b8hjjzv"' } }
   const ctx = vm.createContext({
     console: { log: (m) => registro.push(m), error: (m) => registro.push('ERR ' + m) },

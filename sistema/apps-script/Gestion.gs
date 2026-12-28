@@ -172,7 +172,7 @@ function stock_(pri) {
  */
 var COLUMNAS_FOTO = ['imagen_url', 'foto_2', 'foto_3', 'foto_4'];
 function publicarFotos() {
-  return conCandado_(function () {
+  var res = conCandado_(function () {
     var cat = tabla_(abrir_('SI_Publico'), 'Catalogo'), n = 0, faltan = [];
     cat.filas.forEach(function (p) {
       var cambios = {};
@@ -190,10 +190,53 @@ function publicarFotos() {
       poner_(cat, p, cambios);
     });
     PropertiesService.getScriptProperties().setProperty('FOTOS_PENDIENTES', String(faltan.length));
-    var res = n + ' fotos publicadas' + (faltan.length ? '. Sin encontrar: ' + faltan.join(', ') : '');
-    if (n || faltan.length) console.log(res);
-    return res;
+    return { n: n, faltan: faltan };
   });
+  var c = cerrarFotosSinUso_();
+  var texto = res.n + ' fotos publicadas' + (c.cerradas ? '. ' + c.cerradas + ' cerradas' : '') + (c.fallidas ? '. ' + c.fallidas + ' sin cerrar' : '') +
+    (res.faltan.length ? '. Sin encontrar: ' + res.faltan.join(', ') : '');
+  if (res.n || res.faltan.length || c.cerradas || c.fallidas) console.log(texto);
+  return texto;
+}
+
+/** Todo lo que el catálogo usa como foto, en un solo texto. Vacío si no hay productos. */
+function fotosEnUso_() {
+  return conCandado_(function () {
+    return tabla_(abrir_('SI_Publico'), 'Catalogo').filas.map(function (p) {
+      return COLUMNAS_FOTO.concat('imagenes').map(function (c) { return String(p[c] || ''); }).join('\n');
+    }).join('\n').trim();
+  });
+}
+
+/**
+ * Cierra las fotos de Catalogo_Images que ya no usa ninguna pieza (se cambiaron o se quitaron). No borra nada.
+ * Recorre la carpeta solo si el catálogo cambió, o una vez al día: Google limita el tiempo de los disparadores.
+ */
+function cerrarFotosSinUso_() {
+  var P = PropertiesService.getScriptProperties(), enUso = fotosEnUso_(), sobran = [], r = { cerradas: 0, fallidas: 0 };
+  if (!enUso) return r; // catálogo vacío o a medio cargar: no se toca nada
+  var marca = huella_(ahora_().slice(0, 10) + enUso);
+  if (prop_('FOTOS_REVISADAS', '') === marca) return r;
+  var usa = function (texto, f) { return texto.indexOf(f.getId()) >= 0 || texto.indexOf(f.getName()) >= 0; };
+  try {
+    var padres = DriveApp.getFileById(prop_(PROP_BASE.SI_Publico)).getParents();
+    while (padres.hasNext()) {
+      var dirs = padres.next().getFoldersByName('Catalogo_Images');
+      while (dirs.hasNext()) {
+        var a = dirs.next().getFiles();
+        while (a.hasNext()) { var f = a.next(); if (!usa(enUso, f) && f.getSharingAccess() !== DriveApp.Access.PRIVATE) sobran.push(f); }
+      }
+    }
+    // Se vuelve a leer la hoja: otra ejecución pudo publicar una foto mientras tanto
+    if (sobran.length) enUso = fotosEnUso_();
+    if (enUso) sobran.forEach(function (f) {
+      if (usa(enUso, f)) return;
+      try { cerrarArchivo_(f); r.cerradas++; } catch (err) { r.fallidas++; }
+    });
+  } catch (err) { r.fallidas++; }
+  P.setProperty('FOTOS_SIN_CERRAR', String(r.fallidas));
+  if (!r.fallidas) P.setProperty('FOTOS_REVISADAS', marca); // si algo falló, se reintenta en 10 minutos
+  return r;
 }
 
 /** AppSheet guarda las fotos en Catalogo_Images, junto a SI_Publico. CARPETA_FOTOS_ID (opcional) agrega otra carpeta. */

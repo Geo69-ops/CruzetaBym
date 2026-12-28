@@ -24,14 +24,20 @@ function vigilanciaAlDia_() {
 }
 
 /* ---------- Accesos ---------- */
+/** Quita el acceso por enlace y comprueba que quedó cerrado. Google rechaza PRIVATE con Permission.NONE. */
+function cerrarArchivo_(archivo) {
+  archivo.setSharing(DriveApp.Access.PRIVATE, DriveApp.Permission.VIEW);
+  if (archivo.getSharingAccess() !== DriveApp.Access.PRIVATE) throw new Error('sigue abierto');
+}
+
 function revisarAcceso_(base, real) {
   var archivo = DriveApp.getFileById(prop_(PROP_BASE[base]));
   // SI_Publico puede estar abierta mientras se prueba (modo DEMO); SI_Privado nunca
   if (archivo.getSharingAccess() !== DriveApp.Access.PRIVATE && (real || base === 'SI_Privado')) {
     var accion = 'Registrado';
     if (base === 'SI_Privado' && prop_('AUTO_CERRAR', 'no') === 'si') {
-      archivo.setSharing(DriveApp.Access.PRIVATE, DriveApp.Permission.NONE);
-      accion = 'Se cerró el acceso por enlace';
+      try { cerrarArchivo_(archivo); accion = 'Se cerró el acceso por enlace'; }
+      catch (err) { accion = 'No se pudo cerrar: ciérrala tú ahora'; }
     }
     evento_('hoja_abierta', base, '', { accion: accion });
   }
@@ -178,7 +184,7 @@ function tareaDiaria() {
     var lineas = Object.keys(cuenta).sort().map(function (k) { return '- ' + k.replace(/_/g, ' ') + ': ' + cuenta[k]; });
     // Llega todos los días, aunque no haya novedades: si un día no llega, el monitoreo se detuvo
     correo_('Resumen diario de seguridad', [
-      'Fecha (Bogotá): ' + ahora_(), 'Copia diaria: ' + (copia ? 'correcta' : 'FALLÓ'), 'Vigilancia: ' + (vigilanciaAlDia_() ? 'activa' : 'DETENIDA'), 'Web publicada: ' + (prop_('WEB_SIN_APROBAR', '') ? 'SIN APROBAR (si la publicaste tú, ejecuta aprobarWeb)' : 'es la aprobada'), 'Fotos de AppSheet: ' + (Number(prop_('FOTOS_PENDIENTES', '0')) ? prop_('FOTOS_PENDIENTES', '0') + ' sin encontrar (ejecuta publicarFotos)' : 'al día'), 'Dominios parecidos: ' + dominios,
+      'Fecha (Bogotá): ' + ahora_(), 'Copia diaria: ' + (copia ? 'correcta' : 'FALLÓ'), 'Vigilancia: ' + (vigilanciaAlDia_() ? 'activa' : 'DETENIDA'), 'Web publicada: ' + (prop_('WEB_SIN_APROBAR', '') ? 'SIN APROBAR (si la publicaste tú, ejecuta aprobarWeb)' : 'es la aprobada'), 'Fotos de AppSheet: ' + (Number(prop_('FOTOS_PENDIENTES', '0')) ? prop_('FOTOS_PENDIENTES', '0') + ' sin encontrar (ejecuta publicarFotos)' : 'al día') + (Number(prop_('FOTOS_SIN_CERRAR', '0')) ? '. Retiradas: ' + prop_('FOTOS_SIN_CERRAR', '0') + ' sin cerrar (elimínalas en Catalogo_Images)' : ''), 'Dominios parecidos: ' + dominios,
       'Recepción de solicitudes: ' + (prop_('PAUSA', '') === 'si' ? 'EN PAUSA' : 'activa'), '', lineas.length ? 'Eventos de las últimas 24 horas:\n' + lineas.join('\n') : 'Sin eventos en las últimas 24 horas.',
       '', 'Si un día no recibes este correo, el monitoreo se detuvo: ejecuta instalar().'
     ].join('\n'));
