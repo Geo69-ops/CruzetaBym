@@ -35,7 +35,9 @@ Elige la función `instalar` y pulsa **Ejecutar**. Google pedirá permisos sobre
 Al cambiar el código: **Gestionar implementaciones → Editar → Nueva versión**, para conservar la misma dirección.
 
 ## 5. Publicar solo el catálogo
-En `SI_Publico`: **Archivo → Compartir → Publicar en la web**. Elige la pestaña **Catalogo** (no "Todo el documento") y **CSV**. Pega la dirección en `GOOGLE_SHEET_CSV_URL`.
+En `SI_Publico`: **Archivo → Compartir → Publicar en la web**. Elige la pestaña **Catalogo** (no "Todo el documento") y **CSV**. Pega la dirección en `GOOGLE_SHEET_CSV_URL`. Cuando la tienda muestre los productos con esa dirección, deja `SI_Publico` en **Restringido**.
+
+Para probar en local sin publicar, crea `.env.local` con `VITE_SHEET_CSV_URL=`. Ese archivo no se sube a GitHub.
 
 ## 6. Fotos
 Comparte **solo** la carpeta de fotos del catálogo como "Cualquiera con el enlace: lector". El script convierte la ruta que guarda AppSheet en una dirección pública cada 10 minutos.
@@ -59,12 +61,28 @@ Ejecuta `probarAlertas` (llega un correo de cada nivel), `copiaDiaria` y `probar
 - **Restaurar una hoja:** abre la última copia en la carpeta "Copias de seguridad" y copia de vuelta la pestaña dañada. Para retroceder un cambio reciente es más rápido **Archivo → Historial de versiones**.
 - **Conservar evidencia:** no borres `SI_Seguridad`.
 
-## Cuando exista la función de Cloudflare
-Crea `FIRMA_SECRETO` con el mismo valor en Cloudflare y en las propiedades. **No la crees antes**: desde ese momento se rechaza todo lo que llegue sin firma. Turnstile y el límite por IP van en esa función.
+## Función de Cloudflare (delante de Apps Script)
+El código está en `cloudflare/` y la configuración en `wrangler.jsonc`. Se usa **Workers con archivos estáticos**, no Pages: el límite por IP propio no existe en Pages, y Cloudflare recomienda Workers para proyectos nuevos. Ambos tienen plan gratuito (100.000 llamadas a la función por día).
 
-La función envía `{ ts, nonce, ip, pais, cuerpo, firma }`: `ts` en milisegundos, `nonce` de 32 hexadecimales, `cuerpo` el JSON original como texto y `firma` el HMAC-SHA256 en hexadecimal de `ts.nonce.ip.pais.cuerpo`. Vale 5 minutos y una sola vez. Para rotarla, pasa el valor viejo a `FIRMA_SECRETO_ANTERIOR`, cambia ambos lados y bórralo.
+Hazlo en este orden. La tienda actual y el dominio no cambian hasta el último paso, que se aprueba aparte.
+1. En Cloudflare → **Turnstile**, crea un widget en modo *Managed* con los dominios de la tienda. Da una clave pública y una secreta.
+2. Crea un secreto de firma largo y al azar con tu gestor de contraseñas.
+3. Desde la carpeta del proyecto, `npx wrangler login` y luego `npx wrangler secret put` para `FIRMA_SECRETO`, `TURNSTILE_SECRETO` y `APPS_SCRIPT_URL` (la dirección `/exec`). Los pide por teclado: no los pegues en archivos ni en el chat.
+4. En `src/config/store.js`: `LEADS_URL = '/api/solicitud'` y `TURNSTILE_SITE_KEY` con la clave **pública**.
+5. `npm run build` y `npx wrangler deploy`. Da una dirección `workers.dev`: agrégala a `ORIGENES` en `wrangler.jsonc` y al widget de Turnstile, y despliega otra vez.
+6. Solo ahora crea `FIRMA_SECRETO`, con el mismo valor, en las propiedades de Apps Script. Desde ese momento se rechaza todo lo que llegue sin firma.
+7. Haz un pedido `DEMO` y confirma que llegue a las dos hojas.
 
-Al activarla se guarda la IP de los eventos sospechosos 30 días: decláralo antes en la política de datos.
+**Rotar el secreto:** pasa el valor viejo a `FIRMA_SECRETO_ANTERIOR`, cambia ambos lados y luego bórralo.
+
+**Antes de activarla con clientes:** la IP de los eventos sospechosos se guarda 30 días y Cloudflare pasa a tratar datos. Decláralo en la política de datos.
+
+**Cabeceras:** `public/_headers` solo funciona en Cloudflare. La CSP completa está en modo reporte (`Report-Only`): avisa en la consola del navegador y no bloquea. Tras una semana sin avisos se activa quitando `-Report-Only` y uniéndola con la otra.
+
+## GitHub (cuenta dueña del repositorio)
+- **Settings → Rules → Rulesets**: protege `main` (sin borrado ni *force push*, y con la compilación aprobada).
+- **Settings → Advanced Security**: activa Dependabot alerts, Secret scanning y Push protection.
+- **Settings → Actions → General → Workflow permissions**: solo lectura.
 
 ## Límites conocidos
 - Apps Script no entrega la IP de quien llama: sin Cloudflare no hay bloqueo por IP ni país en las alertas.
