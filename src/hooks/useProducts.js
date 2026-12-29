@@ -20,7 +20,7 @@ export function useProducts() {
       .then((products) => setState({ products, status: 'ready', error: null }))
       .catch((error) => {
         if (error.name === 'AbortError') return
-        console.warn('[Cruzeta] Sheet no disponible, usando respaldo:', error.message)
+        console.warn('[Cruzeta] Catálogo no disponible, usando respaldo:', error.message)
         setState((s) => ({ ...s, status: 'ready', error }))
       })
     return () => ctrl.abort()

@@ -14,8 +14,8 @@ test('el número visible, el sellado y el mostrado son el mismo', () => {
   assert.equal(NUMERO, WHATSAPP_NUMBER); assert.equal(PHONE_DISPLAY.replace(/\D/g, ''), NUMERO); assert.ok(waUrl('hola & más').startsWith(`https://wa.me/${NUMERO}?text=hola%20%26`))
 })
 test('reconoce los sitios propios y los ajenos', () => {
-  for (const h of ['www.cruzetabym.com', 'cruzetabym.com', 'geo69-ops.github.io', 'localhost', '127.0.0.1', 'cruzetabym.tienda.workers.dev', 'a-b.trycloudflare.com', 'geo69--ops-github-io.translate.goog', '']) assert.ok(sitioOficial(h), h)
-  for (const h of ['cruzetabym.co', 'cruzetabym.com.malo.test', 'cruzeta-bym.com', 'malogeo69-ops.github.io', 'otro.github.io', 'x.workers.dev', 'cruzetabym.com-pago.test']) assert.ok(!sitioOficial(h), h)
+  for (const h of ['www.cruzetabym.com', 'cruzetabym.com', 'geo69-ops.github.io', 'localhost', '127.0.0.1', 'geo69--ops-github-io.translate.goog', '']) assert.ok(sitioOficial(h), h)
+  for (const h of ['cruzetabym.co', 'cruzetabym.com.malo.test', 'cruzeta-bym.com', 'malogeo69-ops.github.io', 'otro.github.io', 'x.workers.dev', 'cruzetabym.tienda.workers.dev', 'a-b.trycloudflare.com', 'cruzetabym.com-pago.test']) assert.ok(!sitioOficial(h), h)
 })
 test('detecta enlaces de WhatsApp que no son el oficial', () => {
   for (const u of [`https://wa.me/${MALO}?text=x`, `https://api.whatsapp.com/send?phone=${MALO}`, `whatsapp://send?phone=${MALO}`, 'https://wa.me/message/ABC', 'https://chat.whatsapp.com/ABC', `https://wa.me/${NUMERO}1`]) assert.ok(enlaceAjeno(u), u)

@@ -109,11 +109,11 @@ export async function fetchProducts({ signal } = {}) {
   if (!GOOGLE_SHEET_CSV_URL) return getFallbackProducts()
   const sep = GOOGLE_SHEET_CSV_URL.includes('?') ? '&' : '?'
   const res = await fetch(`${GOOGLE_SHEET_CSV_URL}${sep}_=${Math.floor(Date.now() / 60000)}`, { signal })
-  if (!res.ok) throw new Error(`Sheet HTTP ${res.status}`)
+  if (!res.ok) throw new Error(`Catálogo ${res.status}`)
   const text = await res.text()
   const { data } = Papa.parse(text, { header: true, skipEmptyLines: true })
   const products = normalizeAll(data)
-  if (!products.length) throw new Error('Sheet vacío')
+  if (!products.length) throw new Error('Catálogo vacío')
   writeCache(products)
   return products
 }
